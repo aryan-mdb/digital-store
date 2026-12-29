@@ -53,7 +53,7 @@ Route::post('/payments/razorpay/webhook', [RazorpayController::class, 'webhook']
 | Authenticated (any active role)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
@@ -68,6 +68,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/payments/razorpay/{order}', [RazorpayController::class, 'create'])->middleware('role:basic_user');
     Route::post('/payments/razorpay/{order}/verify', [RazorpayController::class, 'verify'])->middleware('role:basic_user');
+
+    Route::post('/payments/razorpay/{order}/reconcile', [RazorpayController::class, 'reconcile'])->middleware(['role:basic_user', 'throttle:10,1']);
 
     Route::get('/downloads/{orderItem}', DownloadController::class);
 
@@ -92,10 +94,6 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'role:admin'])->group(functi
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
     Route::patch('/categories/{category}/toggle-status', [CategoryController::class, 'toggleStatus']);
 
-    Route::post('/products', [ProductController::class, 'store']);
-    Route::put('/products/{product}', [ProductController::class, 'update']);
-    Route::delete('/products/{product}', [ProductController::class, 'destroy']);
-    Route::patch('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus']);
 
     Route::get('/orders', [AdminOrderController::class, 'index']);
     Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
@@ -137,3 +135,5 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'role:admin'])->group(functi
     Route::put('/settings/store', [AdminStoreSettingController::class, 'update']);
     Route::put('/settings/razorpay', [AdminStoreSettingController::class, 'updateRazorpayKeys']);
 });
+
+require __DIR__.'/study.php';

@@ -18,10 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'permission' => \App\Http\Middleware\EnsurePermission::class,
+            'active' => \App\Http\Middleware\EnsureActive::class,
         ]);
 
         $middleware->api(prepend: [
             \Illuminate\Http\Middleware\HandleCors::class,
+            \App\Http\Middleware\OptionalAuth::class,
         ]);
 
         $middleware->trustProxies(at: '*');

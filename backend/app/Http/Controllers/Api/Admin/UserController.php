@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\UserResource;
+use App\Models\AuditLog;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -29,7 +31,7 @@ class UserController extends Controller
         if ($request->filled('search')) {
             $term = $request->string('search');
             $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%");
+                $q->whereLike('name', "%{$term}%")->orWhereLike('email', "%{$term}%");
             });
         }
 
@@ -61,7 +63,16 @@ class UserController extends Controller
             return $this->error('The primary admin account cannot be modified.', null, 403);
         }
 
-        $user->update($request->validated());
+        $user->update($request->safe()->only(['role', 'status']));
+
+        if ($request->has('staff_roles')) {
+            $user->staffRoles()->sync(Role::whereIn('name', $request->validated('staff_roles') ?? [])->pluck('id'));
+            $user->unsetRelation('staffRoles');
+        }
+        if ($user->status !== User::STATUS_ACTIVE) {
+            $user->tokens()->delete(); // sign the account out everywhere
+        }
+        AuditLog::record('user.updated', "User #{$user->id} {$user->name}", $request->validated());
 
         return $this->success(new UserResource($user), 'User updated successfully');
     }
@@ -72,6 +83,8 @@ class UserController extends Controller
             return $this->error('This account cannot be deleted.', null, 403);
         }
 
+        AuditLog::record('user.deleted', "User #{$user->id} {$user->name}");
+        $user->tokens()->delete();
         $user->delete();
 
         return $this->success(null, 'User deleted successfully');

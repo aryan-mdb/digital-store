@@ -59,6 +59,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -67,6 +68,39 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Staff roles (teacher, moderator …) on top of the coarse `role` column.
+     */
+    public function staffRoles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Role::class)->withTimestamps();
+    }
+
+    /** @return list<string> every permission this user holds; admins hold all of them */
+    public function permissions(): array
+    {
+        return $this->isAdmin()
+            ? \App\Support\Permissions::ALL
+            : $this->staffRoles->flatMap->permissions->unique()->values()->all();
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->permissions(), true);
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(StudentProfile::class);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->profile?->avatar_mime
+            ? url("/media/users/{$this->id}/avatar").'?v='.$this->profile->updated_at?->timestamp
+            : null;
     }
 
     public function isActive(): bool

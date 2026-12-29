@@ -28,6 +28,7 @@ class Order extends Model
     public const METHOD_RAZORPAY = 'razorpay';
     public const METHOD_COD = 'cod';
     public const METHOD_WALLET = 'wallet';
+    public const METHOD_FREE = 'free';
 
     /** Delivery stages, in order. "cancelled" is terminal and off the happy path. */
     public const TRACKING_STAGES = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
@@ -54,6 +55,7 @@ class Order extends Model
         'current_location',
         'current_lat',
         'current_lng',
+        'coupon_id', 'discount_amount', 'paid_at', 'refunded_at', 'refund_amount', 'refund_id', 'refund_reason',
     ];
 
     protected function casts(): array
@@ -61,6 +63,10 @@ class Order extends Model
         return [
             'total_amount' => 'decimal:2',
             'wallet_amount_used' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'refund_amount' => 'decimal:2',
+            'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
             'current_lat' => 'float',
             'current_lng' => 'float',
         ];
@@ -111,6 +117,11 @@ class Order extends Model
         return $this->hasMany(OrderTrackingEvent::class)->orderBy('created_at')->orderBy('id');
     }
 
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
     public function hasShipping(): bool
     {
         return ! empty($this->shipping_address);
@@ -136,6 +147,6 @@ class Order extends Model
 
     public function isPaid(): bool
     {
-        return $this->payment_status === self::PAYMENT_PAID;
+        return $this->payment_status === self::PAYMENT_PAID && ! $this->refunded_at;
     }
 }

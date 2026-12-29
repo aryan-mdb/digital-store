@@ -1,0 +1,183 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Community;
+use App\Models\Conversation;
+use App\Models\Coupon;
+use App\Models\Exam;
+use App\Models\Product;
+use App\Models\Question;
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\Permissions;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Starter content for StudyHub: exam categories, original notes, a question
+ * bank, mock tests and three communities.
+ *
+ * Content is created once (guarded by a settings flag), so admin edits survive
+ * the db:seed that runs on every boot. The seeded PDFs are rebuilt whenever
+ * they are missing, because free hosts wipe the disk on every restart.
+ */
+class StudyHubSeeder extends Seeder
+{
+    private const FLAG = 'studyhub_content_v1';
+
+    public function run(): void
+    {
+        foreach (Permissions::ROLES as $name => [$label, $permissions]) {
+            Role::updateOrCreate(['name' => $name], ['label' => $label, 'permissions' => $permissions]);
+        }
+
+        // Optional demo teacher, like DEMO_USER_* in DatabaseSeeder.
+        if (env('DEMO_TEACHER_EMAIL') && env('DEMO_TEACHER_PASSWORD')) {
+            $teacher = User::updateOrCreate(['email' => (string) env('DEMO_TEACHER_EMAIL')], [
+                'name' => 'Demo Teacher', 'password' => Hash::make((string) env('DEMO_TEACHER_PASSWORD')),
+                'role' => User::ROLE_BASIC_USER, 'status' => User::STATUS_ACTIVE,
+            ]);
+            $teacher->forceFill(['email_verified_at' => now()])->save();
+            $teacher->staffRoles()->syncWithoutDetaching(Role::where('name', 'teacher')->pluck('id'));
+        }
+
+        if (! Setting::get(self::FLAG)) {
+            DB::transaction(function () {
+                $this->content(User::where('role', User::ROLE_ADMIN)->orderBy('id')->first());
+                Setting::set(self::FLAG, now()->toDateTimeString());
+            });
+        }
+
+        foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
+            if (! Storage::disk('local')->exists($this->path($slug))) {
+                $name = Product::withTrashed()->where('slug', $slug)->value('name');
+                $name && Storage::disk('local')->put($this->path($slug), $this->pdf($name, $pages));
+            }
+        }
+    }
+
+    private function content(User $admin): void
+    {
+        $categories = [];
+        foreach ([
+            'SSC' => 'CGL, CHSL, MTS and other Staff Selection Commission exams.',
+            'Banking' => 'IBPS and SBI clerk and PO exams.',
+            'UPSC' => 'Civil services prelims: polity, history and geography.',
+            'Punjab Exams' => 'PSSSB, Punjab Police and other state exams.',
+            'JEE' => 'Physics, chemistry and mathematics for engineering entrance.',
+            'NEET' => 'Biology, chemistry and physics for medical entrance.',
+        ] as $name => $description) {
+            $categories[$name] = Category::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'description' => $description, 'status' => 'active'])->id;
+        }
+
+        $products = [];
+        foreach ([
+            // slug, exam, type, name, subject, price, was, preview pages, downloadable, featured, summary
+            ['ssc-quant-quick-notes', 'SSC', 'pdf_notes', 'SSC Quant Quick Notes', 'Quantitative Aptitude', 149, 299, 2, true, true, 'Percentage, profit and loss, time and work, and speed: the formulas and shortcuts, one topic a page.'],
+            ['banking-reasoning-notes', 'Banking', 'pdf_notes', 'Banking Reasoning Notes', 'Reasoning', 129, 249, 1, true, false, 'How to approach syllogism, coding and seating puzzles, with the traps to avoid.'],
+            ['indian-polity-revision', 'UPSC', 'ebook', 'Indian Polity Revision Notes', 'Indian Polity', 199, 399, 2, false, true, 'Constitution, Fundamental Rights, Parliament and the Schedules, ready for a last-week revision.'],
+            ['punjab-gk-notes', 'Punjab Exams', 'pdf_notes', 'Punjab GK for State Exams', 'Punjab GK', 99, 199, 1, true, true, 'Rivers and regions, history and culture of Punjab, as asked in PSSSB and Punjab Police papers.'],
+            ['jee-mechanics-formulas', 'JEE', 'pdf_notes', 'JEE Mechanics Formula Sheet', 'Physics', 179, null, 1, true, false, 'Motion, laws of motion, energy and momentum: every formula with the condition for using it.'],
+            ['neet-cell-genetics', 'NEET', 'pdf_notes', 'NEET Cell and Genetics Notes', 'Biology', 179, 299, 1, true, false, 'Cell organelles, division and genetics in short, exam-ready points.'],
+            ['english-error-spotting', 'SSC', 'free_resource', 'English Error Spotting Rules', 'English', 0, null, 0, true, true, 'The grammar rules behind most error-spotting questions. Free for every student.'],
+            ['ssc-mock-series', 'SSC', 'test_series', 'SSC Mock Test Series', 'All subjects', 249, 499, 0, true, true, 'Timed mock tests with negative marking, solutions and rank.'],
+            ['ssc-complete-pack', 'SSC', 'bundle', 'SSC Complete Pack', 'All subjects', 329, 398, 0, true, true, 'Quant notes, error spotting rules and the full mock series together.'],
+        ] as [$slug, $exam, $type, $name, $subject, $price, $was, $preview, $downloadable, $featured, $summary]) {
+            $products[$slug] = Product::firstOrCreate(['slug' => $slug], [
+                'category_id' => $categories[$exam], 'type' => $type, 'name' => $name, 'subject' => $subject, 'price' => $price, 'original_price' => $was,
+                'currency' => 'INR', 'short_description' => $summary, 'description' => $summary, 'author_name' => 'StudyHub Team', 'language' => 'en',
+                'preview_pages' => $preview, 'downloadable' => $downloadable, 'featured' => $featured, 'status' => 'active', 'created_by' => $admin->id,
+                'product_file' => in_array($type, ['test_series', 'bundle'], true) ? null : $this->path($slug), 'tags' => [$exam, $subject],
+                'access_days' => $type === 'test_series' ? 365 : null,
+            ]);
+        }
+        $products['ssc-complete-pack']->bundleProducts()->sync(collect($products)->only('ssc-quant-quick-notes', 'english-error-spotting', 'ssc-mock-series')->pluck('id'));
+
+        $bank = collect(require __DIR__.'/data/questions.php')->map(function ($q) use ($categories, $admin) {
+            [$exam, $type, $subject, $topic, $difficulty, $body, $options, $correct, $why] = $q;
+
+            return Question::create([
+                'category_id' => $categories[$exam], 'type' => $type, 'subject' => $subject, 'topic' => $topic, 'difficulty' => $difficulty, 'body' => $body, 'explanation' => $why,
+                'options' => $options ? collect($options)->map(fn ($text, $i) => ['key' => chr(65 + $i), 'text' => $text])->all() : null,
+                'correct' => explode(',', $correct), 'created_by' => $admin->id,
+            ]);
+        });
+
+        $rules = "Each correct answer earns marks and each wrong answer loses some, as shown above.\nAnswers save as you go. When the time ends, the test submits itself.\nYou can mark questions and return to them before submitting.";
+        foreach ([
+            // title, exam, kind, minutes, marks, negative, paid?, which questions
+            ['SSC Foundation Mock 1', 'SSC', 'full', 15, 2, 0.5, false, fn ($q) => in_array($q->subject, ['Quantitative Aptitude', 'English'], true)],
+            ['SSC Full Mock 2', 'SSC', 'full', 25, 2, 0.5, true, fn ($q) => in_array($q->subject, ['Quantitative Aptitude', 'English', 'Reasoning', 'Indian Polity'], true)],
+            ['Reasoning Speed Test', 'Banking', 'subject', 10, 1, 0.25, false, fn ($q) => $q->subject === 'Reasoning'],
+            ['Polity and GK Test', 'UPSC', 'subject', 10, 2, 0.66, false, fn ($q) => in_array($q->subject, ['Indian Polity', 'History', 'Geography'], true)],
+            ['Punjab GK Quick Test', 'Punjab Exams', 'topic', 5, 1, 0, false, fn ($q) => $q->subject === 'Punjab GK'],
+            ['Science Foundation Test', 'JEE', 'full', 15, 4, 1, false, fn ($q) => in_array($q->subject, ['Physics', 'Mathematics', 'Chemistry', 'Biology'], true)],
+        ] as [$title, $exam, $kind, $minutes, $marks, $negative, $paid, $pick]) {
+            $picked = $bank->filter($pick)->values();
+            $test = Exam::create([
+                'title' => $title, 'slug' => Str::slug($title), 'category_id' => $categories[$exam], 'product_id' => $paid ? $products['ssc-mock-series']->id : null,
+                'kind' => $kind, 'subject' => $kind === 'full' ? null : $picked->first()->subject, 'duration_minutes' => $minutes, 'marks_correct' => $marks, 'marks_wrong' => $negative,
+                'instructions' => $rules, 'is_published' => true, 'created_by' => $admin->id,
+            ]);
+            $test->questions()->attach($picked->mapWithKeys(fn ($q, $i) => [$q->id => ['position' => $i]])->all());
+        }
+
+        foreach ([
+            ['SSC CGL Study Circle', 'SSC', 'public', 'Share strategy, ask for help and keep each other on schedule.'],
+            ['Punjab Exams Group', 'Punjab Exams', 'public', 'For PSSSB and Punjab Police students. Post in Punjabi, Hindi or English.'],
+            ['JEE Problem Solvers', 'JEE', 'private', 'One hard problem a day. Tell us your target year when you join.'],
+        ] as [$name, $exam, $visibility, $description]) {
+            $community = Community::create([
+                'name' => $name, 'slug' => Str::slug($name), 'description' => $description, 'visibility' => $visibility, 'category_id' => $categories[$exam], 'owner_id' => $admin->id,
+                'join_code' => Str::upper(Str::random(8)), 'rules' => "Be respectful.\nShare only material you wrote or are allowed to share.\nNever post phone numbers or payment requests.",
+            ]);
+            $community->members()->create(['user_id' => $admin->id, 'role' => 'owner']);
+            Conversation::create(['type' => 'community', 'community_id' => $community->id])->participants()->create(['user_id' => $admin->id]);
+            $community->posts()->create(['user_id' => $admin->id, 'kind' => 'announcement', 'pinned' => true, 'title' => 'Welcome! Introduce yourself', 'body' => 'Tell the group your target exam and the subject you find hardest. Someone here has probably just worked through it.']);
+        }
+
+        Coupon::firstOrCreate(['code' => 'WELCOME20'], ['type' => 'percent', 'value' => 20, 'max_discount' => 100, 'min_amount' => 99, 'per_user_limit' => 1, 'is_active' => true]);
+    }
+
+    private function path(string $slug): string
+    {
+        return "products/studyhub/{$slug}.pdf";
+    }
+
+    private function pdf(string $title, array $pages): string
+    {
+        $pdf = new \FPDF('P', 'mm', 'A4');
+        $pdf->SetAutoPageBreak(false);
+        $pdf->SetMargins(22, 22, 22);
+        foreach ($pages as $i => [$heading, $lines]) {
+            $pdf->AddPage();
+            $pdf->SetTextColor(36, 71, 214);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            $pdf->Cell(0, 6, "StudyHub  /  {$title}", 0, 1);
+            $pdf->Ln(8);
+            $pdf->SetTextColor(20, 26, 50);
+            $pdf->SetFont('Helvetica', 'B', 24);
+            $pdf->MultiCell(0, 11, $heading);
+            $pdf->Ln(6);
+            foreach ($lines as $n => $line) {
+                $pdf->SetFont('Helvetica', 'B', 12);
+                $pdf->Cell(10, 7, (string) ($n + 1));
+                $pdf->SetFont('Helvetica', '', 13);
+                $pdf->MultiCell(0, 7, $line);
+                $pdf->Ln(4);
+            }
+            $pdf->SetXY(22, 282);
+            $pdf->SetFont('Helvetica', '', 9);
+            $pdf->SetTextColor(110, 116, 140);
+            $pdf->Cell(0, 5, 'Page '.($i + 1).' of '.count($pages), 0, 0, 'R');
+        }
+
+        return $pdf->Output('S');
+    }
+}

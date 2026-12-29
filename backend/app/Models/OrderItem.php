@@ -15,12 +15,14 @@ class OrderItem extends Model
         'product_id',
         'price',
         'quantity',
+        'access_expires_at',
     ];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
+            'access_expires_at' => 'datetime',
         ];
     }
 

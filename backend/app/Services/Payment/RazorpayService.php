@@ -50,6 +50,33 @@ class RazorpayService
         return $order->razorpay_order_id;
     }
 
+    /** Refunds the full captured amount and returns Razorpay's refund id. */
+    public function refund(Order $order): string
+    {
+        $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
+            ->acceptJson()
+            ->post(self::API_BASE."/payments/{$order->razorpay_payment_id}/refund", [
+                'amount' => (int) round((float) $order->total_amount * 100),
+                'notes' => ['order_id' => (string) $order->id],
+            ]);
+
+        if (! $response->successful() || ! $response->json('id')) {
+            throw new RuntimeException('Razorpay refused the refund: '.($response->json('error.description') ?? 'gateway error'));
+        }
+
+        return $response->json('id');
+    }
+
+    /** The captured payment for our order, if the buyer paid but we never heard back. */
+    public function capturedPaymentId(Order $order): ?string
+    {
+        $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
+            ->acceptJson()->timeout(15)
+            ->get(self::API_BASE."/orders/{$order->razorpay_order_id}/payments");
+
+        return collect($response->json('items') ?? [])->firstWhere('status', 'captured')['id'] ?? null;
+    }
+
     /**
      * Verifies the signature Razorpay Checkout hands back to the browser —
      * proves the payment id genuinely belongs to our Razorpay order.

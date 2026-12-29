@@ -2,9 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
+use App\Models\Community;
+use App\Models\CommunityPost;
+use App\Models\Doubt;
+use App\Models\DoubtAnswer;
+use App\Models\Message;
 use App\Models\Order;
+use App\Models\ProductReview;
 use App\Observers\OrderObserver;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -26,8 +34,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute($request->user() ? 240 : 90)->by($request->user()?->id ?: $request->ip());
         });
+
+        // Short names in polymorphic columns. User keeps its class name because existing tokens use it.
+        Relation::morphMap([
+            'doubt' => Doubt::class, 'answer' => DoubtAnswer::class, 'post' => CommunityPost::class, 'comment' => Comment::class,
+            'message' => Message::class, 'community' => Community::class, 'review' => ProductReview::class,
+        ]);
 
         Order::observe(OrderObserver::class);
 

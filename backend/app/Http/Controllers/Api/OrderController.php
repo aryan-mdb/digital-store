@@ -31,7 +31,7 @@ class OrderController extends Controller
             ->orders()
             ->with('items.product', 'cryptoPayment')
             ->latest()
-            ->paginate($request->integer('per_page', 10));
+            ->paginate(min(100, max(1, $request->integer('per_page', 10))));
 
         return $this->success($orders->through(fn ($o) => new OrderResource($o)), 'OK');
     }
@@ -48,16 +48,24 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'product_id' => ['required', 'integer', Rule::exists('products', 'id')],
+            'product_id' => ['required_without:product_ids', 'integer', Rule::exists('products', 'id')],
+            'product_ids' => ['required_without:product_id', 'array', 'min:1', 'max:50'],
+            'product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')],
+            'coupon_code' => ['nullable', 'string', 'max:40'],
             'use_wallet' => ['sometimes', 'boolean'],
             'payment_method' => ['sometimes', Rule::in(StoreSettings::PAYMENT_METHODS)],
         ]);
 
-        $product = Product::findOrFail($request->integer('product_id'));
+        $products = Product::findOrFail($request->input('product_ids') ?? [$request->integer('product_id')]);
         $method = $request->string('payment_method', Order::METHOD_CRYPTO)->toString();
-        $isPhysical = ! $product->product_file;
+        $isPhysical = $products->contains(fn ($p) => $p->isPhysical());
+        $isFree = $products->sum(fn ($p) => (float) $p->price) <= 0;
 
-        if (! $this->settings->isMethodEnabled($method)) {
+        if ($isPhysical && $products->count() > 1) {
+            throw ValidationException::withMessages(['product_ids' => 'Shipped products must be ordered one at a time.']);
+        }
+
+        if (! $isFree && ! $this->settings->isMethodEnabled($method)) {
             throw ValidationException::withMessages([
                 'payment_method' => 'This payment method is currently unavailable. Please choose another.',
             ]);
@@ -81,15 +89,17 @@ class OrderController extends Controller
             ])['shipping']
             : [];
 
-        $order = $this->orders->createForProduct(
+        $order = $this->orders->createForProducts(
             $request->user(),
-            $product,
+            $products,
             $request->boolean('use_wallet'),
             $method,
             $shipping,
+            $request->input('coupon_code'),
         );
 
         $message = match (true) {
+            $order->payment_method === Order::METHOD_FREE => 'Added to your library.',
             $order->isPaid() => 'Order placed and paid using your wallet balance.',
             $method === Order::METHOD_COD => 'Order placed! Pay in cash when it is delivered.',
             $method === Order::METHOD_RAZORPAY => 'Order created. Complete the payment with Razorpay.',

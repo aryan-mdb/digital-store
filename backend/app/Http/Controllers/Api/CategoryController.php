@@ -20,7 +20,7 @@ class CategoryController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Category::withCount('products');
+        $query = Category::withCount(['products' => fn ($q) => $q->where('status', 'active')]);
 
         if (! ($request->user()?->isAdmin())) {
             $query->where('status', Category::STATUS_ACTIVE);
@@ -29,10 +29,10 @@ class CategoryController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%'.$request->string('search').'%');
+            $query->whereLike('name', '%'.$request->string('search').'%');
         }
 
-        $categories = $query->orderBy('name')->paginate($request->integer('per_page', 15));
+        $categories = $query->orderBy('name')->paginate(min(100, max(1, $request->integer('per_page', 15))));
 
         return $this->success($categories->through(fn ($c) => new CategoryResource($c)), 'OK');
     }

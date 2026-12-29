@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the default admin, the LERN guide catalog and (on a fresh
+     * Seed the default admin, the StudyHub starter content and (on a fresh
      * database) 5 demo basic users.
      */
     public function run(): void
@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => (string) env('DEMO_USER_EMAIL')],
                 [
-                    'name' => 'Demo Customer',
+                    'name' => 'Demo Student',
                     'password' => Hash::make((string) env('DEMO_USER_PASSWORD')),
                     'role' => User::ROLE_BASIC_USER,
                     'status' => User::STATUS_ACTIVE,
@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
 
         $isFreshDatabase = ! Category::query()->exists();
 
-        $this->call(LernCatalogSeeder::class);
+        $this->call(StudyHubSeeder::class);
 
         // Demo shoppers only outside production (factories need the dev-only faker package).
         if ($isFreshDatabase && ! app()->isProduction()) {

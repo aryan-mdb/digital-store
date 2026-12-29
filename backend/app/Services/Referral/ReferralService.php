@@ -99,6 +99,7 @@ class ReferralService
 
         $paidOrderCount = Order::where('user_id', $order->user_id)
             ->where('payment_status', Order::PAYMENT_PAID)
+            ->where('payment_method', '!=', Order::METHOD_FREE)
             ->count();
 
         // Only reward the referrer on the referred user's very first

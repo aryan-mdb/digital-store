@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Models\PaymentEvent;
 use App\Models\Product;
 use App\Services\Order\OrderService;
 use App\Services\Payment\RazorpayService;
@@ -107,6 +108,13 @@ class RazorpayController extends Controller
         }
 
         $payment = $request->input('payload.payment.entity');
+        $eventId = $request->header('X-Razorpay-Event-Id') ?: hash('sha256', $request->getContent());
+
+        // Razorpay retries webhooks; each event is handled once.
+        if (PaymentEvent::where(['provider' => 'razorpay', 'event_id' => $eventId])->exists()) {
+            return $this->success(['processed' => true], 'Already processed');
+        }
+        $order = null;
 
         if ($request->input('event') === 'payment.captured' && ! empty($payment['order_id'])) {
             $order = Order::where('razorpay_order_id', $payment['order_id'])->first();
@@ -116,6 +124,23 @@ class RazorpayController extends Controller
             }
         }
 
+        PaymentEvent::insertOrIgnore([
+            'provider' => 'razorpay', 'event_id' => $eventId, 'type' => mb_substr((string) $request->input('event'), 0, 80),
+            'order_id' => $order?->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
         return $this->success(['processed' => true], 'Webhook received');
+    }
+
+    /** "I paid but it still says pending": asks Razorpay directly and completes the order if the money arrived. */
+    public function reconcile(Order $order)
+    {
+        $this->authorize('view', $order);
+
+        if (! $order->isPaid() && $order->payment_status === Order::PAYMENT_PENDING && $order->razorpay_order_id && $id = $this->razorpay->capturedPaymentId($order)) {
+            $this->orders->markPaidViaRazorpay($order, $id);
+        }
+
+        return $this->success(new OrderResource($order->fresh()->load('items.product', 'trackingEvents')));
     }
 }

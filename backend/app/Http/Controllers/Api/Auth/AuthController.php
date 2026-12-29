@@ -24,6 +24,12 @@ class AuthController extends Controller
     {
     }
 
+    /** Shown in the account's device list. */
+    public static function deviceName(Request $request): string
+    {
+        return mb_substr($request->userAgent() ?: 'Unknown device', 0, 190);
+    }
+
     public function register(RegisterRequest $request)
     {
         $user = User::create([
@@ -37,7 +43,7 @@ class AuthController extends Controller
 
         $this->referrals->attachReferral($user, $request->input('referral_code'));
 
-        $token = $user->createToken('api')->plainTextToken;
+        $token = $user->createToken(self::deviceName($request))->plainTextToken;
 
         return $this->success([
             'user' => new UserResource($user),
@@ -59,7 +65,7 @@ class AuthController extends Controller
             return $this->error('Your account is '.$user->status.'. Contact support for assistance.', null, 403);
         }
 
-        $token = $user->createToken('api')->plainTextToken;
+        $token = $user->createToken(self::deviceName($request))->plainTextToken;
 
         return $this->success([
             'user' => new UserResource($user),
@@ -82,7 +88,11 @@ class AuthController extends Controller
     public function updateProfile(UpdateProfileRequest $request)
     {
         $user = $request->user();
-        $user->update($request->only(['name', 'email']));
+        $user->fill($request->only(['name', 'email']));
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+        $user->save();
 
         return $this->success(new UserResource($user), 'Profile updated successfully');
     }
@@ -91,6 +101,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $user->update(['password' => Hash::make($request->password)]);
+        $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
 
         return $this->success(null, 'Password changed successfully');
     }

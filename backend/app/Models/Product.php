@@ -31,13 +31,21 @@ class Product extends Model
         'thumbnail_mime',
         'status',
         'created_by',
+        'type', 'subject', 'topic', 'language', 'author_name', 'original_price', 'featured', 'access_days',
+        'preview_pages', 'file_version', 'tags', 'seo_title', 'seo_description',
     ];
+
+    /** Digital product types. A product with no type and no file is a legacy shipped product. */
+    public const TYPES = ['pdf_notes', 'ebook', 'video_course', 'audio', 'test_series', 'previous_papers', 'question_bundle', 'bundle', 'free_resource'];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
+            'original_price' => 'decimal:2',
             'downloadable' => 'boolean',
+            'featured' => 'boolean',
+            'tags' => 'array',
         ];
     }
 
@@ -91,12 +99,30 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function isPhysical(): bool
+    {
+        return ! $this->type && ! $this->product_file;
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function exams(): HasMany
+    {
+        return $this->hasMany(Exam::class);
+    }
+
+    /** Products included in this bundle. */
+    public function bundleProducts(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'bundle_items', 'bundle_id', 'product_id');
+    }
+
+    /** Current, paid, unexpired and unrefunded access — bought directly or through a bundle. */
     public function isPurchasedBy(User $user): bool
     {
-        return $this->orderItems()
-            ->whereHas('order', function ($query) use ($user) {
-                $query->where('user_id', $user->id)->where('payment_status', 'paid');
-            })
-            ->exists();
+        return app(\App\Services\Product\ProductAccess::class)->has($user, $this);
     }
 }

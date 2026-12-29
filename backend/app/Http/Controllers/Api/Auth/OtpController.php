@@ -28,6 +28,7 @@ class OtpController extends Controller
             'purpose' => 'required|in:login,register',
             'name' => 'required_if:purpose,register|nullable|string|max:255',
             'referral_code' => 'nullable|string|max:50',
+            'password' => 'nullable|string|min:8|max:200',
         ]);
         $identifier = $data['channel'] === 'email'
             ? Str::lower(trim($data['identifier']))
@@ -64,8 +65,13 @@ class OtpController extends Controller
         $id = (string) Str::uuid();
         $code = (string) random_int(100000, 999999);
         $sid = null;
+        // Testing servers without SMS/email show the code on screen. Limited to brand-new
+        // accounts: showing a login code would let anyone into an existing account.
+        $showCode = config('services.otp.show_signup_code') && $data['purpose'] === 'register';
         try {
-            if ($data['channel'] === 'phone') {
+            if ($showCode) {
+                // nothing to deliver
+            } elseif ($data['channel'] === 'phone') {
                 $settings = config('services.msg91');
                 if (empty($settings['auth_key']) || empty($settings['flow_id'])) {
                     throw new \RuntimeException('SMS provider is not configured.');
@@ -97,16 +103,21 @@ class OtpController extends Controller
             'purpose' => $data['purpose'], 'name' => $data['name'] ?? null,
             'referral_code' => $data['referral_code'] ?? null,
             'code_hash' => Hash::make($code),
+            'password_hash' => $data['purpose'] === 'register' && ! empty($data['password']) ? Hash::make($data['password']) : null,
             'provider_sid' => $sid, 'attempts' => 0, 'expires_at' => now()->addMinutes(5),
         ]);
-        return $this->success(['challenge_id' => $id, 'expires_in' => 300, 'resend_after' => 60],
-            $data['channel'] === 'phone' ? 'OTP requested. Check your SMS inbox; delivery can take a minute.' : 'OTP sent. Check your email inbox and spam folder.');
+        return $this->success(['challenge_id' => $id, 'expires_in' => 300, 'resend_after' => 60] + ($showCode ? ['test_code' => $code] : []),
+            $showCode ? 'Test server: use the code shown here.' : ($data['channel'] === 'phone' ? 'OTP requested. Check your SMS inbox; delivery can take a minute.' : 'OTP sent. Check your email inbox and spam folder.'));
     }
 
     public function verify(Request $request, ReferralService $referrals)
     {
-        $data = $request->validate(['challenge_id' => 'required|uuid', 'code' => 'required|string|regex:/^\d{6}$/']);
-        return DB::transaction(function () use ($data, $referrals) {
+        $data = $request->validate([
+            'challenge_id' => 'required|uuid', 'code' => 'required|string|regex:/^\d{6}$/',
+            // Sent by the "forgot password" form: the verified code also sets a new password.
+            'new_password' => 'nullable|string|min:8|max:200|confirmed',
+        ]);
+        return DB::transaction(function () use ($request, $data, $referrals) {
             $challenge = DB::table('otp_challenges')->where('id', $data['challenge_id'])->lockForUpdate()->first();
             if (! $challenge || now()->gte($challenge->expires_at) || $challenge->attempts >= 5) {
                 return $this->error('OTP expired or unavailable. Request a new code.', null, 422);
@@ -128,7 +139,7 @@ class OtpController extends Controller
                 }
                 $user = User::create([
                     'name' => $challenge->name, $challenge->channel => $challenge->identifier,
-                    'password' => Hash::make(Str::random(64)),
+                    'password' => $challenge->password_hash ?: Hash::make(Str::random(64)),
                     'role' => User::ROLE_BASIC_USER, 'status' => User::STATUS_ACTIVE,
                     'referral_code' => $referrals->generateUniqueCode(),
                 ]);
@@ -137,9 +148,13 @@ class OtpController extends Controller
             if (! $user || $user->trashed() || ! $user->isActive()) {
                 return $this->error('Account unavailable. Contact support.', null, 403);
             }
+            if (! empty($data['new_password'])) {
+                $user->tokens()->delete(); // whoever knew the old password is signed out
+                $user->password = $data['new_password'];
+            }
             $user->forceFill([$challenge->channel.'_verified_at' => now()])->save();
             return $this->success([
-                'user' => new UserResource($user), 'token' => $user->createToken('api')->plainTextToken,
+                'user' => new UserResource($user), 'token' => $user->createToken(AuthController::deviceName($request))->plainTextToken,
             ], 'Verification successful');
         });
     }

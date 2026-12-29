@@ -27,6 +27,13 @@ class DashboardController extends Controller
             'completed_orders' => Order::where('status', Order::STATUS_COMPLETED)->count(),
             'pending_payments' => Order::where('payment_status', Order::PAYMENT_PENDING)->count(),
             'total_revenue' => (float) Order::where('payment_status', Order::PAYMENT_PAID)->sum('total_amount'),
+            'refunds' => (float) Order::whereNotNull('refunded_at')->sum('total_amount'),
+            'teachers' => User::whereHas('staffRoles', fn ($q) => $q->where('name', 'teacher'))->count(),
+            'students_active_week' => User::where('role', User::ROLE_BASIC_USER)->where('last_seen_at', '>', now()->subDays(7))->count(),
+            'communities' => \App\Models\Community::count(),
+            'tests_taken' => \App\Models\ExamAttempt::where('status', 'submitted')->count(),
+            'open_reports' => \App\Models\Report::where('status', 'open')->count(),
+            'open_doubts' => \App\Models\Doubt::whereNull('accepted_answer_id')->count(),
         ];
 
         $recentOrders = Order::with('user', 'items.product')->latest()->limit(5)->get();

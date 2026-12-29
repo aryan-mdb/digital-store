@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\Order;
+use App\Models\Question;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\Study\ExamEngine;
+use Database\Seeders\StudyHubSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class StudyExamTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+    private User $student;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->student = User::factory()->create();
+        $this->seed(StudyHubSeeder::class);
+    }
+
+    private function start(string $slug): array
+    {
+        $id = $this->actingAs($this->student)->postJson('/api/exams/'.Exam::where('slug', $slug)->value('id').'/start')->assertOk()->json('data.attempt_id');
+
+        return $this->getJson("/api/attempts/{$id}")->assertOk()->json('data');
+    }
+
+    private function answer(int $attempt, int $question, ?array $answer)
+    {
+        return $this->putJson("/api/attempts/{$attempt}/answer", ['question_id' => $question, 'answer' => $answer, 'marked' => false, 'seconds' => 4]);
+    }
+
+    public function test_paper_hides_answers_and_scoring_uses_negative_marks(): void
+    {
+        $paper = $this->start('ssc-foundation-mock-1');
+        $this->assertStringNotContainsString('explanation', json_encode($paper));
+        $this->assertArrayNotHasKey('correct', $paper['questions'][0]);
+
+        $choice = collect($paper['questions'])->where('type', 'single')->values();
+        foreach ([0, 1, 2] as $i) {
+            $this->answer($paper['id'], $choice[$i]['id'], Question::find($choice[$i]['id'])->correct)->assertOk();
+        }
+        $wrong = collect(['A', 'B', 'C', 'D'])->diff(Question::find($choice[3]['id'])->correct)->first();
+        $this->answer($paper['id'], $choice[3]['id'], [$wrong])->assertOk();
+        $this->postJson("/api/attempts/{$paper['id']}/submit")->assertOk();
+
+        $done = $this->getJson("/api/attempts/{$paper['id']}")->json('data');
+        $this->assertEquals(5.5, $done['result']['score']); // 3 × 2 − 0.5
+        $this->assertSame([3, 1], [$done['result']['correct'], $done['result']['wrong']]);
+        $this->assertSame(count($paper['questions']) - 4, $done['result']['skipped']);
+        $this->assertNull($done['result']['percentile']);
+        $this->assertNotEmpty($done['questions'][0]['explanation']);
+        $this->answer($paper['id'], $choice[4]['id'], ['A'])->assertStatus(422);
+        $this->assertDatabaseHas('xp_events', ['user_id' => $this->student->id, 'reason' => 'exam', 'points' => 13]);
+        $this->getJson('/api/leaderboard')->assertJsonPath('data.me.rank', 1);
+    }
+
+    public function test_time_out_submits_and_ignores_late_answers(): void
+    {
+        $paper = $this->start('punjab-gk-quick-test');
+        [$first, $second] = $paper['questions'];
+        $this->answer($paper['id'], $first['id'], Question::find($first['id'])->correct)->assertOk();
+        $this->travel(6)->minutes();
+        $this->answer($paper['id'], $second['id'], Question::find($second['id'])->correct)->assertStatus(422);
+        $attempt = ExamAttempt::find($paper['id']);
+        $this->assertSame('submitted', $attempt->status);
+        $this->assertEquals(1, $attempt->score);
+        $this->assertEquals(300, $attempt->started_at->diffInSeconds($attempt->submitted_at));
+    }
+
+    public function test_attempts_are_private_and_resume(): void
+    {
+        $paper = $this->start('punjab-gk-quick-test');
+        $this->assertSame($paper['id'], $this->start('punjab-gk-quick-test')['id']);
+        $this->answer($paper['id'], Question::where('subject', 'Physics')->value('id'), ['A'])->assertStatus(422);
+        $this->actingAs(User::factory()->create())->getJson("/api/attempts/{$paper['id']}")->assertStatus(404);
+        $this->answer($paper['id'], $paper['questions'][0]['id'], ['A'])->assertStatus(404);
+        $this->postJson("/api/attempts/{$paper['id']}/submit")->assertStatus(404);
+    }
+
+    public function test_paid_test_needs_the_series_or_bundle(): void
+    {
+        $exam = Exam::where('slug', 'ssc-full-mock-2')->first();
+        $this->actingAs($this->student)->postJson("/api/exams/{$exam->id}/start")->assertStatus(422);
+        $order = Order::create(['user_id' => $this->student->id, 'order_number' => 'T1', 'total_amount' => 329, 'currency' => 'INR', 'status' => 'completed', 'payment_status' => 'paid']);
+        $order->items()->create(['product_id' => \App\Models\Product::where('slug', 'ssc-complete-pack')->value('id'), 'price' => 329]);
+        $this->postJson("/api/exams/{$exam->id}/start")->assertOk();
+    }
+
+    public function test_answer_checking_by_type(): void
+    {
+        $engine = app(ExamEngine::class);
+        $q = fn ($type, $correct, $tolerance = 0) => new Question(['type' => $type, 'correct' => $correct, 'tolerance' => $tolerance]);
+        $this->assertTrue($engine->isCorrect($q('multiple', ['A', 'C']), ['C', 'A']));
+        $this->assertFalse($engine->isCorrect($q('multiple', ['A', 'C']), ['A']));
+        $this->assertFalse($engine->isCorrect($q('multiple', ['A', 'C']), ['A', 'B', 'C']));
+        $this->assertTrue($engine->isCorrect($q('numerical', ['7.2']), ['7.20']));
+        $this->assertTrue($engine->isCorrect($q('numerical', ['3.14'], 0.01), ['3.15']));
+        $this->assertFalse($engine->isCorrect($q('numerical', ['3.14'], 0.01), ['3.2']));
+        $this->assertFalse($engine->isCorrect($q('numerical', ['0']), ['abc']));
+        $this->assertTrue($engine->isCorrect($q('fill', ['new delhi', 'delhi']), ['  New   Delhi ']));
+        $this->assertFalse($engine->isCorrect($q('fill', ['delhi']), ['mumbai']));
+    }
+
+    public function test_daily_quiz_is_shared_and_allows_one_attempt(): void
+    {
+        $a = $this->getJson('/api/daily-quiz')->assertOk()->json('data');
+        $this->assertSame($a['id'], $this->getJson('/api/daily-quiz')->json('data.id'));
+        $this->assertSame(5, $a['questions_count']);
+        $paper = $this->start($a['slug']);
+        $this->answer($paper['id'], $paper['questions'][0]['id'], Question::find($paper['questions'][0]['id'])->correct)->assertOk();
+        $this->postJson("/api/attempts/{$paper['id']}/submit")->assertOk();
+        $this->postJson("/api/exams/{$a['id']}/start")->assertStatus(422);
+        $this->getJson('/api/study/dashboard')->assertJsonPath('data.streak', 1)->assertJsonPath('data.xp', 12);
+        $this->getJson('/api/exams')->assertJsonMissing(['kind' => 'daily']);
+        $this->travel(1)->days();
+        $this->assertNotSame($a['id'], $this->getJson('/api/daily-quiz')->json('data.id'));
+        $this->getJson('/api/study/dashboard')->assertJsonPath('data.streak', 1);
+        $this->travel(1)->days();
+        $this->getJson('/api/study/dashboard')->assertJsonPath('data.streak', 0);
+    }
+
+    public function test_teachers_build_tests_from_their_own_questions(): void
+    {
+        $this->actingAs($this->student)->getJson('/api/admin/questions')->assertStatus(403);
+        $teacher = User::factory()->create();
+        $teacher->staffRoles()->attach(Role::where('name', 'teacher')->value('id'));
+        $this->actingAs($teacher->fresh());
+
+        $csv = "type,category,subject,topic,difficulty,question,option_a,option_b,option_c,option_d,correct,explanation\n"
+            ."single,SSC,Maths,Sums,easy,\"What is 2, plus 2?\",3,4,5,6,B,Four\nmultiple,SSC,Maths,Sums,easy,Even numbers?,2,3,4,5,\"A,C\",\nnumerical,SSC,Maths,Sums,easy,10 x 10?,,,,,100,\n";
+        $this->post('/api/admin/questions/import', ['file' => UploadedFile::fake()->createWithContent('q.csv', $csv)], ['Accept' => 'application/json'])->assertStatus(201)->assertJsonPath('data.imported', 3);
+        $this->post('/api/admin/questions/import', ['file' => UploadedFile::fake()->createWithContent('q.csv', $csv."single,SSC,Maths,,easy,Bad,1,2,,,Z,\n")], ['Accept' => 'application/json'])->assertStatus(422);
+        $this->getJson('/api/admin/questions')->assertJsonPath('data.total', 3);
+
+        $mine = Question::where('created_by', $teacher->id)->pluck('id')->all();
+        $exam = ['title' => 'Class test', 'kind' => 'topic', 'difficulty' => 'easy', 'duration_minutes' => 10, 'marks_correct' => 1, 'marks_wrong' => 0, 'shuffle_questions' => false, 'shuffle_options' => false, 'is_published' => true];
+        $id = $this->postJson('/api/admin/exams', [...$exam, 'question_ids' => $mine])->assertOk()->json('data.id');
+        $this->postJson('/api/admin/exams', [...$exam, 'question_ids' => [Question::where('created_by', $this->admin->id)->value('id')]])->assertStatus(422);
+        $this->postJson('/api/admin/exams', [...$exam, 'question_ids' => []])->assertStatus(422);
+        $this->putJson('/api/admin/exams/'.Exam::where('created_by', $this->admin->id)->value('id'), [...$exam, 'question_ids' => $mine])->assertStatus(403);
+        $this->getJson("/api/admin/exams/{$id}")->assertJsonCount(3, 'data.questions');
+    }
+}

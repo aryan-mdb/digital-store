@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Slider;
+use App\Models\User;
 use Illuminate\Http\Response;
 
 /**
@@ -21,6 +22,17 @@ class MediaController extends Controller
         return response(base64_decode($product->thumbnail_data), 200, [
             'Content-Type' => $product->thumbnail_mime ?? 'application/octet-stream',
             'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
+    }
+
+    public function avatar(User $user): Response
+    {
+        abort_if(! $user->profile?->avatar_data, 404);
+
+        return response(base64_decode($user->profile->avatar_data), 200, [
+            'Content-Type' => $user->profile->avatar_mime,
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

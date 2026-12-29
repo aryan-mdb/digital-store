@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'otp' => [
+        // Testing servers only: show the sign-up code on screen when no SMS/email provider is set up.
+        'show_signup_code' => (bool) env('OTP_SHOW_SIGNUP_CODE', false),
+    ],
+
     'msg91' => [
         'auth_key' => env('MSG91_AUTH_KEY'),
         'flow_id' => env('MSG91_FLOW_ID'),

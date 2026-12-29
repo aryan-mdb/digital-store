@@ -15,6 +15,8 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'role' => ['sometimes', 'required', 'in:admin,basic_user'],
+            'staff_roles' => ['sometimes', 'nullable', 'array'],
+            'staff_roles.*' => ['string', 'exists:roles,name'],
             'status' => ['sometimes', 'required', 'in:active,inactive,blocked'],
         ];
     }
