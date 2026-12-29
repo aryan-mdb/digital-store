@@ -56,7 +56,8 @@ class StaffExamController extends Controller
 
     /**
      * CSV columns: type, category, subject, topic, difficulty, question, option_a … option_f,
-     * correct (e.g. "B", "A,C", "42" or "delhi|new delhi"), explanation. All rows import, or none do.
+     * correct (e.g. "B", "A,C", "42" or "delhi|new delhi"), explanation. Optional translations use the
+     * same names with _hi or _pa: question_hi, option_a_hi, correct_hi, explanation_hi. All rows import, or none do.
      */
     public function import(Request $request)
     {
@@ -83,6 +84,10 @@ class StaffExamController extends Controller
                     'type' => $type, 'category_id' => $categories[Str::lower($r['category'] ?? '')] ?? null, 'subject' => $r['subject'], 'topic' => ($r['topic'] ?? '') ?: null,
                     'difficulty' => Str::lower(($r['difficulty'] ?? '') ?: 'medium'), 'passage' => ($r['passage'] ?? '') ?: null, 'body' => $r['question'], 'explanation' => ($r['explanation'] ?? '') ?: null,
                     'options' => $choice ? collect(range('a', 'f'))->filter(fn ($k) => ($r["option_$k"] ?? '') !== '')->map(fn ($k) => ['key' => Str::upper($k), 'text' => $r["option_$k"]])->values()->all() : null,
+                    'translations' => collect(Question::LANGUAGES)->mapWithKeys(fn ($l) => [$l => [
+                        'body' => $r["question_$l"] ?? '', 'explanation' => $r["explanation_$l"] ?? '', 'answers' => explode('|', $r["correct_$l"] ?? ''),
+                        'options' => collect(range('a', 'f'))->mapWithKeys(fn ($k) => [Str::upper($k) => $r["option_{$k}_$l"] ?? ''])->all(),
+                    ]])->all(),
                     'correct' => array_values(array_map('trim', explode($choice ? ',' : '|', $choice ? Str::upper($r['correct']) : $r['correct']))),
                 ]);
             } catch (ValidationException $e) {
@@ -161,6 +166,9 @@ class StaffExamController extends Controller
             'difficulty' => 'required|in:easy,medium,hard', 'passage' => 'nullable|string|max:10000', 'body' => 'required|string|max:5000', 'explanation' => 'nullable|string|max:5000',
             'options' => [$choice ? 'required' : 'nullable', 'array', ...($choice ? ['min:2', 'max:6'] : [])], 'options.*.key' => 'required|string|max:2|distinct', 'options.*.text' => 'required|string|max:1000',
             'correct' => 'required|array|min:1|max:10', 'correct.*' => 'required|string|max:200', 'tolerance' => 'nullable|numeric|min:0', 'in_daily_pool' => 'sometimes|boolean',
+            'translations' => 'sometimes|nullable|array:'.implode(',', Question::LANGUAGES), 'translations.*' => 'nullable|array:body,passage,options,explanation,answers',
+            'translations.*.body' => 'nullable|string|max:5000', 'translations.*.passage' => 'nullable|string|max:10000', 'translations.*.explanation' => 'nullable|string|max:5000',
+            'translations.*.options' => 'nullable|array:A,B,C,D,E,F', 'translations.*.options.*' => 'nullable|string|max:1000', 'translations.*.answers' => 'nullable|array|max:10', 'translations.*.answers.*' => 'nullable|string|max:200',
         ])->validate();
 
         if ($choice && array_diff($data['correct'], array_column($data['options'], 'key'))) {
@@ -171,6 +179,15 @@ class StaffExamController extends Controller
         }
         if ($data['type'] === 'numerical' && (count($data['correct']) !== 1 || ! is_numeric($data['correct'][0]))) {
             throw ValidationException::withMessages(['correct' => 'Give one number as the correct answer.']);
+        }
+
+        if (array_key_exists('translations', $data)) {
+            // Keep only what was filled in; anything missing shows in English.
+            $data['translations'] = collect($data['translations'])->map(function ($t) use ($choice) {
+                $t = collect($t)->map(fn ($v) => is_array($v) ? array_filter($v, 'filled') : $v)->filter(fn ($v) => filled($v));
+
+                return $t->has('body') ? $t->except($choice ? 'answers' : 'options')->map(fn ($v, $k) => $k === 'answers' ? array_values($v) : $v)->all() : null;
+            })->filter()->all() ?: null;
         }
 
         return [...$data, 'options' => $choice ? $data['options'] : null, 'tolerance' => $data['tolerance'] ?? 0];

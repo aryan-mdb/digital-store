@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\Admin\ReferralSettingController as AdminReferralSet
 use App\Http\Controllers\Api\Admin\StoreSettingController as AdminStoreSettingController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\GoogleController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\CareerApplicationController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DownloadController;
@@ -27,10 +29,11 @@ use Illuminate\Support\Facades\Route;
 | Public
 |--------------------------------------------------------------------------
 */
-// New accounts must complete /otp/send and /otp/verify.
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
-Route::post('/otp/send', [\App\Http\Controllers\Api\Auth\OtpController::class, 'send'])->middleware('throttle:6,1');
-Route::post('/otp/verify', [\App\Http\Controllers\Api\Auth\OtpController::class, 'verify'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
+Route::post('/auth/google', GoogleController::class)->middleware('throttle:auth');
+Route::post('/password/code', [PasswordResetController::class, 'send'])->middleware('throttle:auth');
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:auth');
 
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
@@ -40,9 +43,9 @@ Route::get('/products/{product:slug}', [ProductController::class, 'show']);
 Route::get('/site-settings', SiteSettingsController::class);
 Route::get('/games/leaderboard', [GameScoreController::class, 'leaderboard']);
 Route::get('/careers/openings', [JobOpeningController::class, 'index']);
-Route::post('/careers/applications', [CareerApplicationController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/careers/applications', [CareerApplicationController::class, 'store'])->middleware('throttle:5,1,careers-applications:');
 Route::get('/sliders', [SliderController::class, 'index']);
-Route::post('/track-order', [OrderController::class, 'track'])->middleware('throttle:10,1');
+Route::post('/track-order', [OrderController::class, 'track'])->middleware('throttle:10,1,track-order:');
 
 // Provider webhooks — authenticated by signature header, not Sanctum.
 Route::post('/payments/crypto/webhook', [PaymentController::class, 'webhook']);
@@ -69,7 +72,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/payments/razorpay/{order}', [RazorpayController::class, 'create'])->middleware('role:basic_user');
     Route::post('/payments/razorpay/{order}/verify', [RazorpayController::class, 'verify'])->middleware('role:basic_user');
 
-    Route::post('/payments/razorpay/{order}/reconcile', [RazorpayController::class, 'reconcile'])->middleware(['role:basic_user', 'throttle:10,1']);
+    Route::post('/payments/razorpay/{order}/reconcile', [RazorpayController::class, 'reconcile'])->middleware(['role:basic_user', 'throttle:10,1,payments-razorpay-reconcile:']);
 
     Route::get('/downloads/{orderItem}', DownloadController::class);
 
@@ -78,7 +81,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::get('/referrals', [ReferralController::class, 'show']);
 
-    Route::post('/games/scores', [GameScoreController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('/games/scores', [GameScoreController::class, 'store'])->middleware('throttle:30,1,games-scores:');
 });
 
 /*

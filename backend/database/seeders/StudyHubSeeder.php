@@ -30,6 +30,7 @@ use Illuminate\Support\Str;
 class StudyHubSeeder extends Seeder
 {
     private const FLAG = 'studyhub_content_v1';
+    private const TRANSLATED = 'studyhub_question_translations_v1';
 
     public function run(): void
     {
@@ -54,11 +55,31 @@ class StudyHubSeeder extends Seeder
             });
         }
 
+        if (! Setting::get(self::TRANSLATED)) {
+            $this->translateQuestions();
+            Setting::set(self::TRANSLATED, now()->toDateTimeString());
+        }
+
         foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
             if (! Storage::disk('local')->exists($this->path($slug))) {
                 $name = Product::withTrashed()->where('slug', $slug)->value('name');
                 $name && Storage::disk('local')->put($this->path($slug), $this->pdf($name, $pages));
             }
+        }
+    }
+
+    /** Adds Hindi and Punjabi to the starter questions, skipping any that staff have changed or translated. */
+    private function translateQuestions(): void
+    {
+        $translations = require __DIR__.'/data/question_translations.php';
+        foreach (require __DIR__.'/data/questions.php' as [, , , , , $body]) {
+            $found = collect($translations)->first(fn ($t, $start) => str_starts_with($body, $start));
+            $found && Question::where('body', $body)->whereNull('translations')->get()->each->update([
+                'translations' => collect($found)->map(fn ($t) => array_filter([
+                    'body' => $t[0], 'explanation' => $t[2], 'answers' => $t[3] ?? null,
+                    'options' => $t[1] ? collect($t[1])->mapWithKeys(fn ($text, $i) => [chr(65 + $i) => $text])->all() : null,
+                ]))->all(),
+            ]);
         }
     }
 

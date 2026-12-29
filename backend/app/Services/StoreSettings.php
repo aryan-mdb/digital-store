@@ -99,6 +99,7 @@ class StoreSettings
         $number = $this->whatsappDigits();
 
         return [
+            'google_client_id' => config('services.google.client_id') ?: null,
             'payment_methods' => collect(self::PAYMENT_METHODS)
                 ->mapWithKeys(fn ($m) => [$m => $this->isMethodEnabled($m)])
                 ->all(),

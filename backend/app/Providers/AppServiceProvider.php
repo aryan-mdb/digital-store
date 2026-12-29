@@ -37,6 +37,17 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute($request->user() ? 240 : 90)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Counted per page and per email, so classmates on one Wi-Fi do not lock each other out.
+        RateLimiter::for('auth', function (Request $request) {
+            $page = $request->path();
+            $email = is_string($request->input('email')) ? mb_strtolower(trim($request->input('email'))) : '';
+
+            return [
+                Limit::perMinute(60)->by("{$page}|{$request->ip()}"),
+                ...($email !== '' ? [Limit::perMinute(6)->by("{$page}|{$email}|{$request->ip()}"), Limit::perMinute(20)->by("{$page}|{$email}")] : []),
+            ];
+        });
+
         // Short names in polymorphic columns. User keeps its class name because existing tokens use it.
         Relation::morphMap([
             'doubt' => Doubt::class, 'answer' => DoubtAnswer::class, 'post' => CommunityPost::class, 'comment' => Comment::class,

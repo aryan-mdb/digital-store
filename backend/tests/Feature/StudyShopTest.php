@@ -242,20 +242,11 @@ class StudyShopTest extends TestCase
         $this->getJson('/api/products?sort=rating')->assertOk();
     }
 
-    public function test_blocked_users_and_signup_code_rules(): void
+    public function test_blocked_users_lose_access(): void
     {
         $this->actingAs($this->student)->getJson('/api/study/dashboard')->assertOk();
         $this->student->update(['status' => 'blocked']);
         $this->getJson('/api/study/dashboard')->assertStatus(403);
-
-        config(['services.otp.show_signup_code' => true]);
-        $this->app['auth']->forgetGuards();
-        $sent = $this->postJson('/api/otp/send', ['channel' => 'email', 'identifier' => 'new@example.com', 'purpose' => 'register', 'name' => 'New', 'password' => 'long-enough-1'])->assertOk();
-        $this->postJson('/api/otp/verify', ['challenge_id' => $sent->json('data.challenge_id'), 'code' => $sent->json('data.test_code')])->assertOk();
-        $this->postJson('/api/login', ['email' => 'new@example.com', 'password' => 'long-enough-1'])->assertOk();
-        // Never for an existing account, or anyone could sign in as the admin.
-        $this->travel(2)->minutes();
-        $this->postJson('/api/otp/send', ['channel' => 'email', 'identifier' => $this->admin->email, 'purpose' => 'login'])->assertOk()->assertJsonMissingPath('data.test_code');
     }
 
     public function test_admin_reports_and_seeder_is_repeatable(): void

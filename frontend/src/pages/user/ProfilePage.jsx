@@ -35,6 +35,7 @@ export default function ProfilePage() {
     try {
       await authService.changePassword(passwordForm)
       setPasswordForm({ current_password: '', password: '', password_confirmation: '' })
+      await refreshUser()
       toast.success('Password changed successfully')
     } catch (error) {
       toast.error(apiErrorMessage(error))
@@ -68,15 +69,16 @@ export default function ProfilePage() {
       </Card>
 
       <Card className="p-6">
-        <h2 className="mb-4 font-semibold text-slate-900">Change Password</h2>
+        <h2 className="mb-4 font-semibold text-slate-900">{user?.has_password === false ? 'Set a password' : 'Change Password'}</h2>
+        {user?.has_password === false && <p className="mb-4 text-slate-600">You sign in with Google. Add a password to log in with your email too.</p>}
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
-          <Input
+          {user?.has_password !== false && <Input
             label="Current password"
             type="password"
             required
             value={passwordForm.current_password}
             onChange={(e) => setPasswordForm({ ...passwordForm, current_password: e.target.value })}
-          />
+          />}
           <Input
             label="New password"
             type="password"

@@ -90,7 +90,7 @@ class AccountController extends Controller
             return $this->error('Admin accounts cannot be deleted from here.', null, 403);
         }
         $request->validate(['confirm' => 'required|in:DELETE', 'password' => 'nullable|string']);
-        // OTP-only accounts have no known password, so a recent sign-in stands in for it.
+        // Google accounts have no known password, so a recent sign-in stands in for it.
         $recent = $user->currentAccessToken()->created_at?->gt(now()->subMinutes(15));
         if (! $recent && ! Hash::check((string) $request->input('password'), $user->password)) {
             return $this->error('Enter your password, or sign in again and retry within 15 minutes.');
@@ -102,7 +102,7 @@ class AccountController extends Controller
             foreach (['reader_notes', 'reading_progress', 'study_tasks', 'user_notifications', 'cart_items', 'wishlist_items', 'user_blocks', 'content_access_logs'] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();
             }
-            $user->forceFill(['name' => 'Deleted user', 'email' => null, 'phone' => null, 'password' => Hash::make(Str::random(40)), 'status' => 'inactive', 'referral_code' => null])->save();
+            $user->forceFill(['name' => 'Deleted user', 'email' => null, 'phone' => null, 'google_id' => null, 'password' => Hash::make(Str::random(40)), 'status' => 'inactive', 'referral_code' => null])->save();
             $user->delete();
         });
 

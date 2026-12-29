@@ -28,7 +28,7 @@ cp .env.example .env          # VITE_API_URL=http://localhost:8000/api
 npm run dev                   # http://localhost:5173
 ```
 
-Set `OTP_SHOW_SIGNUP_CODE=true` locally to see the sign-up code on screen instead of sending it.
+Students sign up with an email and password. No code is needed.
 
 ## Test
 
@@ -44,12 +44,11 @@ cd frontend && npm run build && npm run lint
 | `APP_KEY`, `APP_URL`, `FRONTEND_URL` | Always. `FRONTEND_URL` is the only site allowed to call the API. |
 | `DB_*` | Always |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin. Reset to these values on every seed. |
-| `MAIL_*` | Email codes, for sign-up and password reset |
-| `MSG91_AUTH_KEY`, `MSG91_FLOW_ID` | SMS codes ([setup](backend/OTP_SETUP.md)) |
+| `MAIL_*` | Password reset codes |
+| `GOOGLE_CLIENT_ID` | "Continue with Google" ([setup](docs/GOOGLE_LOGIN.md)) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Card and UPI payments. Hidden at checkout until set. |
 | `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET` | Crypto payments. Hidden until set. |
 | `DEMO_USER_*`, `DEMO_TEACHER_*` | Demo logins, testing servers only |
-| `OTP_SHOW_SIGNUP_CODE` | Testing servers only |
 
 Secrets belong in the server's environment. Anything starting with `VITE_` is public.
 

@@ -154,4 +154,50 @@ class StudyExamTest extends TestCase
         $this->putJson('/api/admin/exams/'.Exam::where('created_by', $this->admin->id)->value('id'), [...$exam, 'question_ids' => $mine])->assertStatus(403);
         $this->getJson("/api/admin/exams/{$id}")->assertJsonCount(3, 'data.questions');
     }
+
+    public function test_starter_questions_are_fully_translated(): void
+    {
+        $starts = array_keys(require database_path('seeders/data/question_translations.php'));
+        foreach ($starts as $start) {
+            $this->assertSame(1, Question::all()->filter(fn ($q) => str_starts_with($q->body, $start))->count(), $start);
+        }
+        foreach (Question::where('subject', '!=', 'English')->get() as $q) {
+            $this->assertSame(['hi', 'pa'], array_keys($q->translations ?? []), $q->body);
+            foreach ($q->translations as $t) {
+                $this->assertNotEmpty($t['explanation']);
+                $q->type === 'fill' && $this->assertNotEmpty($t['answers']);
+                isset($t['options']) && $this->assertSame(array_column($q->options, 'key'), array_keys($t['options']), $q->body);
+            }
+        }
+        $this->assertSame(0, Question::where('subject', 'English')->whereNotNull('translations')->count());
+    }
+
+    public function test_paper_carries_languages_without_leaking_answers(): void
+    {
+        $paper = $this->start('punjab-gk-quick-test');
+        $fill = collect($paper['questions'])->firstWhere('type', 'fill');
+        $this->assertStringContainsString('लिपि', $fill['translations']['hi']['body']);
+        $this->assertSame(['body'], array_keys($fill['translations']['pa']));
+        $this->answer($paper['id'], $fill['id'], ['ਗੁਰਮੁਖੀ'])->assertOk();
+        $this->postJson("/api/attempts/{$paper['id']}/submit")->assertOk();
+        $done = collect($this->getJson("/api/attempts/{$paper['id']}")->json('data.questions'))->firstWhere('id', $fill['id']);
+        $this->assertTrue($done['is_correct']);
+        $this->assertSame('ਗੁਰਮੁਖੀ', $done['translations']['pa']['answers'][0]);
+    }
+
+    public function test_staff_add_translations_by_form_and_csv(): void
+    {
+        $this->actingAs($this->admin);
+        $q = ['type' => 'single', 'subject' => 'Maths', 'difficulty' => 'easy', 'body' => 'Two plus two?', 'options' => [['key' => 'A', 'text' => 'Four'], ['key' => 'B', 'text' => 'Five']], 'correct' => ['A']];
+        $made = $this->postJson('/api/admin/questions', [...$q, 'translations' => ['hi' => ['body' => 'दो और दो?', 'options' => ['A' => 'चार', 'B' => ''], 'explanation' => null, 'answers' => []], 'pa' => ['body' => '']]])->assertStatus(201)->json('data');
+        $this->assertSame(['hi' => ['body' => 'दो और दो?', 'options' => ['A' => 'चार']]], $made['translations']);
+        $this->putJson("/api/admin/questions/{$made['id']}", $q)->assertOk();
+        $this->assertNotNull(Question::find($made['id'])->translations); // not sent, so kept
+        $this->postJson('/api/admin/questions', [...$q, 'translations' => ['fr' => ['body' => 'x']]])->assertStatus(422);
+
+        $csv = "type,subject,difficulty,question,option_a,option_b,correct,question_hi,option_a_hi,option_b_hi,correct_hi\nsingle,Maths,easy,Pick one,One,Two,A,एक चुनें,एक,दो,\nfill,GK,easy,Capital?,,,delhi,राजधानी?,,,दिल्ली\n";
+        $this->post('/api/admin/questions/import', ['file' => UploadedFile::fake()->createWithContent('q.csv', $csv)], ['Accept' => 'application/json'])->assertStatus(201);
+        $this->assertSame(['body' => 'एक चुनें', 'options' => ['A' => 'एक', 'B' => 'दो']], Question::where('body', 'Pick one')->first()->translations['hi']);
+        $this->assertTrue(app(ExamEngine::class)->isCorrect(Question::where('body', 'Capital?')->first(), ['दिल्ली']));
+    }
 }

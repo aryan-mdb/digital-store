@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import OtpForm from '../../components/OtpForm'
+import GoogleSignIn from '../../components/GoogleSignIn'
+import PasswordInput from '../../components/PasswordInput'
 import Button from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { useAuth } from '../../context/AuthContext'
 import usePageMeta from '../../hooks/usePageMeta'
+import { useI18n } from '../../i18n'
 import { apiErrorMessage } from '../../services/api'
 
 export function AuthPage({ title, lead, children, footer }) {
@@ -28,35 +29,36 @@ export const afterLogin = (location, user) => {
 export default function LoginPage() {
   usePageMeta('Log in', 'Log in to your StudyHub account.')
   const { login } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
-  const [useCode, setUseCode] = useState(false)
+  const [error, setError] = useState('')
   const done = (user) => navigate(afterLogin(location, user), { replace: true })
 
   const submit = async (e) => {
     e.preventDefault()
     setLoading(true)
+    setError('')
     try {
       done(await login(form))
-    } catch (error) {
-      toast.error(apiErrorMessage(error))
+    } catch (failure) {
+      setError(apiErrorMessage(failure))
       setLoading(false)
     }
   }
 
   return (
-    <AuthPage title="Log in" footer={<>New here? <Link to="/register" state={location.state} className="font-medium text-brand-600 hover:underline">Create an account</Link></>}>
-      {useCode ? <OtpForm purpose="login" onSuccess={done} /> : (
-        <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <Input label="Email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <Input label="Password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <Button type="submit" className="w-full" loading={loading}>Log in</Button>
-          <Link to="/forgot-password" className="block text-center text-brand-600 hover:underline">Forgot password?</Link>
-        </form>
-      )}
-      <button type="button" onClick={() => setUseCode(!useCode)} className="mt-4 font-medium text-brand-600 hover:underline">{useCode ? 'Use email and password' : 'Log in with a one-time code'}</button>
+    <AuthPage title={t('Log in')} footer={<>{t('New here?')} <Link to="/register" state={location.state} className="font-medium text-brand-600 hover:underline">{t('Create an account')}</Link></>}>
+      <GoogleSignIn onSuccess={done} />
+      <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+        <Input label={t('Email')} type="email" autoComplete="email" placeholder="you@gmail.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <PasswordInput label={t('Password')} autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">{error}</p>}
+        <Button type="submit" className="w-full" loading={loading}>{t('Log in')}</Button>
+        <Link to="/forgot-password" className="block text-center text-brand-600 hover:underline">{t('Forgot password?')}</Link>
+      </form>
     </AuthPage>
   )
 }

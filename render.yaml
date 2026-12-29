@@ -29,9 +29,7 @@ services:
       - { key: SESSION_SECURE_COOKIE, value: "true" }
       - { key: CACHE_STORE, value: database }
       - { key: QUEUE_CONNECTION, value: database }
-      # No SMS or email provider here, so new sign-ups see their code on screen.
-      # Never set this on a real site.
-      - { key: OTP_SHOW_SIGNUP_CODE, value: "true" }
+      # The Google button appears once GOOGLE_CLIENT_ID is set (docs/GOOGLE_LOGIN.md).
       - { key: ADMIN_NAME, value: StudyHub Admin }
       - { key: ADMIN_EMAIL, value: admin@example.com }
       - { key: ADMIN_PASSWORD, generateValue: true }

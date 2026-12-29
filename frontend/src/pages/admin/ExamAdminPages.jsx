@@ -13,16 +13,17 @@ import Modal from '../../components/ui/Modal'
 import Pagination from '../../components/ui/Pagination'
 import useLoad from '../../hooks/useLoad'
 import { apiErrorMessage } from '../../services/api'
+import { LANGUAGES } from '../../config/site'
 import { saveBlob, studyApi, toForm } from '../../services/studyService'
 
 const TYPES = { single: 'One correct option', multiple: 'Several correct options', true_false: 'True or false', numerical: 'Number', fill: 'Fill in the blank', assertion: 'Assertion and reason', match: 'Match the columns' }
 const CHOICE = ['single', 'multiple', 'true_false', 'assertion', 'match']
 const LEVELS = ['easy', 'medium', 'hard']
 const KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
-const SAMPLE_CSV = `type,category,subject,topic,difficulty,question,option_a,option_b,option_c,option_d,correct,explanation
-single,,General Knowledge,Geography,easy,Which is the largest ocean?,Atlantic,Pacific,Indian,Arctic,B,The Pacific covers about a third of the Earth.
-multiple,,Mathematics,Numbers,medium,Which of these are prime?,2,9,11,15,"A,C",9 and 15 are divisible by 3.
-numerical,,Mathematics,Percentage,easy,What is 15% of 200?,,,,,30,0.15 x 200 = 30
+const SAMPLE_CSV = `type,category,subject,topic,difficulty,question,option_a,option_b,option_c,option_d,correct,explanation,question_hi,option_a_hi,option_b_hi,option_c_hi,option_d_hi,explanation_hi
+single,,General Knowledge,Geography,easy,Which is the largest ocean?,Atlantic,Pacific,Indian,Arctic,B,The Pacific covers about a third of the Earth.,सबसे बड़ा महासागर कौन-सा है?,अटलांटिक,प्रशांत,हिंद,आर्कटिक,प्रशांत महासागर पृथ्वी के लगभग एक-तिहाई भाग में फैला है।
+multiple,,Mathematics,Numbers,medium,Which of these are prime?,2,9,11,15,"A,C",9 and 15 are divisible by 3.,,,,,,
+numerical,,Mathematics,Percentage,easy,What is 15% of 200?,,,,,30,0.15 x 200 = 30,,,,,,
 `
 
 const useCategories = () => useLoad(() => studyApi.get('/categories', { per_page: 100 }), []).data?.data ?? []
@@ -52,7 +53,7 @@ export function QuestionsPage() {
     <div className="space-y-4">
       <PageTitle title="Question bank" action={
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => saveBlob(new Blob([SAMPLE_CSV], { type: 'text/csv' }), 'questions-sample.csv')}><Download className="h-4 w-4" /> Sample CSV</Button>
+          <Button variant="ghost" onClick={() => saveBlob(new Blob(['\ufeff', SAMPLE_CSV], { type: 'text/csv' }), 'questions-sample.csv')}><Download className="h-4 w-4" /> Sample CSV</Button>
           <label className={`btn-ghost-neon cursor-pointer ${importing ? 'pointer-events-none opacity-60' : ''}`}><Upload className="h-4 w-4" /> {importing ? 'Importing…' : 'Import CSV'}<input type="file" accept=".csv,text/csv" className="sr-only" onChange={upload} /></label>
           <Button onClick={() => setEditing({})}><Plus className="h-4 w-4" /> Add question</Button>
         </div>} />
@@ -84,12 +85,13 @@ export function QuestionsPage() {
 function QuestionForm({ question: q, categories, onClose, onSaved }) {
   const [form, setForm] = useState({
     type: q.type ?? 'single', category_id: q.category_id ?? '', subject: q.subject ?? '', topic: q.topic ?? '', difficulty: q.difficulty ?? 'medium', passage: q.passage ?? '', body: q.body ?? '', explanation: q.explanation ?? '',
-    options: q.options ?? KEYS.slice(0, 4).map((key) => ({ key, text: '' })), correct: q.correct ?? [], tolerance: q.tolerance ?? 0, in_daily_pool: q.in_daily_pool ?? true,
+    options: q.options ?? KEYS.slice(0, 4).map((key) => ({ key, text: '' })), correct: q.correct ?? [], tolerance: q.tolerance ?? 0, in_daily_pool: q.in_daily_pool ?? true, translations: q.translations ?? {},
   })
   const [busy, setBusy] = useState(false)
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
   const field = (key) => ({ value: form[key], onChange: (e) => set({ [key]: e.target.value }) })
   const choice = CHOICE.includes(form.type)
+  const translate = (code, patch) => set({ translations: { ...form.translations, [code]: { ...form.translations[code], ...patch } } })
   const changeType = (type) => {
     if (type === 'true_false') return set({ type, options: [{ key: 'A', text: 'True' }, { key: 'B', text: 'False' }], correct: [] })
     set({ type, correct: [], options: form.type === 'true_false' || !form.options?.length ? KEYS.slice(0, 4).map((key) => ({ key, text: '' })) : form.options })
@@ -132,6 +134,22 @@ function QuestionForm({ question: q, categories, onClose, onSaved }) {
           <div className="grid gap-4 sm:grid-cols-2"><Input label="Correct number" type="number" step="any" required value={form.correct[0] ?? ''} onChange={(e) => set({ correct: [e.target.value] })} /><Input label="Accept answers within ±" type="number" step="any" min="0" {...field('tolerance')} /></div>
         ) : <Input label="Accepted answers, separated by |" required placeholder="New Delhi | Delhi" value={form.correct.join('|')} onChange={(e) => set({ correct: e.target.value.split('|') })} />}
         <Textarea label="Explanation, shown after the test" rows={3} {...field('explanation')} />
+        {['hi', 'pa'].map((code) => {
+          const tr = form.translations[code] ?? {}
+          const text = (key) => ({ lang: code, value: tr[key] ?? '', onChange: (e) => translate(code, { [key]: e.target.value }) })
+          return (
+            <details key={code} className="rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer font-medium text-slate-900">{LANGUAGES[code]} version {tr.body ? '(added)' : '(optional)'}</summary>
+              <div className="mt-3 space-y-3">
+                <Textarea label="Question" rows={2} maxLength={5000} {...text('body')} />
+                {form.passage && <Textarea label="Passage" rows={2} {...text('passage')} />}
+                {choice ? form.options.filter((o) => o.text.trim()).map((o) => <Input key={o.key} label={`${o.key}. ${o.text}`} lang={code} maxLength={1000} placeholder="Leave empty to show the English" value={tr.options?.[o.key] ?? ''} onChange={(e) => translate(code, { options: { ...tr.options, [o.key]: e.target.value } })} />)
+                  : form.type === 'fill' && <Input label="Accepted answers in this language, separated by |" lang={code} value={(tr.answers ?? []).join('|')} onChange={(e) => translate(code, { answers: e.target.value.split('|') })} />}
+                <Textarea label="Explanation" rows={2} {...text('explanation')} />
+              </div>
+            </details>
+          )
+        })}
         <div className="flex flex-wrap items-end gap-6">
           <Select label="Level" {...field('difficulty')}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</Select>
           <label className="flex items-center gap-2 pb-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.in_daily_pool} onChange={(e) => set({ in_daily_pool: e.target.checked })} /> May appear in the daily quiz</label>

@@ -39,7 +39,7 @@ class AuthController extends Controller
             'role' => User::ROLE_BASIC_USER,
             'status' => User::STATUS_ACTIVE,
             'referral_code' => $this->referrals->generateUniqueCode(),
-        ]);
+        ])->refresh();
 
         $this->referrals->attachReferral($user, $request->input('referral_code'));
 
@@ -57,7 +57,7 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => $user?->has_password === false ? 'This account uses Google. Choose “Sign in with Google”.' : 'The email or password is not right.',
             ]);
         }
 
@@ -100,7 +100,7 @@ class AuthController extends Controller
     public function changePassword(ChangePasswordRequest $request)
     {
         $user = $request->user();
-        $user->update(['password' => Hash::make($request->password)]);
+        $user->forceFill(['password' => Hash::make($request->password), 'has_password' => true])->save();
         $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
 
         return $this->success(null, 'Password changed successfully');

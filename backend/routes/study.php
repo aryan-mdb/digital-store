@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public
 Route::get('/products/{product}/reviews', [ShopController::class, 'reviews'])->whereNumber('product');
-Route::get('/products/{product}/preview', [ShopController::class, 'preview'])->whereNumber('product')->middleware('throttle:20,1');
+Route::get('/products/{product}/preview', [ShopController::class, 'preview'])->whereNumber('product')->middleware('throttle:20,1,products-preview:');
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/{exam:slug}', [ExamController::class, 'show']);
 Route::get('/daily-quiz', [ExamController::class, 'daily']);
@@ -28,17 +28,17 @@ Route::get('/doubts', [DoubtController::class, 'index']);
 Route::get('/doubts/similar', [DoubtController::class, 'similar']);
 Route::get('/doubts/{doubt}', [DoubtController::class, 'show'])->whereNumber('doubt');
 Route::get('/doubts/{doubt}/image', [DoubtController::class, 'image'])->whereNumber('doubt');
-Route::post('/contact', [ReportController::class, 'contact'])->middleware('throttle:5,1');
+Route::post('/contact', [ReportController::class, 'contact'])->middleware('throttle:5,1,contact:');
 
 // Signed in
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/study/dashboard', [AccountController::class, 'dashboard']);
     Route::get('/study/profile', [AccountController::class, 'profile']);
     Route::put('/study/profile', [AccountController::class, 'updateProfile']);
-    Route::post('/study/avatar', [AccountController::class, 'avatar'])->middleware('throttle:10,1');
+    Route::post('/study/avatar', [AccountController::class, 'avatar'])->middleware('throttle:10,1,study-avatar:');
     Route::get('/study/devices', [AccountController::class, 'devices']);
     Route::delete('/study/devices/{token}', [AccountController::class, 'revokeDevice']);
-    Route::post('/study/delete-account', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
+    Route::post('/study/delete-account', [AccountController::class, 'destroy'])->middleware('throttle:5,1,study-delete-account:');
     Route::get('/study/blocks', [AccountController::class, 'blocks']);
     Route::post('/study/blocks/{user}', [AccountController::class, 'toggleBlock'])->whereNumber('user');
     Route::get('/study/tasks', [AccountController::class, 'tasks']);
@@ -50,7 +50,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::get('/library', [LibraryController::class, 'index']);
     Route::get('/library/{product}', [LibraryController::class, 'show'])->whereNumber('product');
-    Route::get('/library/{product}/file', [LibraryController::class, 'file'])->whereNumber('product')->middleware('throttle:20,1');
+    Route::get('/library/{product}/file', [LibraryController::class, 'file'])->whereNumber('product')->middleware('throttle:20,1,library-file:');
     Route::put('/library/{product}/progress', [LibraryController::class, 'saveProgress'])->whereNumber('product');
     Route::post('/library/{product}/notes', [LibraryController::class, 'addNote'])->whereNumber('product');
     Route::delete('/library/notes/{note}', [LibraryController::class, 'deleteNote']);
@@ -60,7 +60,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::delete('/cart/{product}', [ShopController::class, 'removeFromCart'])->whereNumber('product');
     Route::get('/wishlist', [ShopController::class, 'wishlist']);
     Route::post('/wishlist/{product}', [ShopController::class, 'toggleWishlist'])->whereNumber('product');
-    Route::post('/coupons/quote', [ShopController::class, 'quoteCoupon'])->middleware('throttle:20,1');
+    Route::post('/coupons/quote', [ShopController::class, 'quoteCoupon'])->middleware('throttle:20,1,coupons-quote:');
     Route::post('/products/{product}/reviews', [ShopController::class, 'review'])->whereNumber('product');
 
     Route::post('/exams/{exam}/start', [ExamController::class, 'start'])->whereNumber('exam');
@@ -69,8 +69,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('/attempts/{attempt}/answer', [ExamController::class, 'answer']);
     Route::post('/attempts/{attempt}/submit', [ExamController::class, 'submit']);
 
-    Route::post('/communities', [CommunityController::class, 'store'])->middleware('throttle:5,1');
-    Route::post('/communities/join-by-code', [CommunityController::class, 'joinByCode'])->middleware('throttle:10,1');
+    Route::post('/communities', [CommunityController::class, 'store'])->middleware('throttle:5,1,communities:');
+    Route::post('/communities/join-by-code', [CommunityController::class, 'joinByCode'])->middleware('throttle:10,1,communities-join-by-code:');
     Route::put('/communities/{community}', [CommunityController::class, 'update'])->whereNumber('community');
     Route::delete('/communities/{community}', [CommunityController::class, 'destroy'])->whereNumber('community');
     Route::post('/communities/{community}/join', [CommunityController::class, 'join'])->whereNumber('community');
@@ -78,17 +78,17 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/communities/{community}/members', [CommunityController::class, 'members'])->whereNumber('community');
     Route::patch('/communities/{community}/members/{member}', [CommunityController::class, 'manageMember'])->whereNumber('community');
     Route::get('/communities/{community}/posts', [CommunityController::class, 'posts'])->whereNumber('community');
-    Route::post('/communities/{community}/posts', [CommunityController::class, 'post'])->whereNumber('community')->middleware('throttle:15,1');
+    Route::post('/communities/{community}/posts', [CommunityController::class, 'post'])->whereNumber('community')->middleware('throttle:15,1,communities-posts:');
     Route::get('/posts/{post}', [CommunityController::class, 'showPost']);
-    Route::post('/posts/{post}/comments', [CommunityController::class, 'comment'])->middleware('throttle:20,1');
+    Route::post('/posts/{post}/comments', [CommunityController::class, 'comment'])->middleware('throttle:20,1,posts-comments:');
     Route::patch('/posts/{post}/pin', [CommunityController::class, 'pinPost']);
     Route::delete('/posts/{post}', [CommunityController::class, 'deletePost']);
 
     Route::get('/conversations', [ChatController::class, 'index']);
-    Route::post('/conversations', [ChatController::class, 'direct'])->middleware('throttle:15,1');
+    Route::post('/conversations', [ChatController::class, 'direct'])->middleware('throttle:15,1,conversations:');
     Route::get('/conversations/people', [ChatController::class, 'people']);
     Route::get('/conversations/{conversation}/messages', [ChatController::class, 'messages']);
-    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:40,1');
+    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:40,1,conversations-messages:');
     Route::post('/conversations/{conversation}/respond', [ChatController::class, 'respond']);
     Route::post('/conversations/{conversation}/typing', [ChatController::class, 'typing']);
     Route::patch('/conversations/{conversation}', [ChatController::class, 'settings']);
@@ -98,17 +98,17 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::patch('/messages/{message}/pin', [ChatController::class, 'pin']);
     Route::get('/messages/{message}/attachment', [ChatController::class, 'attachment']);
 
-    Route::post('/doubts', [DoubtController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/doubts', [DoubtController::class, 'store'])->middleware('throttle:10,1,doubts:');
     Route::delete('/doubts/{doubt}', [DoubtController::class, 'destroy']);
     Route::post('/doubts/vote', [DoubtController::class, 'vote']);
-    Route::post('/doubts/{doubt}/answers', [DoubtController::class, 'answer'])->whereNumber('doubt')->middleware('throttle:15,1');
+    Route::post('/doubts/{doubt}/answers', [DoubtController::class, 'answer'])->whereNumber('doubt')->middleware('throttle:15,1,doubts-answers:');
     Route::post('/doubts/{doubt}/follow', [DoubtController::class, 'follow'])->whereNumber('doubt');
     Route::delete('/answers/{answer}', [DoubtController::class, 'destroyAnswer']);
     Route::post('/answers/{answer}/accept', [DoubtController::class, 'accept']);
     Route::post('/answers/{answer}/verify', [DoubtController::class, 'verify']);
-    Route::post('/answers/{answer}/comments', [DoubtController::class, 'comment'])->middleware('throttle:20,1');
+    Route::post('/answers/{answer}/comments', [DoubtController::class, 'comment'])->middleware('throttle:20,1,answers-comments:');
 
-    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1,reports:');
 });
 
 // Staff: teachers, moderators and admins, by permission

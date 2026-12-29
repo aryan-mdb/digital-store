@@ -44,7 +44,7 @@ export function DailyQuizCard() {
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#ffe14d] p-5 text-[#141a32]">
       <div>
         <h2 className="text-xl font-bold">{t('Daily quiz')}</h2>
-        <p>{done ? `You scored ${data.attempt.score} out of ${data.attempt.max_score}. A new quiz opens at midnight.` : `${data.questions_count} questions, ${data.duration_minutes} minutes. One attempt today.`}</p>
+        <p>{done ? t('You scored {score} out of {max}. A new quiz opens at midnight.', { score: data.attempt.score, max: data.attempt.max_score }) : t('{n} questions, {min} minutes. One attempt today.', { n: data.questions_count, min: data.duration_minutes })}</p>
       </div>
       {done ? <Link to={`/attempts/${data.attempt.id}`} className="rounded-[10px] bg-[#141a32] px-5 py-2.5 font-semibold text-white">{t('See your answers')}</Link>
         : <button type="button" disabled={busy} onClick={() => start(data.id)} className="rounded-[10px] bg-[#141a32] px-5 py-2.5 font-semibold text-white disabled:opacity-60">{t('Start quiz')}</button>}
@@ -70,22 +70,22 @@ export function TestsPage() {
 
   return (
     <div className={pageClass}>
-      <PageTitle title={t('Mock tests')} lead="The clock runs on our server and wrong answers cost marks, as in the real exam." />
+      <PageTitle title={t('Mock tests')} lead={t('The clock runs on our server and wrong answers cost marks, as in the real exam.')} />
       <DailyQuizCard />
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={params.get('kind') || ''} onChange={(k) => update('kind', k)} items={KINDS} />
-        <div className="w-44"><Select aria-label="Exam" value={params.get('category_id') || ''} onChange={(e) => update('category_id', e.target.value)}><option value="">All exams</option>{categories.data?.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
+        <Tabs value={params.get('kind') || ''} onChange={(k) => update('kind', k)} items={KINDS.map(([k, v]) => [k, t(v)])} />
+        <div className="w-44"><Select aria-label={t('Exams')} value={params.get('category_id') || ''} onChange={(e) => update('category_id', e.target.value)}><option value="">{t('All exams')}</option>{categories.data?.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
       </div>
-      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Skeletons /> : data.data.length === 0 ? <EmptyState title="No tests here yet" message="Try another exam or type." /> : (
+      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Skeletons /> : data.data.length === 0 ? <EmptyState title={t('No tests here yet')} message={t('Try another exam or type.')} /> : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.data.map((e) => (
               <Link key={e.id} to={`/tests/${e.slug}`} className="neon-card flex flex-col p-5">
-                <span className="text-slate-500">{[e.category, e.subject].filter(Boolean).join(' · ')}</span>
+                <span className="text-slate-500">{[e.category, e.subject].filter(Boolean).map((x) => t(x)).join(' · ')}</span>
                 <span className="mt-1 font-display text-xl font-bold text-slate-900">{e.title}</span>
-                <span className="mt-3 text-slate-600">{e.questions_count} questions · {e.duration_minutes} min</span>
-                <span className="text-slate-600">+{e.marks_correct} right{e.marks_wrong > 0 && `, −${e.marks_wrong} wrong`}</span>
-                <span className="mt-4 font-semibold">{e.is_free ? <span className="text-emerald-700">Free</span> : e.unlocked ? <span className="text-emerald-700">Unlocked</span> : <span className="inline-flex items-center gap-1.5 text-slate-700"><Lock className="h-4 w-4" /> In {e.product?.name}</span>}</span>
+                <span className="mt-3 text-slate-600">{t('{n} questions', { n: e.questions_count })} · {t('{n} min', { n: e.duration_minutes })}</span>
+                <span className="text-slate-600">{t('Right')} +{e.marks_correct}{e.marks_wrong > 0 && `, ${t('Wrong')} −${e.marks_wrong}`}</span>
+                <span className="mt-4 font-semibold">{e.is_free ? <span className="text-emerald-700">{t('Free')}</span> : e.unlocked ? <span className="text-emerald-700">{t('Unlocked')}</span> : <span className="inline-flex items-center gap-1.5 text-slate-700"><Lock className="h-4 w-4" /> In {e.product?.name}</span>}</span>
               </Link>
             ))}
           </div>
@@ -110,25 +110,26 @@ export function TestDetailPage() {
 
   return (
     <div className={pageClass}>
-      <PageTitle title={e.title} lead={[e.category, e.subject, `${e.difficulty} level`].filter(Boolean).join(' · ')} />
+      <PageTitle title={e.title} lead={[e.category, e.subject, `${e.difficulty} level`].filter(Boolean).map((x) => t(x)).join(' · ')} />
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <dl className="grid grid-cols-2 gap-4 border-b border-slate-200 pb-5 sm:grid-cols-4">
-            {[['Questions', e.questions_count], ['Time', `${e.duration_minutes} min`], ['Right answer', `+${e.marks_correct}`], ['Wrong answer', e.marks_wrong > 0 ? `−${e.marks_wrong}` : 'No penalty']].map(([k, v]) => <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-display text-xl font-bold text-slate-900">{v}</dd></div>)}
+            {[['Questions', e.questions_count], ['Time', t('{n} min', { n: e.duration_minutes })], ['Right answer', `+${e.marks_correct}`], ['Wrong answer', e.marks_wrong > 0 ? `−${e.marks_wrong}` : t('No penalty')]].map(([k, v]) => <div key={k}><dt className="text-slate-500">{t(k)}</dt><dd className="font-display text-xl font-bold text-slate-900">{v}</dd></div>)}
           </dl>
-          <h2 className="mb-2 mt-5 text-lg font-bold text-slate-900">Before you start</h2>
-          <p className="max-w-[65ch] whitespace-pre-line text-slate-600">{e.instructions}</p>
+          <h2 className="mb-2 mt-5 text-lg font-bold text-slate-900">{t('Before you start')}</h2>
+          <p className="max-w-[65ch] whitespace-pre-line text-slate-600">{(e.instructions ?? '').split('\n').map((line) => t(line)).join('\n')}</p>
+          <p className="mt-3 text-slate-600">{t('You can switch between English, Hindi and Punjabi at any time during the test.')}</p>
           {(e.opens_at || e.closes_at) && <p className="mt-3 text-slate-600">{e.opens_at && `Opens ${formatDateTime(e.opens_at)}. `}{e.closes_at && `Closes ${formatDateTime(e.closes_at)}.`}</p>}
           <div className="mt-6">
             {!e.unlocked ? <LinkButton to={`/products/${e.product.slug}`}><Lock className="h-4 w-4" /> Get {e.product.name} for {formatCurrency(e.product.price, e.product.currency)}</LinkButton>
-              : <Button size="lg" loading={busy} disabled={!!spent} onClick={() => start(e.id)}>{running ? 'Resume test' : spent ? 'No attempts left' : t('Start test')}</Button>}
+              : <Button size="lg" loading={busy} disabled={!!spent} onClick={() => start(e.id)}>{t(running ? 'Resume test' : spent ? 'No attempts left' : 'Start test')}</Button>}
           </div>
         </section>
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Your attempts</h2>
-          {e.attempts.length === 0 ? <p className="text-slate-500">{user ? 'None yet.' : 'Log in to save your scores.'}</p> : (
+          <h2 className="mb-2 text-lg font-bold text-slate-900">{t('Your attempts')}</h2>
+          {e.attempts.length === 0 ? <p className="text-slate-500">{t(user ? 'None yet.' : 'Log in to save your scores.')}</p> : (
             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-              {e.attempts.map((a) => <li key={a.id}><Link to={`/attempts/${a.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50"><span className="text-slate-600">{formatDateTime(a.started_at)}</span><b className="text-slate-900">{a.status === 'running' ? <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" /> Running</span> : `${a.score} / ${a.max_score}`}</b></Link></li>)}
+              {e.attempts.map((a) => <li key={a.id}><Link to={`/attempts/${a.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50"><span className="text-slate-600">{formatDateTime(a.started_at)}</span><b className="text-slate-900">{a.status === 'running' ? <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" /> {t('Running')}</span> : `${a.score} / ${a.max_score}`}</b></Link></li>)}
             </ul>
           )}
         </section>

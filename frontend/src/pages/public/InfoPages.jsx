@@ -25,7 +25,8 @@ const PAGES = {
     ['Who can message me?', 'A new person can send one request, and nothing more until you accept. You can turn requests off in your profile.'],
   ]],
   privacy: ['Privacy policy', 'What we keep, and why.', [
-    ['What we store', 'Your name, email or mobile number, study preferences, orders, test results, messages and the posts you write. When you open a paid file we also record the time, network address and browser, to spot shared accounts.'],
+    ['What we store', 'Your name, email, study preferences, orders, test results, messages and the posts you write. When you open a paid file we also record the time, network address and browser, to spot shared accounts.'],
+    ['Signing in with Google', 'If you choose this, Google tells us your name, email address and an account number. We never see your Google password.'],
     ['Who can see it', 'Other students see your name, photo and what you post. They never see your email or phone number. Moderators can read content that has been reported.'],
     ['Payments', 'Razorpay handles card and UPI details. We never see or store them.'],
     ['Your choices', 'In your profile you can hide yourself from the leaderboard, stop message requests, sign out other devices and delete your account. Deleting removes your personal details; order records stay, without your name, for accounting.'],

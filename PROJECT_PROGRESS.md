@@ -6,12 +6,12 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 
 | Area | What |
 | --- | --- |
-| Accounts | Sign-up with a code and password, log in, forgot password, devices, blocked users, account deletion |
+| Accounts | Email and password sign-up, log in, Google sign-in code (needs a Client ID), forgot password, devices, blocked users, account deletion |
 | Roles | Admin, teacher and moderator, checked on the server |
 | Marketplace | Products of 9 types, filters, search, free preview, reviews, wishlist, packs, cart, coupons, free items |
 | Payments | Razorpay order, signature check, webhook, "check again", refund. Tested with a simulated gateway only (see Blocked). |
 | Library | Access check, watermark, page reader, resume, bookmarks, notes, search, limited-time access |
-| Tests | 7 question types, server timer, negative marking, autosave that survives a reload, results, rank, solutions |
+| Tests | English, Hindi and Punjabi, switchable during the test; 7 question types, server timer, negative marking, autosave that survives a reload, results, rank, solutions |
 | Daily quiz | One attempt a day, points, streak, leaderboard |
 | Doubts | Ask, photo, formulas, answers, votes, accept, teacher verification, follow, similar questions |
 | Communities | Public, approval and code-only groups, notice board, moderators, bans |
@@ -21,7 +21,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 
 ## Partly done
 
-- **Hindi and Punjabi**: menus, home page and main buttons. Other text is English.
+- **Hindi and Punjabi**: menus, home page, sign-in, tests, quiz and the starter questions. English-grammar questions stay in English. A teacher adds translations for new questions in the form or CSV. Notes and other text are English.
 - **Chat** checks for new messages every 3 seconds. It does not use WebSockets.
 - **Planner** is a task list. No timetable or reminders.
 - **Results** cover one test. No long-term weak-topic report.
@@ -34,8 +34,8 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 | Item | Needs |
 | --- | --- |
 | Real payment test | Razorpay test keys on the testing server, then KYC for live |
-| Email and SMS codes | Mail and MSG91 accounts. The testing server shows sign-up codes on screen. Code login and password reset cannot work there until then. |
-| Google login | Google OAuth client |
+| Password reset email | A mail account. Reset cannot work on the testing server until then. |
+| Google login | A Google Client ID ([steps](docs/GOOGLE_LOGIN.md)). The button stays hidden until then. |
 | AI tutor | AI provider key and a monthly budget |
 | Going live | Owner approval, domain, database, new keys (see [security checklist](docs/SECURITY.md)) |
 
@@ -48,11 +48,11 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 
 ## Test results, 29 December 2026
 
-- Backend: 52 tests passed on SQLite and the same 52 on PostgreSQL 17
+- Backend: 55 tests passed on SQLite. The sign-in, test and shop suites also passed on PostgreSQL 17.
 - Frontend: build passed, lint 0 errors (style warnings remain)
 - Browser (Chrome): 19 public pages at desktop and phone width; student, teacher, admin, chat and test-taking journeys; 25 signed-in pages at phone width
 - Testing server (Chrome): 19 public pages, sample question, PDF preview, Hindi, sign-up, password login, library, reader, cart, mock test, daily quiz and account deletion passed. Staff pages were not checked there.
-- Not tested: a real payment, real email or SMS, Safari and Firefox, many users at once
+- Not tested: a real payment, a real Google sign-in, real email, Safari and Firefox, many users at once
 
 ## Known issues
 
@@ -63,13 +63,14 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 ## Changed from the older code
 
 - Based on `staging`. The Careers, Gaming and home slider pages were taken out of this branch's website. They are still on `staging`, and their API and tables are untouched.
-- Composer packages updated; `setasign/fpdi` and `setasign/fpdf` added for watermarks.
-- New migrations, which only add: `2026_12_29_000001_studyhub_foundation`, `_000002_studyhub_community`, `_000003_studyhub_exams`.
+- Mobile number and one-time-code login removed at the owner's request.
+- Composer packages updated; `firebase/php-jwt` added for Google sign-in; `setasign/fpdi` and `setasign/fpdf` added for watermarks.
+- New migrations, which only add: `2026_12_29_000001_studyhub_foundation`, `_000002_studyhub_community`, `_000003_studyhub_exams`, `_000004_google_login_and_question_translations`.
 - For the full file list: `git diff --stat staging...studyhub`
 
 ## Next
 
 1. Add Razorpay test keys to the testing server.
-2. Connect email, then turn off on-screen codes.
+2. Add the Google Client ID and connect email.
 3. Weak-topic report and flashcards, which need no outside account.
 4. Choose an AI provider and budget for Phase 4.

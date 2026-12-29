@@ -178,7 +178,9 @@ class ExamEngine
 
         $clean = fn ($text) => preg_replace('/\s+/', ' ', mb_strtolower(trim((string) $text)));
 
-        return in_array($clean($value), array_map($clean, $correct), true);
+        $accepted = [...$correct, ...collect($question->translations ?? [])->pluck('answers')->flatten()->filter()];
+
+        return in_array($clean($value), array_map($clean, $accepted), true);
     }
 
     /** Rank by best score per student. Percentile only once there are enough students for it to mean something. */

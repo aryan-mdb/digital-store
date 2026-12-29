@@ -4,7 +4,7 @@
 
 - [ ] **Replace every key that was ever committed.** Older versions of `backend/.env.example` on this public repository contained an `APP_KEY`, a database password, and NOWPayments and Coinbase keys. Deleting them from the file does not remove them from history. Create new ones at each provider.
 - [ ] `APP_DEBUG=false` and HTTPS only
-- [ ] `OTP_SHOW_SIGNUP_CODE` and `DEMO_*` removed
+- [ ] `DEMO_*` removed
 - [ ] New admin password, used nowhere else
 - [ ] Razorpay webhook secret set
 - [ ] Backups running, and one restore tested
@@ -13,6 +13,8 @@
 
 ## What is in place
 
+- Google sign-ins are checked on the server: signature, audience, issuer and expiry.
+- Sign-up does not confirm the email address. Linking Google to an existing account needs its password, or replaces it.
 - Passwords and codes are hashed. Codes last 5 minutes and allow 5 tries.
 - Every staff route checks a permission on the server. Hiding a menu is not the protection.
 - Paid files have no public address; each request checks the purchase. PDFs carry the buyer's details.

@@ -37,21 +37,18 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false))
   }, [])
 
-  const login = useCallback(async (payload) => {
-    const { data } = await authService.login(payload)
+  // Every way in returns the same { user, token }.
+  const signIn = useCallback(async (request) => {
+    const { data } = await request
     localStorage.setItem('auth_token', data.token)
     localStorage.setItem('auth_user', JSON.stringify(data.user))
     setUser(data.user)
     return data.user
   }, [])
-
-  const register = useCallback(async (payload) => {
-    const { data } = await authService.register(payload)
-    localStorage.setItem('auth_token', data.token)
-    localStorage.setItem('auth_user', JSON.stringify(data.user))
-    setUser(data.user)
-    return data.user
-  }, [])
+  const login = useCallback((payload) => signIn(authService.login(payload)), [signIn])
+  const register = useCallback((payload) => signIn(authService.register(payload)), [signIn])
+  const googleLogin = useCallback((payload) => signIn(authService.google(payload)), [signIn])
+  const resetPassword = useCallback((payload) => signIn(authService.resetPassword(payload)), [signIn])
 
   const logout = useCallback(async () => {
     // Clear the local session even when the server is unavailable.
@@ -72,16 +69,8 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
-  const verifyOtp = useCallback(async (payload) => {
-    const { data } = await authService.verifyOtp(payload)
-    localStorage.setItem('auth_token', data.token)
-    localStorage.setItem('auth_user', JSON.stringify(data.user))
-    setUser(data.user)
-    return data.user
-  }, [])
-
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, verifyOtp, logout, refreshUser, isAdmin: user?.role === 'admin' }}>
+    <AuthContext.Provider value={{ user, loading, login, register, googleLogin, resetPassword, logout, refreshUser, isAdmin: user?.role === 'admin' }}>
       {children}
     </AuthContext.Provider>
   )

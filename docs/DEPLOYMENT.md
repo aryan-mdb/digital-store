@@ -22,8 +22,9 @@ Not done yet, and needs the owner's approval. Before it:
 
 - a new, empty database, not the ghee store's
 - `APP_ENV=production`, `APP_DEBUG=false`, a new `APP_KEY`, HTTPS
-- `OTP_SHOW_SIGNUP_CODE` and all `DEMO_*` values removed
-- working email or SMS, or nobody can sign up
+- all `DEMO_*` values removed
+- working email, or nobody can reset a forgotten password
+- the new address added to the Google client ([setup](GOOGLE_LOGIN.md))
 - the [security checklist](SECURITY.md)
 
 ## Payments (Razorpay)

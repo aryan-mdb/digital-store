@@ -79,6 +79,7 @@ class ExamController extends Controller
 
             return [
                 ...$q->only('id', 'type', 'subject', 'topic', 'passage', 'body'),
+                'translations' => (object) $q->visibleTranslations($done),
                 'options' => collect($slot['options'])->map(fn ($k) => ['key' => $k, 'text' => $texts[$k] ?? '']),
                 'answer' => $a?->answer, 'marked' => (bool) $a?->marked, 'seconds' => (int) $a?->seconds,
                 ...($done ? ['correct' => $q->correct, 'explanation' => $q->explanation, 'is_correct' => $a?->is_correct, 'marks' => (float) ($a?->marks ?? 0)] : []),

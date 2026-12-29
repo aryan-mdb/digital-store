@@ -1,16 +1,8 @@
 <?php
 
 return [
-    'otp' => [
-        // Testing servers only: show the sign-up code on screen when no SMS/email provider is set up.
-        'show_signup_code' => (bool) env('OTP_SHOW_SIGNUP_CODE', false),
-    ],
-
-    'msg91' => [
-        'auth_key' => env('MSG91_AUTH_KEY'),
-        'flow_id' => env('MSG91_FLOW_ID'),
-        'otp_variable' => env('MSG91_OTP_VARIABLE', 'var1'),
-    ],
+    // Public ID of the "Sign in with Google" web client. The button is hidden while this is empty.
+    'google' => ['client_id' => env('GOOGLE_CLIENT_ID')],
 
     /*
     |--------------------------------------------------------------------------
