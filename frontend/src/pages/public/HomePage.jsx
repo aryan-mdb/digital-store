@@ -1,121 +1,138 @@
-import { useEffect, useState } from 'react'
+import { ArrowRight, CheckCircle2, Users } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../../components/ProductCard'
-import SectionHeading from '../../components/ui/SectionHeading'
-import { SITE } from '../../config/site'
-import { productService } from '../../services/productService'
-import { unwrapPaginated } from '../../utils/pagination'
+import { LinkButton, LoadError, Skeletons } from '../../components/study/bits'
+import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
+import { useI18n } from '../../i18n'
+import { studyApi } from '../../services/studyService'
 
-export default function HomePage() {
-  usePageMeta(null, 'Digital guides on AI automation, marketing, sales, self-development and more.')
-  const [products, setProducts] = useState([])
-  const [total, setTotal] = useState(0)
+const SAMPLE = {
+  exam: 'SSC · Quantitative Aptitude',
+  body: 'A price rises by 20% and then falls by 20%. What is the net change?',
+  options: [['A', 'No change'], ['B', '2% decrease'], ['C', '4% decrease'], ['D', '4% increase']],
+  correct: 'C',
+  why: '1.2 × 0.8 = 0.96, so the price ends 4% lower. The fall is taken on the bigger number.',
+}
 
-  useEffect(() => {
-    productService.list({ per_page: 8, sort: 'newest' }).then((res) => {
-      const { items, meta } = unwrapPaginated(res)
-      setProducts(items)
-      setTotal(meta?.total ?? items.length)
-    })
-  }, [])
-
-  // Product names scroll in the marquee; the pillars stand in until products load.
-  const marqueeItems = products.length > 0 ? products.map((p) => p.name) : SITE.pillars.map((p) => `${p.word} ${p.rest}`)
+function SampleQuestion() {
+  const [picked, setPicked] = useState(null)
+  const look = (key) => (!picked ? '' : key === SAMPLE.correct ? 'ok' : key === picked ? 'bad' : '')
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative flex items-center overflow-hidden pb-[88px] pt-[72px] sm:min-h-[calc(100vh-70px)] sm:py-20">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="hero-grid" />
-          <div className="hero-orb" />
-        </div>
-        <div className="relative mx-auto w-full max-w-[1160px] px-5">
-          <p className="eyebrow">{SITE.name}</p>
-          <h1 className="mb-7 text-[clamp(2.4rem,7vw,5.2rem)] font-bold">
-            {SITE.pillars.map((p, i) => (
-              <span key={p.word} className="hero-line" style={{ animationDelay: `${i * 0.15}s` }}>
-                <span className="hero-initial">{p.word[0]}</span>
-                {p.word.slice(1)} <span className="font-medium text-slate-500">{p.rest}</span>
-              </span>
-            ))}
-          </h1>
-          <p className="hero-fade mb-9 max-w-[52ch] text-[1.15rem] text-slate-500" style={{ animationDelay: '0.6s' }}>
-            {SITE.lead}
-          </p>
-          <div className="hero-fade flex flex-wrap gap-3" style={{ animationDelay: '0.75s' }}>
-            <Link to="/products" className="btn-neon flex-1 sm:flex-none">
-              Explore the guides →
-            </Link>
-            <Link to="/dashboard/refer-earn" className="btn-ghost-neon flex-1 sm:flex-none">
-              Become an affiliate
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Marquee */}
-      <div className="overflow-hidden border-y border-slate-200 bg-surface-1 py-[18px]" aria-hidden="true">
-        <div className="marquee-track">
-          {[...marqueeItems, ...marqueeItems].map((name, i) => (
-            <span key={i}>{name}</span>
-          ))}
-        </div>
+    <section aria-label="Try a question" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--lift)] sm:p-6">
+      <p className="text-slate-500">{SAMPLE.exam}</p>
+      <p className="mb-4 mt-1 text-lg font-semibold text-slate-900">{SAMPLE.body}</p>
+      <div className="grid gap-2">
+        {SAMPLE.options.map(([key, text]) => (
+          <button key={key} type="button" disabled={!!picked} onClick={() => setPicked(key)} className={`omr-option ${look(key) && `is-${look(key)}`}`}>
+            <span className={`bubble ${look(key) && `bubble-${look(key)}`}`}>{key}</span><span>{text}</span>
+          </button>
+        ))}
       </div>
+      <div aria-live="polite" className="mt-4 min-h-12 text-slate-600">
+        {picked ? <><b className={picked === SAMPLE.correct ? 'text-emerald-700' : 'text-red-700'}>{picked === SAMPLE.correct ? 'Correct.' : 'Not quite.'}</b> {SAMPLE.why}</> : 'Fill a bubble to check your answer.'}
+      </div>
+    </section>
+  )
+}
 
-      {/* The method */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-[1160px] px-5">
-          <SectionHeading eyebrow="The method" title="Four steps. One direction." subtitle="Every guide maps to one part of the journey." />
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {SITE.pillars.map((p, i) => (
-              <div key={p.word} className="border-t border-slate-200 pt-[22px]" data-reveal="up" style={{ '--reveal-delay': `${i * 110}ms` }}>
-                <div className="font-display text-5xl font-bold leading-none text-neon">{p.word[0]}</div>
-                <h3 className="mb-1.5 mt-3.5 text-xl font-bold">{p.word}</h3>
-                <p className="text-slate-500">{p.desc}</p>
-              </div>
-            ))}
+function Section({ title, to, children }) {
+  const { t } = useI18n()
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="text-2xl font-bold text-slate-900">{t(title)}</h2>
+        <Link to={to} className="inline-flex shrink-0 items-center gap-1 font-medium text-brand-600 hover:underline">{t('See all')} <ArrowRight className="h-4 w-4" /></Link>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export default function HomePage() {
+  usePageMeta('', 'Buy exam notes, take timed mock tests, get doubts solved and study with others.')
+  const { t } = useI18n()
+  const { data, error, reload } = useLoad(
+    () => Promise.all([
+      studyApi.get('/categories', { per_page: 12 }), studyApi.get('/products', { featured: 1, per_page: 4 }),
+      studyApi.get('/exams', { free: 1 }), studyApi.get('/communities'),
+    ]).then(([categories, products, exams, communities]) => ({ categories: categories.data, products: products.data, exams: exams.data.slice(0, 3), communities: communities.data.slice(0, 3) })), [])
+
+  return (
+    <>
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+          <div>
+            <h1 className="text-[clamp(2.3rem,5.6vw,3.9rem)] font-extrabold leading-[1.08] text-slate-900">{t('Practise like it is')} <span className="marker">{t('exam day.')}</span></h1>
+            <p className="mt-5 max-w-[48ch] text-lg text-slate-600">{t('Notes you can finish, timed tests that mark like the real paper, and people to ask when you are stuck.')}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <LinkButton to="/tests">{t('Take a free test')}</LinkButton>
+              <LinkButton to="/products" variant="secondary">{t('See study material')}</LinkButton>
+            </div>
           </div>
+          <SampleQuestion />
         </div>
       </section>
 
-      {/* Featured */}
-      {products.length > 0 && (
-        <section className="py-16 sm:py-24">
-          <div className="mx-auto max-w-[1160px] px-5">
-            <SectionHeading eyebrow="Featured" title="Start with these" subtitle="Our most popular guides right now." />
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-              {products.map((product, i) => (
-                <ProductCard key={product.id} product={product} index={i} revealDelay={(i % 4) * 110} />
-              ))}
-            </div>
-            <p className="mt-8" data-reveal="up">
-              <Link to="/products" className="btn-ghost-neon">
-                See all {total} guides →
-              </Link>
-            </p>
-          </div>
-        </section>
+      {error ? <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><LoadError message={error} onRetry={reload} /></div> : (
+        <>
+          <Section title="Pick your exam" to="/categories">
+            {!data ? <Skeletons className="h-20" /> : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.categories.map((c) => (
+                  <Link key={c.id} to={`/products?category_id=${c.id}`} className="neon-card p-4">
+                    <span className="font-display text-lg font-bold text-slate-900">{c.name}</span>
+                    <span className="block text-slate-500">{c.description}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Section>
+          <Section title="Free tests to start with" to="/tests">
+            {!data ? <Skeletons count={3} className="h-28" /> : (
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-[14px] border border-slate-200 bg-white">
+                {data.exams.map((e) => (
+                  <li key={e.id}>
+                    <Link to={`/tests/${e.slug}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-4 hover:bg-slate-50">
+                      <span className="font-semibold text-slate-900">{e.title}</span>
+                      <span className="text-slate-500">{e.questions_count} questions · {e.duration_minutes} min · {e.category}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+          <Section title="Notes and packs" to="/products">
+            {!data ? <Skeletons count={4} className="h-72" grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.products.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
+          </Section>
+          {data?.communities.length > 0 && (
+            <Section title="Communities" to="/communities">
+              <div className="grid gap-4 lg:grid-cols-3">
+                {data.communities.map((c) => (
+                  <Link key={c.id} to={`/communities/${c.slug}`} className="neon-card p-4">
+                    <span className="font-display text-lg font-bold text-slate-900">{c.name}</span>
+                    <span className="mt-1 block text-slate-500">{c.description}</span>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-slate-600"><Users className="h-4 w-4" /> {c.members_count} {c.members_count === 1 ? 'member' : 'members'}</span>
+                  </Link>
+                ))}
+              </div>
+            </Section>
+          )}
+        </>
       )}
 
-      {/* Affiliate CTA */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-[1160px] px-5">
-          <div className="cta-glow rounded-[20px] border border-slate-200 px-6 py-[72px] text-center" data-reveal="up">
-            <p className="eyebrow">Affiliate program</p>
-            <h2 className="mb-3 text-[clamp(1.8rem,4vw,2.6rem)] font-bold">
-              Share {SITE.shortName}. <span className="text-neon">Earn</span> on every sale.
-            </h2>
-            <p className="mx-auto mb-7 max-w-[50ch] text-slate-500">
-              Every account gets a personal referral link and code — earn a reward each time someone buys through it.
-            </p>
-            <Link to="/dashboard/refer-earn" className="btn-neon">
-              How it works
-            </Link>
-          </div>
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 md:grid-cols-3">
+          {[['Marked fairly', 'The timer and marking run on our server, with negative marking where the exam has it.'], ['Yours to keep', 'Notes you buy stay in your library with your bookmarks and page saved.'], ['Safe to join', 'Nobody sees your phone or email, and you choose who can message you.']].map(([title, text]) => (
+            <div key={title}>
+              <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900"><CheckCircle2 className="h-5 w-5 text-emerald-600" /> {title}</h3>
+              <p className="mt-1 text-slate-600">{text}</p>
+            </div>
+          ))}
         </div>
       </section>
-    </div>
+    </>
   )
 }

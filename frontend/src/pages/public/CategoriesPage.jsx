@@ -1,71 +1,29 @@
-import { FolderOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import EmptyState from '../../components/ui/EmptyState'
-import { categoryService } from '../../services/categoryService'
-import { unwrapPaginated } from '../../utils/pagination'
+import { LoadError, page, PageTitle, Skeletons } from '../../components/study/bits'
+import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
-
-function CategoryCard({ category }) {
-  const [imgFailed, setImgFailed] = useState(false)
-
-  return (
-    <Link
-      to={`/products?category_id=${category.id}`}
-      className="group flex items-start gap-4 overflow-hidden rounded-xl border border-slate-200 bg-surface-1 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-lg hover:shadow-brand-900/20"
-    >
-      {category.image_url && !imgFailed ? (
-        <img
-          src={category.image_url}
-          alt={category.name}
-          onError={() => setImgFailed(true)}
-          className="h-12 w-12 shrink-0 rounded-lg object-cover"
-        />
-      ) : (
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-600">
-          <FolderOpen className="h-6 w-6" />
-        </div>
-      )}
-      <div>
-        <h3 className="font-semibold text-slate-900 group-hover:text-brand-600">{category.name}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-slate-500">{category.description}</p>
-        <p className="mt-2 text-xs font-medium text-brand-600">{category.products_count ?? 0} products</p>
-      </div>
-    </Link>
-  )
-}
+import { studyApi } from '../../services/studyService'
 
 export default function CategoriesPage() {
-  usePageMeta(
-    'Browse Categories',
-    'Browse LERN guides by topic — AI, marketing, sales and self-development.'
-  )
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    categoryService.list({ per_page: 50 }).then((res) => {
-      setCategories(unwrapPaginated(res).items)
-      setLoading(false)
-    })
-  }, [])
+  usePageMeta('Exams', 'Study material and mock tests by exam.')
+  const { data, error, reload } = useLoad(() => studyApi.get('/categories', { per_page: 50 }), [])
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Digital Products by Category</h1>
-
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-32 animate-pulse rounded-xl bg-slate-100" />
-          ))}
-        </div>
-      ) : categories.length === 0 ? (
-        <EmptyState title="No categories yet" />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} />
+    <div className={page}>
+      <PageTitle title="Pick your exam" lead="Everything on StudyHub, grouped by the exam you are preparing for." />
+      {error ? <LoadError message={error} onRetry={reload} /> : !data ? <Skeletons /> : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {data.data.map((c) => (
+            <div key={c.id} className="neon-card flex flex-col p-5">
+              {c.image_url && <img src={c.image_url} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
+              <h2 className="text-xl font-bold text-slate-900">{c.name}</h2>
+              <p className="mt-1 flex-1 text-slate-500">{c.description}</p>
+              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-medium">
+                <Link className="text-brand-600 hover:underline" to={`/products?category_id=${c.id}`}>Material ({c.products_count})</Link>
+                <Link className="text-brand-600 hover:underline" to={`/tests?category_id=${c.id}`}>Mock tests</Link>
+                <Link className="text-brand-600 hover:underline" to={`/doubts?category_id=${c.id}`}>Doubts</Link>
+              </p>
+            </div>
           ))}
         </div>
       )}

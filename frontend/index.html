@@ -1,25 +1,32 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%2308080a' stroke='%23ff2e4d' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='15' fill='%23ff2e4d'%3EL%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08080a" />
+    <meta name="theme-color" content="#2447d6" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@600;700&family=Anek+Gurmukhi:wght@600;700&family=Anek+Latin:wght@500;600;700;800&family=Mukta:wght@400;500;600;700&family=Mukta+Mahee:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <title>The LERN Project — Learn, Earn, Return, Nurture</title>
-    <meta name="description" content="Digital guides on AI automation, marketing, sales, self-development and more." />
+    <title>StudyHub: notes, mock tests and study groups for competitive exams</title>
+    <meta name="description" content="Buy exam notes, take timed mock tests, get doubts solved and study with others. For SSC, Banking, UPSC, Punjab exams, JEE and NEET." />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="The LERN Project" />
-    <meta property="og:title" content="The LERN Project — Learn, Earn, Return, Nurture" />
-    <meta property="og:description" content="Digital guides on AI automation, marketing, sales, self-development and more." />
+    <meta property="og:site_name" content="StudyHub" />
+    <meta property="og:title" content="StudyHub: notes, mock tests and study groups for competitive exams" />
+    <meta property="og:description" content="Buy exam notes, take timed mock tests, get doubts solved and study with others. For SSC, Banking, UPSC, Punjab exams, JEE and NEET." />
 
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="The LERN Project — Learn, Earn, Return, Nurture" />
-    <meta name="twitter:description" content="Digital guides on AI automation, marketing, sales, self-development and more." />
+    <meta name="twitter:title" content="StudyHub: notes, mock tests and study groups for competitive exams" />
+    <meta name="twitter:description" content="Buy exam notes, take timed mock tests, get doubts solved and study with others. For SSC, Banking, UPSC, Punjab exams, JEE and NEET." />
+    <script>
+      // Set the saved theme before first paint.
+      try {
+        var t = localStorage.getItem('studyhub_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

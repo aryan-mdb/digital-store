@@ -41,7 +41,7 @@ export async function payWithRazorpay(orderId) {
       name: checkout.name,
       description: checkout.description,
       prefill: checkout.prefill,
-      theme: { color: '#1d5132' },
+      theme: { color: '#2447d6' },
       handler: async (response) => {
         try {
           const { data: order } = await razorpayService.verify(orderId, response)

@@ -1,69 +1,42 @@
 import { Link, Outlet } from 'react-router-dom'
 import PublicNavbar from '../components/layout/PublicNavbar'
-import WhatsAppButton, { WhatsAppIcon } from '../components/WhatsAppButton'
 import BrandLogo from '../components/ui/BrandLogo'
-import { SITE } from '../config/site'
 import { useSiteSettings } from '../context/SiteSettingsContext'
+import { useI18n } from '../i18n'
 import { whatsappLink } from '../utils/whatsapp'
 
-export default function PublicLayout() {
-  const { whatsapp, payment_methods: methods } = useSiteSettings()
+const columns = [
+  ['Learn', [['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/products?free=1', 'Free resources']]],
+  ['Together', [['/doubts', 'Doubts'], ['/communities', 'Communities'], ['/leaderboard', 'Leaderboard']]],
+  ['StudyHub', [['/about', 'About us'], ['/faq', 'FAQs'], ['/contact', 'Contact us']]],
+  ['Policies', [['/privacy', 'Privacy policy'], ['/terms', 'Terms and conditions'], ['/refund-policy', 'Refund policy']]],
+]
 
-  const payLabels = [methods?.razorpay && 'Razorpay (UPI / Cards)', methods?.cod && 'Cash on Delivery', methods?.crypto && 'Crypto (USDT)'].filter(
-    Boolean
-  )
+export default function PublicLayout() {
+  const { whatsapp } = useSiteSettings()
+  const { t } = useI18n()
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <PublicNavbar />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-
-      <footer className="mt-10 border-t border-slate-200 bg-[#050506] pt-14">
-        <div className="mx-auto grid max-w-[1160px] grid-cols-1 gap-10 px-5 pb-10 md:grid-cols-[2fr_1fr_1fr]">
-          <div>
-            <Link to="/">
-              <BrandLogo />
-            </Link>
-            <p className="mt-3 max-w-[40ch] text-slate-500">{SITE.tagline}</p>
-            {payLabels.length > 0 && (
-              <p className="mt-4 text-xs uppercase tracking-[0.14em] text-slate-500">We accept: {payLabels.join(' · ')}</p>
-            )}
+      <main id="main" className="flex-1"><Outlet /></main>
+      <footer className="mt-12 border-t border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+          <div className="col-span-2 md:col-span-1">
+            <BrandLogo />
+            <p className="mt-2 max-w-[30ch] text-slate-500">Notes, tests and study groups for competitive exams.</p>
+            {whatsapp?.enabled && <a className="mt-3 inline-block font-medium text-brand-600 hover:underline" href={whatsappLink(whatsapp.number, whatsapp.message)} target="_blank" rel="noreferrer">WhatsApp +{whatsapp.number}</a>}
           </div>
-
-          <div>
-            <h4 className="mb-3.5 text-[0.85rem] uppercase tracking-[0.14em] text-slate-500">Explore</h4>
-            <ul className="grid gap-2 text-slate-900">
-              <li><Link to="/products" className="hover:text-brand-500">All guides</Link></li>
-              <li><Link to="/categories" className="hover:text-brand-500">Categories</Link></li>
-              <li><Link to="/track" className="hover:text-brand-500">Track your order</Link></li>
-              <li><Link to="/dashboard/refer-earn" className="hover:text-brand-500">Affiliate</Link></li>
-              <li><Link to="/careers" className="hover:text-brand-500">Careers</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-3.5 text-[0.85rem] uppercase tracking-[0.14em] text-slate-500">Contact</h4>
-            <ul className="grid gap-2 text-slate-900">
-              {whatsapp?.enabled && (
-                <li>
-                  <a href={whatsappLink(whatsapp.number, whatsapp.message)} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-brand-500">
-                    <WhatsAppIcon className="h-4 w-4" /> +{whatsapp.number}
-                  </a>
-                </li>
-              )}
-              <li><Link to="/dashboard" className="hover:text-brand-500">My account</Link></li>
-            </ul>
-          </div>
+          {columns.map(([title, items]) => (
+            <div key={title}>
+              <h2 className="mb-2 text-base font-bold text-slate-900">{title}</h2>
+              <ul className="space-y-1.5">{items.map(([to, label]) => <li key={to}><Link to={to} className="text-slate-600 hover:text-slate-900 hover:underline">{t(label)}</Link></li>)}</ul>
+            </div>
+          ))}
         </div>
-        <div className="mx-auto flex max-w-[1160px] flex-wrap justify-between gap-2 border-t border-slate-200 px-5 py-5 text-[0.85rem] text-slate-500">
-          <span>© {new Date().getFullYear()} {SITE.name}</span>
-          <span>Learn · Earn · Return · Nurture</span>
-        </div>
+        <p className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-4 text-sm text-slate-500 sm:px-6">© {new Date().getFullYear()} StudyHub</p>
       </footer>
-
-      <WhatsAppButton />
     </div>
   )
 }

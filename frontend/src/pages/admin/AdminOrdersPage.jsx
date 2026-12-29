@@ -13,6 +13,7 @@ import Table from '../../components/ui/Table'
 import { adminService } from '../../services/adminService'
 import { apiErrorMessage } from '../../services/api'
 import { formatCurrency, formatDateTime } from '../../utils/format'
+import { studyApi } from '../../services/studyService'
 import { unwrapPaginated } from '../../utils/pagination'
 
 const LIVE_PING_MS = 60000
@@ -132,7 +133,7 @@ export default function AdminOrdersPage() {
                   </td>
                   <td className="px-4 py-3 text-slate-700">{formatCurrency(order.total_amount, order.currency)}</td>
                   <td className="px-4 py-3">
-                    <Badge status={order.payment_status} />
+                    <Badge status={order.refunded_at ? 'refunded' : order.payment_status} />
                     <p className="mt-1 text-xs text-slate-400">{PAYMENT_METHOD_LABELS[order.payment_method] || order.payment_method}</p>
                   </td>
                   <td className="px-4 py-3">
@@ -160,6 +161,34 @@ export default function AdminOrdersPage() {
         {viewing && <OrderManager order={viewing} onChanged={onOrderChanged} />}
       </Modal>
     </div>
+  )
+}
+
+function Refund({ order, onChanged }) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (order.refunded_at) return <p className="rounded-lg bg-slate-100 p-3 text-slate-700">Refunded {formatCurrency(order.refund_amount, order.currency)} on {formatDateTime(order.refunded_at)}. Reason: {order.refund_reason}</p>
+  if (order.payment_status !== 'paid') return null
+  if (!open) return <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Refund order</Button>
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      onChanged(await studyApi.post(`/admin/orders/${order.id}/refund`, { reason }))
+      toast.success('Order refunded')
+    } catch (error) {
+      toast.error(apiErrorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 p-4">
+      <p className="text-slate-700">The full amount goes back to the customer and they lose access to these items. This cannot be undone.</p>
+      <Input label="Reason" required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <div className="flex gap-2"><Button type="submit" size="sm" variant="danger" loading={busy}>Refund {formatCurrency(order.total_amount, order.currency)}</Button><Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button></div>
+    </form>
   )
 }
 
@@ -250,6 +279,8 @@ function OrderManager({ order, onChanged }) {
           ))}
         </Table>
       </div>
+      {order.coupon_code && <p className="text-slate-600">Coupon {order.coupon_code}: −{formatCurrency(order.discount_amount, order.currency)}</p>}
+      <Refund order={order} onChanged={onChanged} />
     </div>
   )
 }

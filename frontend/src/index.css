@@ -1,367 +1,235 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------
-   LERN palette — near-black surfaces with a single neon-red accent.
-   Every bg-brand-*, text-brand-*, border-brand-* class in the app is
-   driven by these tokens, so this block re-themes every button, link
-   and active nav state across the whole site. The forest/ghee scales
-   are kept as names (older components use them) but now resolve to
-   the neon accent and to light text respectively.
+   StudyHub: ballpoint blue on paper, a highlighter for emphasis, and the
+   OMR answer bubble as the recurring mark. Components use the brand-*
+   tokens and the slate utilities remapped below, so both themes are
+   driven entirely by the variables in this file.
 --------------------------------------------------------------------- */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Mukta", "Mukta Mahee", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Anek Latin", "Anek Devanagari", "Anek Gurmukhi", "Mukta", ui-sans-serif, sans-serif;
 
-  /* Neon red accent */
-  --color-brand-50: #fff0f2;
-  --color-brand-100: #ffdce1;
-  --color-brand-200: #ffb3be;
-  --color-brand-300: #ff8093;
-  --color-brand-400: #ff5269;
-  --color-brand-500: #ff2e4d;
-  --color-brand-600: #e81c3c;
-  --color-brand-700: #c21330;
-  --color-brand-800: #9a1229;
-  --color-brand-900: #6f0f1f;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dbe3ff;
+  --color-brand-200: #b9c7ff;
+  --color-brand-300: #8ea4fb;
+  --color-brand-400: #6480f0;
+  --color-brand-500: #2447d6;
+  --color-brand-600: #1f3dbb;
+  --color-brand-700: #1a3399;
+  --color-brand-800: #172b7a;
+  --color-brand-900: #141f52;
 
-  /* Former "forest" — mid shades are the accent (buttons), the deep end is page black. */
-  --color-forest-50: #fff0f2;
-  --color-forest-100: #ffdce1;
-  --color-forest-200: #ffb3be;
-  --color-forest-300: #ff8093;
-  --color-forest-400: #ff5269;
-  --color-forest-500: #ff2e4d;
-  --color-forest-600: #ff2e4d;
-  --color-forest-700: #e81c3c;
-  --color-forest-800: #111114;
-  --color-forest-900: #08080a;
-
-  /* Former "ghee" — light text tones used on accent surfaces. */
-  --color-ghee-50: #ffffff;
+  /* Names used by older components. */
+  --color-forest-500: #2447d6;
+  --color-forest-600: #2447d6;
+  --color-forest-700: #1f3dbb;
+  --color-forest-800: #172b7a;
+  --color-forest-900: #141f52;
   --color-ghee-100: #ffffff;
-  --color-ghee-200: #ececf1;
-  --color-ghee-300: #ff8093;
-  --color-ghee-400: #ff2e4d;
-  --color-ghee-500: #e81c3c;
+  --color-ghee-200: #eef2ff;
+  --color-ghee-300: #ffe14d;
+  --color-ghee-400: #ffd21f;
+  --color-ghee-500: #e6b800;
+  --color-leaf-500: #12805c;
+  --color-leaf-600: #0e6b4c;
 
-  --color-leaf-500: #ff2e4d;
-  --color-leaf-600: #e81c3c;
+  --color-marker: #ffe14d;
 
-  /* Surfaces: page, raised card, soft input/hover, line. */
-  --color-surface-0: #08080a;
-  --color-surface-1: #111114;
-  --color-surface-2: #18181c;
-  --color-surface-3: #26262c;
+  --color-surface-0: var(--page);
+  --color-surface-1: var(--card);
+  --color-surface-2: var(--soft);
+  --color-surface-3: var(--soft-2);
 
-  --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-spin-slow: spin 40s linear infinite;
 }
 
-/* The site is dark-only, so both theme attributes resolve to the same values. */
 :root,
-[data-theme="dark"],
 [data-theme="light"] {
-  --ink: #ececf1;
-  --muted: #8b8b96;
-  --line: #26262c;
-  --line-strong: #34343c;
-  --neon: #ff2e4d;
-  --neon-soft: rgba(255, 46, 77, 0.14);
-  --glow: 0 0 18px rgba(255, 46, 77, 0.55), 0 0 42px rgba(255, 46, 77, 0.25);
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --page: #f6f7fb;
+  --card: #ffffff;
+  --soft: #eceff7;
+  --soft-2: #dfe4f1;
+  --ink: #141a32;
+  --ink-2: #353d5c;
+  --muted: #59617f;
+  --faint: #757d9a;
+  --line: #dde2ee;
+  --line-strong: #c2c9dc;
+  --brand-text: #2447d6;
+  --brand-soft: #e8edff;
+  --ok: #0e6b4c;
+  --ok-soft: #dff3ea;
+  --warn: #8a5a00;
+  --warn-soft: #fff1cc;
+  --bad: #b3261e;
+  --bad-soft: #fde7e5;
+  --info: #1f4f9e;
+  --info-soft: #e2edfd;
+  --lift: 0 1px 2px rgba(20, 26, 50, 0.06), 0 10px 24px -14px rgba(20, 26, 50, 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --page: #0e1226;
+  --card: #171c35;
+  --soft: #1f2543;
+  --soft-2: #2a3154;
+  --ink: #eef0fa;
+  --ink-2: #cfd4e8;
+  --muted: #a3abc9;
+  --faint: #868fb0;
+  --line: #2a3154;
+  --line-strong: #3d466f;
+  --brand-text: #a3b5ff;
+  --brand-soft: #232c5c;
+  --ok: #7fdcb6;
+  --ok-soft: #153a33;
+  --warn: #ffd27a;
+  --warn-soft: #3d3218;
+  --bad: #ffa59e;
+  --bad-soft: #46222a;
+  --info: #a4c8ff;
+  --info-soft: #1d3158;
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
-html {
-  scroll-behavior: smooth;
+:root {
+  /* Names used by older components. */
+  --neon: var(--color-brand-500);
+  --neon-soft: var(--brand-soft);
+  --glow: var(--lift);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-html, body, #root {
-  height: 100%;
-}
+html { scroll-behavior: smooth; }
+html, body, #root { height: 100%; }
 
 body {
   @apply bg-surface-0 font-sans antialiased;
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+::selection { background: var(--color-marker); color: #141a32; }
+:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 
-::selection {
-  background: var(--neon);
-  color: #fff;
-}
-
-/* ---------------------------------------------------------------------
-   Palette remap. The app's components were written against Tailwind's
-   neutral slate palette (bg-white cards, slate-900 text, slate-200
-   borders). Rather than touch every page, those exact utility classes
-   are repointed here to the dark LERN surfaces.
---------------------------------------------------------------------- */
-.bg-white { background-color: var(--color-surface-1) !important; }
-.bg-slate-50 { background-color: var(--color-surface-0) !important; }
-.bg-slate-100 { background-color: var(--color-surface-2) !important; }
-.bg-slate-200 { background-color: var(--color-surface-3) !important; }
-.bg-slate-300 { background-color: #34343c !important; }
-.hover\:bg-slate-50:hover { background-color: var(--color-surface-2) !important; }
-.hover\:bg-slate-100:hover { background-color: var(--color-surface-3) !important; }
-.hover\:bg-slate-200:hover { background-color: var(--color-surface-3) !important; }
-
-/* Permanently-dark surfaces (sidebar, banners). */
-.bg-slate-900 { background-color: #050506 !important; }
-
-.border-slate-100 { border-color: var(--line) !important; }
-.border-slate-200 { border-color: var(--line) !important; }
+/* The app's components use Tailwind's slate palette; those utilities are
+   pointed at the theme variables here. */
+.bg-white { background-color: var(--card) !important; }
+.bg-slate-50 { background-color: var(--page) !important; }
+.bg-slate-100 { background-color: var(--soft) !important; }
+.bg-slate-200, .bg-slate-300 { background-color: var(--soft-2) !important; }
+.hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover { background-color: var(--soft) !important; }
+.hover\:bg-slate-200:hover { background-color: var(--soft-2) !important; }
+.border-slate-100, .border-slate-200 { border-color: var(--line) !important; }
 .border-slate-300 { border-color: var(--line-strong) !important; }
-.divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--line) !important; }
+.divide-slate-100 > * { border-color: var(--line) !important; }
+.text-slate-900, .text-slate-800 { color: var(--ink) !important; }
+.text-slate-700 { color: var(--ink-2) !important; }
+.text-slate-600, .text-slate-500 { color: var(--muted) !important; }
+.text-slate-400 { color: var(--faint) !important; }
+.hover\:text-slate-900:hover { color: var(--ink) !important; }
+.hover\:text-slate-600:hover { color: var(--ink-2) !important; }
+.placeholder-slate-400::placeholder { color: var(--faint); }
+.bg-brand-50, .bg-brand-100 { background-color: var(--brand-soft) !important; }
+.text-brand-500, .text-brand-600, .text-brand-700, .hover\:text-brand-500:hover { color: var(--brand-text) !important; }
 
-.text-slate-900 { color: #ececf1 !important; }
-.text-slate-800 { color: #dcdce3 !important; }
-.text-slate-700 { color: #c4c4cc !important; }
-.text-slate-600 { color: #a4a4ae !important; }
-.text-slate-500 { color: #8b8b96 !important; }
-.text-slate-400 { color: #6c6c76 !important; }
-.hover\:text-slate-900:hover { color: #ffffff !important; }
-.hover\:text-slate-600:hover { color: #c4c4cc !important; }
-.placeholder-slate-400::placeholder { color: #5c5c66; }
-.bg-brand-50 { background-color: var(--neon-soft) !important; }
-.bg-brand-100 { background-color: rgba(255, 46, 77, 0.2) !important; }
-.text-brand-700 { color: var(--color-brand-400) !important; }
-.text-brand-600 { color: var(--color-brand-500) !important; }
+.bg-emerald-50, .bg-emerald-100, .bg-green-50 { background-color: var(--ok-soft) !important; }
+.bg-amber-50, .bg-amber-100 { background-color: var(--warn-soft) !important; }
+.bg-red-50, .bg-red-100 { background-color: var(--bad-soft) !important; }
+.bg-blue-50, .bg-blue-100 { background-color: var(--info-soft) !important; }
+.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-green-800 { color: var(--ok) !important; }
+.text-amber-600, .text-amber-700 { color: var(--warn) !important; }
+.text-red-300, .text-red-500, .text-red-600, .text-red-700 { color: var(--bad) !important; }
+.text-blue-700 { color: var(--info) !important; }
 
-/* Status badges / tinted callouts — keep them readable on black. */
-.bg-emerald-50, .bg-emerald-100 { background-color: rgba(126, 226, 168, 0.12) !important; }
-.bg-amber-50, .bg-amber-100 { background-color: rgba(255, 196, 107, 0.12) !important; }
-.bg-red-50, .bg-red-100 { background-color: rgba(255, 107, 129, 0.12) !important; }
-.bg-blue-50, .bg-blue-100 { background-color: rgba(138, 180, 255, 0.12) !important; }
-.text-emerald-700 { color: #7ee2a8 !important; }
-.text-amber-700 { color: #ffc46b !important; }
-.text-red-700 { color: #ff8a9b !important; }
-.text-blue-700 { color: #8ab4ff !important; }
-
-/* Form fields default to the soft surface with a neon focus ring. */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select {
-  color: var(--ink);
-}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { color: var(--ink); }
 input:focus-visible, textarea:focus-visible, select:focus-visible {
-  border-color: var(--neon) !important;
-  box-shadow: 0 0 0 3px var(--neon-soft) !important;
+  border-color: var(--brand-text) !important;
+  box-shadow: 0 0 0 3px var(--brand-soft) !important;
   outline: none;
 }
 
-/* ---------------------------------------------------------------------
-   Brand flourishes. Older class names are kept so existing pages pick
-   up the neon look without edits.
---------------------------------------------------------------------- */
-.text-neon,
-.text-gradient-gold {
-  color: var(--neon);
-  text-shadow: var(--glow);
-}
+/* --- StudyHub pieces ------------------------------------------------ */
 
-@utility text-foil-bright {
-  color: var(--neon);
-  text-shadow: var(--glow);
+/* Highlighter stroke behind a few words. */
+.marker {
+  background: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
 }
+[data-theme="dark"] .marker { background: linear-gradient(transparent 62%, rgba(255, 225, 77, 0.38) 62%, rgba(255, 225, 77, 0.38) 92%, transparent 92%); }
 
-@utility text-forest-ink {
-  color: var(--ink);
-}
-
-@utility bg-gold-foil {
-  background-color: var(--neon);
-  color: #fff;
-}
-
-/* Footer, sidebar and small banners. */
-@utility bg-forest-velvet {
-  background-color: #050506;
-  color: var(--ink);
-}
-
-/* Big feature bands. */
-@utility bg-ghee-glow {
-  background-color: var(--color-surface-1);
-  background-image: radial-gradient(600px circle at 50% 0%, rgba(255, 46, 77, 0.18), transparent 60%);
-}
-
-.glow-gold,
-.glow-gold-lg {
-  box-shadow: var(--glow);
-}
-
-.card-label {
-  background-color: var(--color-surface-1);
-  border: 1px solid var(--line);
-}
-
-/* The ghee label's scalloped border has no place in this design. */
-.ornament-band { display: none; }
-
-.bg-grid-pattern {
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent);
-}
-
-/* ---------------------------------------------------------------------
-   LERN components — eyebrow, pill buttons, glow cards, hero, marquee.
---------------------------------------------------------------------- */
-.eyebrow {
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--neon);
-  margin: 0 0 14px;
-}
-
-.btn-neon,
-.btn-ghost-neon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.98rem;
-  border: 1px solid var(--neon);
-  transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s, background 0.3s;
-}
-.btn-neon { background: var(--neon); color: #fff; }
-.btn-ghost-neon { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn-neon:hover, .btn-ghost-neon:hover { box-shadow: var(--glow); transform: translateY(-2px); }
-.btn-ghost-neon:hover { border-color: var(--neon); color: #fff; }
-
-.neon-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-surface-1);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  transition: transform 0.4s var(--ease), border-color 0.4s, box-shadow 0.4s;
-}
-.neon-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), var(--neon-soft), transparent 45%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  z-index: 1;
-}
-.neon-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(255, 46, 77, 0.5);
-  box-shadow: 0 20px 50px -20px rgba(255, 46, 77, 0.35);
-}
-.neon-card:hover::before { opacity: 1; }
-
-.neon-tag {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-weight: 600;
-  color: var(--neon);
-  border: 1px solid rgba(255, 46, 77, 0.4);
-  padding: 3px 10px;
-  border-radius: 999px;
-}
-
-.logo-mark {
-  width: 30px;
-  height: 30px;
-  border: 1.5px solid var(--neon);
-  border-radius: 8px;
-  display: grid;
+/* OMR answer bubble. */
+.bubble {
+  display: inline-grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--neon);
-  box-shadow: var(--glow);
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  font: 600 0.9rem/1 var(--font-display);
+  color: var(--muted);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
+.bubble-on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.bubble-ok { background: #12805c; border-color: #12805c; color: #fff; }
+.bubble-bad { background: #c5322a; border-color: #c5322a; color: #fff; }
 
-/* Hero: perspective grid floor + drifting red orb. */
-.hero-grid {
-  position: absolute;
-  inset: -50% -10% 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(700px) rotateX(58deg);
-  transform-origin: center top;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, transparent 95%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, transparent 95%);
-  animation: grid-move 9s linear infinite;
-  opacity: 0.55;
+.omr-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
 }
-@keyframes grid-move { to { background-position: 0 64px, 0 0; } }
+.omr-option > span:last-child { padding-top: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+button.omr-option:hover:not(:disabled) { border-color: var(--brand-text); }
+.omr-option.is-on { border-color: var(--ink); }
+.omr-option.is-ok { border-color: #12805c; background: var(--ok-soft); }
+.omr-option.is-bad { border-color: #c5322a; background: var(--bad-soft); }
 
-.hero-orb {
-  position: absolute;
-  width: 520px;
-  height: 520px;
-  right: -120px;
-  top: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255, 46, 77, 0.55), rgba(255, 46, 77, 0.08) 55%, transparent 70%);
-  filter: blur(30px);
-  animation: orb-float 10s ease-in-out infinite;
+/* --- Older component names, restyled -------------------------------- */
+.eyebrow { font-weight: 600; color: var(--brand-text); margin: 0 0 8px; }
+.text-neon, .text-gradient-gold { color: var(--brand-text); }
+@utility text-foil-bright { color: var(--brand-text); }
+@utility text-forest-ink { color: var(--ink); }
+@utility bg-gold-foil { background-color: var(--color-brand-500); color: #fff; }
+@utility bg-forest-velvet { background-color: var(--card); color: var(--ink); }
+@utility bg-ghee-glow { background-color: var(--card); }
+.card-label { background-color: var(--card); border: 1px solid var(--line); }
+.ornament-band { display: none; }
+.btn-neon, .btn-ghost-neon {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 22px; border-radius: 10px; font-weight: 600; border: 1px solid var(--color-brand-500); transition: background 0.15s, border-color 0.15s;
 }
-@keyframes orb-float { 50% { transform: translate(-40px, 30px) scale(1.06); } }
-@media (max-width: 600px) {
-  .hero-orb { width: 320px; height: 320px; right: -140px; }
-}
-
-.hero-line { display: block; opacity: 0; transform: translateY(24px); animation: hero-rise 0.9s var(--ease) forwards; }
-.hero-initial { color: var(--neon); text-shadow: var(--glow); animation: flicker 6s infinite; }
-.hero-fade { opacity: 0; animation: hero-rise 0.9s var(--ease) forwards; }
-@keyframes hero-rise { to { opacity: 1; transform: none; } }
-@keyframes flicker {
-  0%, 92%, 100% { opacity: 1; }
-  93% { opacity: 0.35; } 94% { opacity: 1; } 96% { opacity: 0.5; } 97% { opacity: 1; }
-}
-
-.marquee-track { display: flex; gap: 48px; width: max-content; animation: marquee 32s linear infinite; }
-.marquee-track span { font-family: var(--font-display); color: var(--muted); white-space: nowrap; font-size: 1.05rem; }
-.marquee-track span::before { content: "✦"; color: var(--neon); margin-right: 48px; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
-/* Animated gradient border for the "best value" panel. */
-.sheen-border {
-  border-radius: 20px;
-  padding: 2px;
-  background: linear-gradient(120deg, var(--line), var(--neon), var(--line));
-  background-size: 200% 200%;
-  animation: sheen 6s linear infinite;
-}
-@keyframes sheen { to { background-position: 200% 0; } }
-
-.cta-glow {
-  background: radial-gradient(600px circle at 50% 0%, rgba(255, 46, 77, 0.18), transparent 60%), var(--color-surface-1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-grid, .hero-orb, .hero-initial, .marquee-track, .sheen-border { animation: none !important; }
-  .hero-line, .hero-fade { opacity: 1; transform: none; animation: none !important; }
-}
+.btn-neon { background: var(--color-brand-500); color: #fff; }
+.btn-neon:hover { background: var(--color-brand-600); }
+.btn-ghost-neon { color: var(--ink); border-color: var(--line-strong); }
+.btn-ghost-neon:hover { border-color: var(--brand-text); }
+.neon-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: box-shadow 0.2s, border-color 0.2s; }
+.neon-card:hover { border-color: var(--line-strong); box-shadow: var(--lift); }
+.neon-tag { font-size: 0.8rem; font-weight: 600; color: var(--brand-text); background: var(--brand-soft); padding: 2px 10px; border-radius: 6px; }
+.cta-glow { background: var(--card); }
 
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -463,7 +331,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   to { transform: scale(1); opacity: 0; }
 }
 
-/* Gold shine sweep across a button on hover. */
+/* Shine sweep across a button on hover. */
 .btn-shine { position: relative; overflow: hidden; }
 .btn-shine::after {
   content: "";
@@ -519,7 +387,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 46, 77, 0.45);
+  background-color: var(--line-strong);
   border-radius: 999px;
 }
 

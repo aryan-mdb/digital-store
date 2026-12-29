@@ -15,7 +15,7 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    'max_age' => 7200, // browsers reuse the preflight answer instead of asking before every call
 
     'supports_credentials' => true,
 ];

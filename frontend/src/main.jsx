@@ -7,7 +7,8 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { SiteSettingsProvider } from './context/SiteSettingsContext'
-import MotionEffects from './components/MotionEffects'
+import { I18nProvider } from './i18n'
+import ScrollToTop from './components/ScrollToTop'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -15,12 +16,14 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <SiteSettingsProvider>
           <AuthProvider>
-            <App />
-            <MotionEffects />
+            <I18nProvider>
+              <App />
+            </I18nProvider>
+            <ScrollToTop />
             <Toaster
               position="top-right"
               toastOptions={{
-                style: { background: 'var(--color-surface-1)', color: 'var(--ink)', border: '1px solid rgba(196,149,42,0.4)' },
+                style: { background: 'var(--color-surface-1)', color: 'var(--ink)', border: '1px solid var(--line-strong)' },
               }}
             />
           </AuthProvider>

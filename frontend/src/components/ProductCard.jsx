@@ -1,60 +1,53 @@
+import { BookOpen, FileText, Headphones, Layers, ListChecks, PlayCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PRODUCT_TYPES } from '../config/site'
+import { useI18n } from '../i18n'
 import { formatCurrency } from '../utils/format'
-import Badge from './ui/Badge'
+import { Rating } from './study/bits'
 
-const pad = (n) => String(n).padStart(2, '0')
+const ICONS = { test_series: ListChecks, question_bundle: ListChecks, video_course: PlayCircle, audio: Headphones, bundle: Layers, ebook: BookOpen }
 
-export default function ProductCard({ product, index, revealDelay = 0 }) {
-  const [imgFailed, setImgFailed] = useState(false)
-
-  // Feeds the radial glow in .neon-card::before so it follows the pointer.
-  const trackGlow = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
-  }
-
+export function Price({ product, large = false }) {
+  const { t } = useI18n()
+  const cut = product.original_price > product.price && !product.is_free
   return (
-    <div data-reveal="up" style={{ '--reveal-delay': `${revealDelay}ms` }} className="h-full">
-      <Link
-        to={`/products/${product.slug}`}
-        onMouseMove={trackGlow}
-        className="neon-card group flex h-full flex-col gap-3 p-[26px] hover:no-underline"
-      >
-        {product.thumbnail_url && !imgFailed && (
-          <div className="-mx-[26px] -mt-[26px] mb-2 h-44 overflow-hidden border-b border-slate-200">
-            <img
-              src={product.thumbnail_url}
-              alt={product.name}
-              loading="lazy"
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
-        )}
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span className={`font-display font-bold text-slate-900 ${large ? 'text-4xl' : 'text-xl'}`}>{product.is_free ? t('Free') : formatCurrency(product.price, product.currency)}</span>
+      {cut && <s className="text-slate-500">{formatCurrency(product.original_price, product.currency)}</s>}
+      {cut && <span className="font-semibold text-emerald-700">{Math.round((1 - product.price / product.original_price) * 100)}% off</span>}
+    </span>
+  )
+}
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-display text-[0.85rem] text-slate-500">{index != null ? `GUIDE ${pad(index + 1)}` : 'GUIDE'}</span>
-          {product.category?.name && <span className="neon-tag">{product.category.name}</span>}
-        </div>
-        <h3 className="mt-1.5 text-[1.3rem] font-bold text-slate-900">{product.name}</h3>
-        <p className="line-clamp-3 text-[0.95rem] text-slate-500">{product.short_description}</p>
-        {product.has_file && (
-          <span className="text-[0.82rem] text-slate-500">
-            {product.downloadable ? '⬇ PDF download + read online' : '◈ Premium · read in your dashboard'}
-          </span>
-        )}
-
-        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <span className="font-display text-[1.3rem] font-bold text-slate-900">{formatCurrency(product.price, product.currency)}</span>
-          {product.is_purchased ? (
-            <Badge color="green">Owned</Badge>
-          ) : (
-            <span className="btn-neon shrink-0 whitespace-nowrap px-[18px]! py-[9px]! text-[0.9rem]!">Buy guide</span>
-          )}
-        </div>
-      </Link>
+export function Cover({ product, className = '' }) {
+  const [failed, setFailed] = useState(false)
+  const Icon = ICONS[product.type] || FileText
+  if (product.thumbnail_url && !failed) return <img src={product.thumbnail_url} alt="" loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
+  return (
+    <div className={`flex flex-col justify-between bg-brand-50 p-4 ${className}`} aria-hidden>
+      <Icon className="h-6 w-6 text-brand-600" />
+      <span className="font-display text-lg font-bold leading-tight text-brand-700">{product.subject || product.name}</span>
     </div>
+  )
+}
+
+export default function ProductCard({ product }) {
+  return (
+    <Link to={`/products/${product.slug}`} className="neon-card group flex h-full flex-col overflow-hidden">
+      <Cover product={product} className="h-32 w-full" />
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <p className="text-sm text-slate-500">
+          {[product.category?.name ?? product.category, PRODUCT_TYPES[product.type]].filter((x) => typeof x === 'string').join(' · ')}
+        </p>
+        <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-500">{product.name}</h3>
+        <p className="line-clamp-2 text-slate-500">{product.short_description}</p>
+        <Rating value={product.rating} count={product.reviews_count} />
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+          <Price product={product} />
+          {product.is_purchased && <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-sm font-semibold text-emerald-700">In your library</span>}
+        </div>
+      </div>
+    </Link>
   )
 }

@@ -137,8 +137,13 @@ class RazorpayController extends Controller
     {
         $this->authorize('view', $order);
 
-        if (! $order->isPaid() && $order->payment_status === Order::PAYMENT_PENDING && $order->razorpay_order_id && $id = $this->razorpay->capturedPaymentId($order)) {
-            $this->orders->markPaidViaRazorpay($order, $id);
+        if (! $order->isPaid() && $order->payment_status === Order::PAYMENT_PENDING && $order->razorpay_order_id) {
+            try {
+                $id = $this->razorpay->capturedPaymentId($order);
+            } catch (\RuntimeException $e) {
+                return $this->error($e->getMessage(), null, 502);
+            }
+            $id && $this->orders->markPaidViaRazorpay($order, $id);
         }
 
         return $this->success(new OrderResource($order->fresh()->load('items.product', 'trackingEvents')));

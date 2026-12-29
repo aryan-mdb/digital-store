@@ -13,6 +13,8 @@ import Table from '../../components/ui/Table'
 import { apiErrorMessage } from '../../services/api'
 import { adminService } from '../../services/adminService'
 import { formatDate } from '../../utils/format'
+import useLoad from '../../hooks/useLoad'
+import { studyApi } from '../../services/studyService'
 import { unwrapPaginated } from '../../utils/pagination'
 
 export default function AdminUsersPage() {
@@ -24,10 +26,11 @@ export default function AdminUsersPage() {
   const [statusFilter, setStatusFilter] = useState('')
 
   const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState({ role: '', status: '' })
+  const [form, setForm] = useState({ role: '', status: '', staff_roles: [] })
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const roles = useLoad(() => studyApi.get('/admin/roles'), []).data ?? []
 
   const load = () =>
     adminService.users
@@ -50,7 +53,7 @@ export default function AdminUsersPage() {
 
   const openEdit = (user) => {
     setEditing(user)
-    setForm({ role: user.role, status: user.status })
+    setForm({ role: user.role, status: user.status, staff_roles: user.staff_roles ?? [] })
   }
 
   const handleSubmit = async (e) => {
@@ -108,7 +111,7 @@ export default function AdminUsersPage() {
         <Select value={roleFilter} onChange={(e) => { setPage(1); setRoleFilter(e.target.value) }} className="sm:w-40">
           <option value="">All roles</option>
           <option value="admin">Admin</option>
-          <option value="basic_user">User</option>
+          <option value="basic_user">Student or staff</option>
         </Select>
         <Select value={statusFilter} onChange={(e) => { setPage(1); setStatusFilter(e.target.value) }} className="sm:w-40">
           <option value="">All statuses</option>
@@ -127,8 +130,8 @@ export default function AdminUsersPage() {
               {users.map((user) => (
                 <tr key={user.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium text-slate-900">{user.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{user.email}</td>
-                  <td className="px-4 py-3"><Badge status={user.role} /></td>
+                  <td className="px-4 py-3 text-slate-600">{user.email || user.phone}</td>
+                  <td className="px-4 py-3 capitalize text-slate-700">{user.role === 'admin' ? 'Admin' : user.staff_roles?.join(', ') || 'Student'}</td>
                   <td className="px-4 py-3"><Badge status={user.status} /></td>
                   <td className="px-4 py-3 text-slate-700">{user.orders_count ?? 0}</td>
                   <td className="px-4 py-3 text-slate-500">{formatDate(user.created_at)}</td>
@@ -164,13 +167,23 @@ export default function AdminUsersPage() {
         <form className="space-y-4" onSubmit={handleSubmit}>
           <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
             <option value="admin">Admin</option>
-            <option value="basic_user">User</option>
+            <option value="basic_user">Student or staff</option>
           </Select>
           <Select label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="blocked">Blocked</option>
           </Select>
+          {form.role !== 'admin' && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-slate-700">Staff roles</legend>
+              {roles.map((r) => (
+                <label key={r.id} className="flex items-center gap-2 py-1 text-slate-700">
+                  <input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.staff_roles.includes(r.name)} onChange={(e) => setForm({ ...form, staff_roles: e.target.checked ? [...form.staff_roles, r.name] : form.staff_roles.filter((x) => x !== r.name) })} /> {r.label}
+                </label>
+              ))}
+            </fieldset>
+          )}
         </form>
       </Modal>
 

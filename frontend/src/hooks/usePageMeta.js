@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE_NAME = 'The LERN Project'
+const SITE_NAME = 'StudyHub'
 
 function setMeta(name, content, attr = 'name') {
   if (!content) return

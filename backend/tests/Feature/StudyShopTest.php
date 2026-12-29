@@ -105,6 +105,18 @@ class StudyShopTest extends TestCase
         $this->actingAs(User::factory()->create())->postJson("/api/payments/razorpay/{$id}/reconcile")->assertStatus(403);
     }
 
+    public function test_gateway_outage_gives_a_plain_message_and_unconfigured_gateways_are_hidden(): void
+    {
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 60: internal detail'));
+        $id = $this->actingAs($this->student)->postJson('/api/orders', ['product_ids' => [$this->product('punjab-gk-notes')->id], 'payment_method' => 'razorpay'])->assertStatus(201)->json('data.id');
+        $this->postJson("/api/payments/razorpay/{$id}")->assertStatus(502)->assertJsonPath('message', 'Razorpay cannot be reached right now. Please try again in a few minutes.');
+        Order::findOrFail($id)->update(['razorpay_order_id' => 'order_x']);
+        $this->postJson("/api/payments/razorpay/{$id}/reconcile")->assertStatus(502);
+
+        config(['services.razorpay' => [], 'crypto.now_payments.api_key' => null]);
+        $this->getJson('/api/site-settings')->assertJsonPath('data.payment_methods.razorpay', false)->assertJsonPath('data.payment_methods.crypto', false);
+    }
+
     public function test_only_buyers_can_open_a_file_and_it_is_watermarked(): void
     {
         $product = $this->product('indian-polity-revision'); // read-online only

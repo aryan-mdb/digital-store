@@ -26,6 +26,10 @@ const statusPalette = {
   shipped: 'blue',
   out_for_delivery: 'amber',
   delivered: 'green',
+  published: 'green',
+  draft: 'slate',
+  refunded: 'slate',
+  banned: 'red',
 }
 
 export const PAYMENT_METHOD_LABELS = {
@@ -33,6 +37,7 @@ export const PAYMENT_METHOD_LABELS = {
   cod: 'Cash on Delivery',
   crypto: 'Crypto',
   wallet: 'Wallet',
+  free: 'Free',
 }
 
 export default function Badge({ status, children, color }) {

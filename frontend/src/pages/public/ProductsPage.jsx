@@ -2,143 +2,80 @@ import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../../components/ProductCard'
+import { LoadError, page as pageClass, PageTitle, Skeletons } from '../../components/study/bits'
+import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
-import Pagination from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Input'
-import { categoryService } from '../../services/categoryService'
-import { productService } from '../../services/productService'
-import { unwrapPaginated } from '../../utils/pagination'
+import Pagination from '../../components/ui/Pagination'
+import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
+import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
+import { useI18n } from '../../i18n'
+import { studyApi } from '../../services/studyService'
 
 export default function ProductsPage() {
-  usePageMeta(
-    'All Guides',
-    'Practical digital guides on AI automation, marketing, sales and self-development. Pay with UPI, cards or crypto.'
-  )
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [products, setProducts] = useState([])
-  const [meta, setMeta] = useState(null)
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState(searchParams.get('search') || '')
+  usePageMeta('Study material', 'PDF notes, e-books, test series and complete packs for competitive exams.')
+  const { t } = useI18n()
+  const [params, setParams] = useSearchParams()
+  const get = (key) => params.get(key) || ''
+  const [search, setSearch] = useState(get('search'))
+  const categories = useLoad(() => studyApi.get('/categories', { per_page: 50 }), [])
+  const { data, error, loading, reload } = useLoad(() => studyApi.get('/products', { ...Object.fromEntries(params), per_page: 12 }), [params.toString()])
 
-  const categoryId = searchParams.get('category_id') || ''
-  const sort = searchParams.get('sort') || 'newest'
-  const page = Number(searchParams.get('page') || 1)
+  useEffect(() => setSearch(params.get('search') || ''), [params])
 
-  useEffect(() => {
-    categoryService.list({ per_page: 50 }).then((res) => setCategories(unwrapPaginated(res).items))
-  }, [])
-
-  useEffect(() => {
-    setLoading(true)
-    productService
-      .list({
-        search: searchParams.get('search') || undefined,
-        category_id: categoryId || undefined,
-        sort,
-        page,
-        per_page: 12,
-      })
-      .then((res) => {
-        const { items, meta } = unwrapPaginated(res)
-        setProducts(items)
-        setMeta(meta)
-      })
-      .finally(() => setLoading(false))
-  }, [searchParams])
-
-  const updateParam = (key, value) => {
-    const next = new URLSearchParams(searchParams)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    next.delete('page')
-    setSearchParams(next)
+  const update = (key, value) => {
+    const next = new URLSearchParams(params)
+    value ? next.set(key, value) : next.delete(key)
+    if (key !== 'page') next.delete('page')
+    setParams(next)
   }
+  const filtered = [...params.keys()].some((k) => !['page', 'sort'].includes(k))
 
   return (
-    <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-14 sm:pt-20">
-      <p className="eyebrow">Guides</p>
-      <h1 className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-bold text-slate-900">Every guide, one place.</h1>
-      <p className="mb-8 max-w-[60ch] text-[1.05rem] text-slate-500">Pick a topic, or browse them all. Pay with UPI, cards or crypto — access is instant.</p>
+    <div className={pageClass}>
+      <PageTitle title={get('free') ? 'Free resources' : t('Study material')} lead="Notes, e-books, test series and packs. Buy once and read in your library." />
 
-      {categories.length > 0 && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          {[{ id: '', name: 'All' }, ...categories].map((c) => {
-            const active = String(c.id) === categoryId
-            return (
-              <button
-                key={c.id || 'all'}
-                type="button"
-                onClick={() => updateParam('category_id', c.id)}
-                className={`rounded-full border px-[18px] py-2 text-[0.92rem] transition-all ${
-                  active
-                    ? 'border-brand-500 bg-[var(--neon-soft)] text-white shadow-[var(--glow)]'
-                    : 'border-slate-200 text-slate-500 hover:border-slate-500 hover:text-slate-900'
-                }`}
-              >
-                {c.name}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <form
-          className="relative flex-1"
-          onSubmit={(e) => {
-            e.preventDefault()
-            updateParam('search', search)
-          }}
-        >
+      <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); update('search', search.trim()) }}>
+        <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search guides..."
-            className="w-full rounded-full border border-slate-200 bg-slate-100 py-2.5 pl-9 pr-4 text-sm text-slate-900 placeholder-slate-400 outline-none"
-          />
-        </form>
+          <input aria-label="Search study material" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Try “polity” or “percentage”" className="w-full rounded-[10px] border border-slate-300 bg-white py-2 pl-9 pr-3 placeholder-slate-400" />
+        </div>
+        <Button type="submit">{t('Search')}</Button>
+      </form>
 
-        <Select value={sort} onChange={(e) => updateParam('sort', e.target.value)} className="sm:w-44">
+      <div className="mb-6 grid grid-cols-2 gap-2 md:grid-cols-5">
+        <Select aria-label="Exam" value={get('category_id')} onChange={(e) => update('category_id', e.target.value)}>
+          <option value="">All exams</option>
+          {categories.data?.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select>
+        <Select aria-label="Type" value={get('type')} onChange={(e) => update('type', e.target.value)}>
+          <option value="">All types</option>
+          {Object.entries(PRODUCT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </Select>
+        <Select aria-label="Language" value={get('language')} onChange={(e) => update('language', e.target.value)}>
+          <option value="">Any language</option>
+          {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </Select>
+        <Select aria-label="Price" value={get('free')} onChange={(e) => update('free', e.target.value)}>
+          <option value="">Free and paid</option>
+          <option value="1">Free only</option>
+        </Select>
+        <Select aria-label="Sort by" value={get('sort') || 'newest'} onChange={(e) => update('sort', e.target.value)}>
           <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-          <option value="name">Name</option>
+          <option value="popular">Most bought</option>
+          <option value="rating">Best rated</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
         </Select>
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-64 animate-pulse rounded-[14px] bg-slate-100" />
-          ))}
-        </div>
-      ) : products.length === 0 ? (
-        <EmptyState title="No guides found" message="Try adjusting your search or filters." />
+      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Skeletons count={8} className="h-72" grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" /> : data.data.length === 0 ? (
+        <EmptyState title="Nothing matches these filters" message="Try another word, or clear the filters to see everything." action={filtered && <Button variant="secondary" onClick={() => setParams({})}>Clear filters</Button>} />
       ) : (
         <>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-            {products.map((product, i) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                index={((meta?.current_page ?? 1) - 1) * 12 + i}
-                revealDelay={(i % 4) * 90}
-              />
-            ))}
-          </div>
-          <div className="mt-6">
-            <Pagination
-              meta={meta}
-              onPageChange={(p) => {
-                const next = new URLSearchParams(searchParams)
-                next.set('page', p)
-                setSearchParams(next)
-              }}
-            />
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="mt-6"><Pagination meta={data} onPageChange={(p) => update('page', String(p))} /></div>
         </>
       )}
     </div>

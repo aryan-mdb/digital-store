@@ -1,145 +1,186 @@
-import { Banknote, Bitcoin, CheckCircle2, CreditCard, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { BookOpen, Clock, Download, Eye, FileText, Heart, Languages, ListChecks, Lock, User } from 'lucide-react'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { useNavigate, useParams } from 'react-router-dom'
-import { WhatsAppIcon } from '../../components/WhatsAppButton'
-import Badge from '../../components/ui/Badge'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import ProductCard, { Cover, Price } from '../../components/ProductCard'
+import Avatar, { UserName } from '../../components/study/Avatar'
+import { ago, LinkButton, LoadError, page, Rating, Skeletons, Tag } from '../../components/study/bits'
+import PdfPages from '../../components/study/PdfPages'
+import ReportButton from '../../components/study/ReportButton'
 import Button from '../../components/ui/Button'
-import FullPageSpinner from '../../components/ui/FullPageSpinner'
-import ImagePlaceholder from '../../components/ui/ImagePlaceholder'
+import { Textarea } from '../../components/ui/Input'
+import Modal from '../../components/ui/Modal'
+import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
 import { useAuth } from '../../context/AuthContext'
-import { useSiteSettings } from '../../context/SiteSettingsContext'
-import { productService } from '../../services/productService'
-import { formatCurrency } from '../../utils/format'
-import { whatsappLink } from '../../utils/whatsapp'
+import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
+import { useI18n } from '../../i18n'
+import { apiErrorMessage } from '../../services/api'
+import { studyApi } from '../../services/studyService'
 
 export default function ProductDetailsPage() {
   const { slug } = useParams()
   const { user } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
-  const { payment_methods: methods, whatsapp } = useSiteSettings()
-  const [product, setProduct] = useState(null)
-  const [imgFailed, setImgFailed] = useState(false)
+  const location = useLocation()
+  const { data: p, error, reload, setData } = useLoad(() => studyApi.get(`/products/${slug}`), [slug, user?.id])
+  const [busy, setBusy] = useState('')
+  const [preview, setPreview] = useState(false)
+  usePageMeta(p?.seo_title || p?.name, p?.seo_description || p?.short_description)
 
-  usePageMeta(product?.name, product?.short_description)
+  if (error) return <div className={page}><LoadError message={error} onRetry={reload} /></div>
+  if (!p) return <div className={page}><Skeletons count={2} className="h-96" grid="grid gap-8 lg:grid-cols-2" /></div>
 
-  useEffect(() => {
-    productService.get(slug).then((res) => setProduct(res.data))
-  }, [slug])
-
-  if (!product) return <FullPageSpinner />
-
-  const isPhysical = !product.has_file
-
-  const handleBuyNow = () => {
-    if (!user) {
-      navigate('/login', { state: { from: { pathname: `/checkout/${slug}` } } })
-      return
+  const act = (key, run) => async () => {
+    if (!user) return navigate('/login', { state: { from: location } })
+    if (user.role === 'admin') return toast.error('Admin accounts cannot buy. Use a student account.')
+    setBusy(key)
+    try {
+      await run()
+    } catch (e) {
+      toast.error(apiErrorMessage(e))
+    } finally {
+      setBusy('')
     }
-    if (user.role === 'admin') {
-      toast.error('Admin accounts cannot make purchases.')
-      return
-    }
-    navigate(`/checkout/${slug}`)
   }
+  const add = () => studyApi.post('/cart', { product_id: p.id })
+  const buy = act('buy', async () => {
+    if (p.is_physical) return navigate(`/checkout/${p.slug}`)
+    if (p.is_free) {
+      await studyApi.post('/orders', { product_id: p.id, payment_method: 'razorpay' })
+      toast.success('Added to your library')
+      return navigate('/dashboard/library')
+    }
+    await add()
+    navigate('/dashboard/cart')
+  })
+  const wish = act('wish', async () => {
+    const { saved } = await studyApi.post(`/wishlist/${p.id}`)
+    setData((d) => ({ ...d, in_wishlist: saved }))
+  })
 
-  const waOrderLink = whatsapp?.enabled
-    ? whatsappLink(
-        whatsapp.number,
-        `Hi! I'd like to order "${product.name}" (${formatCurrency(product.price, product.currency)}).\n${window.location.href}`
-      )
-    : null
-
-  const payOptions = [
-    methods?.razorpay && { icon: CreditCard, label: 'UPI / Cards / Netbanking' },
-    methods?.cod && isPhysical && { icon: Banknote, label: 'Cash on Delivery' },
-    methods?.crypto && { icon: Bitcoin, label: 'Crypto' },
-  ].filter(Boolean)
+  const facts = [
+    [FileText, PRODUCT_TYPES[p.type]], [Languages, LANGUAGES[p.language]], [User, p.author_name],
+    [Clock, p.access_days ? `${p.access_days} days of access` : !p.is_physical && 'Access does not expire'],
+    p.has_file && (p.downloadable ? [Download, 'Read online or download'] : [Lock, 'Read online only']),
+    p.exams_count > 0 && [ListChecks, `${p.exams_count} timed ${p.exams_count === 1 ? 'test' : 'tests'}`],
+  ].filter((f) => f && f[1])
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div className="card-label relative overflow-hidden rounded-2xl p-3">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-100 sm:aspect-[4/3]">
-            {product.thumbnail_url && !imgFailed ? (
-              <img
-                src={product.thumbnail_url}
-                alt={product.name}
-                onError={() => setImgFailed(true)}
-                className="h-full w-full object-cover transition duration-700 hover:scale-105"
-              />
-            ) : (
-              <ImagePlaceholder iconClassName="h-12 w-12" />
-            )}
-          </div>
-        </div>
-
+    <div className={page}>
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
         <div>
-          {product.category?.name && <Badge color="amber">{product.category.name}</Badge>}
-          <h1 className="mt-3 text-3xl font-bold leading-tight text-forest-ink sm:text-4xl">{product.name}</h1>
-          <p className="mt-3 text-slate-600">{product.short_description}</p>
+          <Cover product={p} className="aspect-[4/3] w-full rounded-2xl" />
+          {p.preview_pages > 0 && <Button variant="secondary" className="mt-3 w-full" onClick={() => setPreview(true)}><Eye className="h-4 w-4" /> Read the first {p.preview_pages} {p.preview_pages === 1 ? 'page' : 'pages'} free</Button>}
+        </div>
+        <div>
+          <p className="text-slate-500">{[p.category?.name, p.subject].filter(Boolean).join(' · ')}</p>
+          <h1 className="mt-1 text-[clamp(1.8rem,4vw,2.6rem)] font-bold text-slate-900">{p.name}</h1>
+          <div className="mt-2"><Rating value={p.rating} count={p.reviews_count} /></div>
+          <p className="mt-3 max-w-[60ch] text-lg text-slate-600">{p.short_description}</p>
+          <div className="mt-5"><Price product={p} large /></div>
 
-          <div className="mt-6 flex items-baseline gap-3">
-            <span className="font-display text-4xl font-bold text-slate-900">{formatCurrency(product.price, product.currency)}</span>
-            <span className="text-sm text-slate-500">incl. of all taxes</span>
-          </div>
-
-          {payOptions.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {payOptions.map((o) => (
-                <span
-                  key={o.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
-                >
-                  <o.icon className="h-3.5 w-3.5 text-brand-600" /> {o.label}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            {product.is_purchased ? (
-              <Button variant="secondary" className="w-full" disabled>
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Already purchased
-              </Button>
-            ) : (
-              <Button className="w-full" size="lg" onClick={handleBuyNow}>
-                <ShoppingCart className="h-4 w-4" /> Buy Now
-              </Button>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {p.is_purchased ? <LinkButton to="/dashboard/library"><BookOpen className="h-4 w-4" /> {t('Open in library')}</LinkButton> : (
+              <>
+                <Button size="lg" loading={busy === 'buy'} onClick={buy}>{t(p.is_free ? 'Get it free' : 'Buy now')}</Button>
+                {!p.is_free && !p.is_physical && <Button size="lg" variant="secondary" loading={busy === 'cart'} onClick={act('cart', async () => { await add(); toast.success('Added to cart') })}>{t('Add to cart')}</Button>}
+              </>
             )}
-            {waOrderLink && (
-              <a href={waOrderLink} target="_blank" rel="noreferrer" className="w-full">
-                <Button variant="whatsapp" size="lg" className="w-full">
-                  <WhatsAppIcon className="h-5 w-5" /> Order on WhatsApp
-                </Button>
-              </a>
-            )}
+            <Button size="lg" variant="ghost" onClick={wish} aria-pressed={!!p.in_wishlist} aria-label={p.in_wishlist ? 'Remove from wishlist' : 'Save to wishlist'}><Heart className={`h-5 w-5 ${p.in_wishlist ? 'fill-current text-red-600' : ''}`} /></Button>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs">
-            <Perk icon={ShieldCheck} label="Secure payments" />
-            <Perk icon={Truck} label={isPhysical ? 'Doorstep delivery' : 'Instant download'} />
-            <Perk icon={CheckCircle2} label="Quality assured" />
-          </div>
-
-          {product.description && (
-            <div className="mt-8 border-t border-slate-200 pt-6">
-              <h2 className="mb-2 text-lg font-semibold text-slate-900">Description</h2>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">{product.description}</p>
-            </div>
-          )}
+          <ul className="mt-6 grid gap-2 border-t border-slate-200 pt-5 text-slate-600 sm:grid-cols-2">
+            {facts.map(([Icon, text]) => <li key={text} className="flex items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-brand-600" /> {text}</li>)}
+          </ul>
+          {p.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{p.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}</div>}
         </div>
       </div>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-8">
+          {p.description && p.description !== p.short_description && <section><h2 className="mb-2 text-xl font-bold text-slate-900">About this material</h2><p className="max-w-[70ch] whitespace-pre-line text-slate-600">{p.description}</p></section>}
+          {p.includes?.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-xl font-bold text-slate-900">What is in the pack</h2>
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                {p.includes.map((i) => <li key={i.id}><Link to={`/products/${i.slug}`} className="flex justify-between gap-3 px-4 py-3 hover:bg-slate-50"><span className="font-medium text-slate-900">{i.name}</span><span className="text-slate-500">{PRODUCT_TYPES[i.type]}</span></Link></li>)}
+              </ul>
+            </section>
+          )}
+          {p.exams?.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-xl font-bold text-slate-900">Tests in this series</h2>
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                {p.exams.map((e) => <li key={e.id}><Link to={`/tests/${e.slug}`} className="flex justify-between gap-3 px-4 py-3 hover:bg-slate-50"><span className="font-medium text-slate-900">{e.title}</span><span className="text-slate-500">{e.questions_count} questions · {e.duration_minutes} min</span></Link></li>)}
+              </ul>
+            </section>
+          )}
+          <Reviews product={p} />
+        </div>
+      </div>
+
+      {p.related?.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-bold text-slate-900">More for {p.category?.name}</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{p.related.map((r) => <ProductCard key={r.id} product={r} />)}</div>
+        </section>
+      )}
+
+      <Modal open={preview} onClose={() => setPreview(false)} title={`Preview: ${p.name}`} size="lg">
+        {preview && <PdfPages load={() => studyApi.blob(`/products/${p.id}/preview`)} />}
+      </Modal>
     </div>
   )
 }
 
-function Perk({ icon: Icon, label }) {
+function Reviews({ product }) {
+  const { data, reload } = useLoad(() => studyApi.get(`/products/${product.id}/reviews`), [product.id])
+  const [form, setForm] = useState({ rating: 0, body: '' })
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!form.rating) return toast.error('Choose a rating first')
+    setBusy(true)
+    try {
+      await studyApi.post(`/products/${product.id}/reviews`, form)
+      toast.success('Thanks for your review')
+      setForm({ rating: 0, body: '' })
+      reload()
+    } catch (err) {
+      toast.error(apiErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3">
-      <Icon className="h-5 w-5 text-brand-600" />
-      <span className="font-medium text-slate-700">{label}</span>
-    </div>
+    <section>
+      <h2 className="mb-3 text-xl font-bold text-slate-900">Reviews</h2>
+      {product.is_purchased && (
+        <form onSubmit={submit} className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <div role="radiogroup" aria-label="Your rating" className="flex gap-1.5">
+            {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={form.rating === n} aria-label={`${n} out of 5`} onClick={() => setForm({ ...form, rating: n })} className={`bubble ${form.rating >= n ? 'bubble-on' : ''}`}>{n}</button>)}
+          </div>
+          <Textarea aria-label="Your review" rows={2} maxLength={2000} placeholder="What helped, and what was missing?" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <Button size="sm" type="submit" loading={busy}>Post review</Button>
+        </form>
+      )}
+      {data?.data.length === 0 && <p className="text-slate-500">No reviews yet. Only students who have this can review it.</p>}
+      <ul className="space-y-4">
+        {data?.data.map((r) => (
+          <li key={r.id} className="flex gap-3">
+            <Avatar user={r.user} />
+            <div className="min-w-0">
+              <p><UserName user={r.user} /> <span className="text-slate-500">· {r.rating}/5 · {ago(r.created_at)}</span></p>
+              {r.body && <p className="whitespace-pre-line text-slate-600">{r.body}</p>}
+              <ReportButton type="review" id={r.id} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

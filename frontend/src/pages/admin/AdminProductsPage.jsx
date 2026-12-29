@@ -14,7 +14,11 @@ import { apiErrorMessage } from '../../services/api'
 import { categoryService } from '../../services/categoryService'
 import { productService } from '../../services/productService'
 import { formatCurrency } from '../../utils/format'
+import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
+import { toForm } from '../../services/studyService'
 import { unwrapPaginated } from '../../utils/pagination'
+
+const HAS_FILE = (type) => !['', 'test_series', 'bundle'].includes(type)
 
 const emptyForm = {
   name: '',
@@ -26,8 +30,20 @@ const emptyForm = {
   status: 'active',
   thumbnail: null,
   product_file: null,
-  digital: false,
   downloadable: true,
+  type: 'pdf_notes',
+  subject: '',
+  topic: '',
+  language: 'en',
+  author_name: '',
+  original_price: '',
+  access_days: '',
+  preview_pages: 0,
+  featured: false,
+  tags: '',
+  seo_title: '',
+  seo_description: '',
+  bundle_product_ids: [],
 }
 
 export default function AdminProductsPage() {
@@ -45,6 +61,7 @@ export default function AdminProductsPage() {
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [choices, setChoices] = useState([])
 
   useEffect(() => {
     categoryService.list({ per_page: 100 }).then((res) => setCategories(unwrapPaginated(res).items))
@@ -53,6 +70,7 @@ export default function AdminProductsPage() {
   const load = () =>
     productService
       .list({
+        manage: 1,
         page,
         per_page: 10,
         search: search || undefined,
@@ -68,6 +86,11 @@ export default function AdminProductsPage() {
   useEffect(() => {
     load()
   }, [page, statusFilter, categoryFilter])
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  useEffect(() => {
+    if (modalOpen && form.type === 'bundle' && !choices.length) productService.list({ manage: 1, per_page: 100 }).then((res) => setChoices(unwrapPaginated(res).items))
+  }, [modalOpen, form.type, choices.length])
 
   const openCreate = () => {
     setEditing(null)
@@ -87,8 +110,20 @@ export default function AdminProductsPage() {
       status: product.status,
       thumbnail: null,
       product_file: null,
-      digital: Boolean(product.has_file),
       downloadable: product.downloadable !== false,
+      type: product.type || '',
+      subject: product.subject || '',
+      topic: product.topic || '',
+      language: product.language,
+      author_name: product.author_name || '',
+      original_price: product.original_price ?? '',
+      access_days: product.access_days ?? '',
+      preview_pages: product.preview_pages,
+      featured: product.featured,
+      tags: product.tags.join(', '),
+      seo_title: product.seo_title || '',
+      seo_description: product.seo_description || '',
+      bundle_product_ids: product.includes?.map((p) => p.id) ?? [],
     })
     setModalOpen(true)
   }
@@ -97,19 +132,17 @@ export default function AdminProductsPage() {
     e.preventDefault()
     setSaving(true)
     try {
-      const payload = new FormData()
-      payload.append('name', form.name)
-      payload.append('category_id', form.category_id)
-      payload.append('short_description', form.short_description || '')
-      payload.append('description', form.description || '')
-      payload.append('price', form.price)
-      payload.append('currency', form.currency || 'INR')
-      payload.append('status', form.status)
-      if (form.thumbnail) payload.append('thumbnail', form.thumbnail)
-      if (form.digital && form.product_file) payload.append('product_file', form.product_file)
-      payload.append('downloadable', form.digital && !form.downloadable ? '0' : '1')
-      // Unticking "digital" on an existing download product turns it into a shipped product.
-      if (editing?.has_file && !form.digital) payload.append('remove_product_file', '1')
+      const { thumbnail, product_file, tags, ...fields } = form
+      const payload = toForm({
+        ...fields,
+        thumbnail,
+        product_file: HAS_FILE(form.type) ? product_file : null,
+        tags: tags.split(',').map((x) => x.trim()).filter(Boolean),
+        bundle_product_ids: form.type === 'bundle' ? form.bundle_product_ids : [],
+      })
+      // An empty list sends no field at all, so say "none" outright when clearing one.
+      if (editing && !tags.trim()) payload.append('tags', '')
+      if (editing && (form.type !== 'bundle' || !form.bundle_product_ids.length)) payload.append('bundle_product_ids', '')
 
       if (editing) {
         await productService.update(editing.id, payload)
@@ -209,7 +242,7 @@ export default function AdminProductsPage() {
                       <p className="font-medium text-slate-900">{product.name}</p>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{product.category?.name || '—'}</td>
+                  <td className="px-4 py-3 text-slate-600">{[product.category?.name, PRODUCT_TYPES[product.type]].filter(Boolean).join(' · ')}</td>
                   <td className="px-4 py-3 text-slate-700">{formatCurrency(product.price, product.currency)}</td>
                   <td className="px-4 py-3 text-slate-700">{product.sales_count ?? 0}</td>
                   <td className="px-4 py-3">
@@ -219,10 +252,10 @@ export default function AdminProductsPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => openEdit(product)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100">
+                      <button aria-label={`Edit ${product.name}`} onClick={() => openEdit(product)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100">
                         <Pencil className="h-4 w-4" />
                       </button>
-                      <button onClick={() => setDeleteTarget(product)} className="rounded p-1.5 text-red-500 hover:bg-red-50">
+                      <button aria-label={`Delete ${product.name}`} onClick={() => setDeleteTarget(product)} className="rounded p-1.5 text-red-500 hover:bg-red-50">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -243,11 +276,11 @@ export default function AdminProductsPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button onClick={handleSubmit} loading={saving}>{editing ? 'Save Changes' : 'Create Product'}</Button>
+            <Button type="submit" form="product" loading={saving}>{editing ? 'Save changes' : 'Create product'}</Button>
           </>
         }
       >
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form id="product" className="space-y-4" onSubmit={handleSubmit}>
           <Input label="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 
           <Select label="Category" required value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
@@ -303,44 +336,50 @@ export default function AdminProductsPage() {
           />
           <p className="-mt-2 text-xs text-slate-500">Large photos are resized and compressed automatically.</p>
 
-          <label className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#22603a]"
-              checked={form.digital}
-              onChange={(e) => setForm({ ...form, digital: e.target.checked })}
-            />
-            <span>
-              <span className="font-medium text-slate-800">Digital product (download after payment)</span>
-              <span className="block text-xs text-slate-500">
-                Leave unticked for physical products — they get a delivery address, Cash on Delivery and order tracking.
-              </span>
-            </span>
-          </label>
-          {form.digital && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select label="Type" value={form.type} onChange={set('type')}>
+              {Object.entries(PRODUCT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {editing && !editing.type && <option value="">Shipped product</option>}
+            </Select>
+            <Select label="Language" value={form.language} onChange={set('language')}>
+              {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </Select>
+            <Input label="Subject" maxLength={120} value={form.subject} onChange={set('subject')} />
+            <Input label="Topic" maxLength={160} value={form.topic} onChange={set('topic')} />
+            <Input label="Author" maxLength={160} value={form.author_name} onChange={set('author_name')} />
+            <Input label="Price before discount" type="number" min="0" step="0.01" placeholder="Leave empty for no discount" value={form.original_price} onChange={set('original_price')} />
+            <Input label="Days of access" type="number" min="1" max="3650" placeholder="No limit" value={form.access_days} onChange={set('access_days')} />
+            <Input label="Tags, separated by commas" value={form.tags} onChange={set('tags')} />
+          </div>
+
+          {HAS_FILE(form.type) && (
             <>
               <Input
-                label={editing?.has_file ? 'Guide file (leave blank to keep current)' : 'Guide file (PDF)'}
+                label={editing?.has_file ? 'File (leave empty to keep the current one)' : 'File (PDF, EPUB, ZIP, MP3, M4A or MP4, up to 100 MB)'}
                 type="file"
+                accept=".pdf,.epub,.zip,.mp3,.m4a,.mp4"
                 required={!editing?.has_file}
                 onChange={(e) => setForm({ ...form, product_file: e.target.files[0] })}
               />
-              <label className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 accent-[#ff2e4d]"
-                  checked={form.downloadable}
-                  onChange={(e) => setForm({ ...form, downloadable: e.target.checked })}
-                />
-                <span>
-                  <span className="font-medium text-slate-800">Allow download</span>
-                  <span className="block text-xs text-slate-500">
-                    Untick to lock it: buyers can only read it inside their dashboard, with no download or print.
-                  </span>
-                </span>
-              </label>
+              <p className="-mt-2 text-sm text-slate-500">Upload only material you wrote or are licensed to sell.</p>
+              <Input label="Free preview pages (PDF)" type="number" min="0" max="20" value={form.preview_pages} onChange={set('preview_pages')} />
+              <Check label="Buyers may download it" checked={form.downloadable} onChange={(downloadable) => setForm({ ...form, downloadable })} />
             </>
           )}
+          {form.type === 'bundle' && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-slate-700">What is in the pack</legend>
+              <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                {choices.filter((p) => p.id !== editing?.id && p.type !== 'bundle').map((p) => (
+                  <Check key={p.id} label={p.name} checked={form.bundle_product_ids.includes(p.id)} onChange={(on) => setForm({ ...form, bundle_product_ids: on ? [...form.bundle_product_ids, p.id] : form.bundle_product_ids.filter((x) => x !== p.id) })} />
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {form.type === 'test_series' && <p className="text-slate-500">Save this, then open Tests and choose “Buyers of {form.name || 'this product'}” on each test.</p>}
+          <Check label="Show on the home page" checked={form.featured} onChange={(featured) => setForm({ ...form, featured })} />
+          <Input label="Search engine title (optional)" maxLength={255} value={form.seo_title} onChange={set('seo_title')} />
+          <Input label="Search engine description (optional)" maxLength={500} value={form.seo_description} onChange={set('seo_description')} />
         </form>
       </Modal>
 
@@ -355,5 +394,13 @@ export default function AdminProductsPage() {
         loading={deleting}
       />
     </div>
+  )
+}
+
+function Check({ label, checked, onChange }) {
+  return (
+    <label className="flex items-center gap-2 text-slate-700">
+      <input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {label}
+    </label>
   )
 }

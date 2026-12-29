@@ -5,6 +5,8 @@ namespace App\Services\Payment;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\StoreSettings;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -29,9 +31,7 @@ class RazorpayService
             return $order->razorpay_order_id;
         }
 
-        $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
-            ->acceptJson()
-            ->post(self::API_BASE.'/orders', [
+        $response = $this->call('post', self::API_BASE.'/orders', [
                 // Razorpay amounts are in the currency's smallest unit (paise/cents).
                 'amount' => (int) round((float) $order->total_amount * 100),
                 'currency' => Product::normalizeCurrency($order->currency),
@@ -53,9 +53,7 @@ class RazorpayService
     /** Refunds the full captured amount and returns Razorpay's refund id. */
     public function refund(Order $order): string
     {
-        $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
-            ->acceptJson()
-            ->post(self::API_BASE."/payments/{$order->razorpay_payment_id}/refund", [
+        $response = $this->call('post', self::API_BASE."/payments/{$order->razorpay_payment_id}/refund", [
                 'amount' => (int) round((float) $order->total_amount * 100),
                 'notes' => ['order_id' => (string) $order->id],
             ]);
@@ -70,11 +68,23 @@ class RazorpayService
     /** The captured payment for our order, if the buyer paid but we never heard back. */
     public function capturedPaymentId(Order $order): ?string
     {
-        $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
-            ->acceptJson()->timeout(15)
-            ->get(self::API_BASE."/orders/{$order->razorpay_order_id}/payments");
+        $response = $this->call('get', self::API_BASE."/orders/{$order->razorpay_order_id}/payments");
+        if (! $response->successful()) {
+            throw new RuntimeException('Razorpay could not check this payment right now. Please try again in a few minutes.');
+        }
 
         return collect($response->json('items') ?? [])->firstWhere('status', 'captured')['id'] ?? null;
+    }
+
+    private function call(string $method, string $url, array $data = []): Response
+    {
+        try {
+            return Http::withBasicAuth($this->keyId(), $this->keySecret())->acceptJson()->timeout(20)->{$method}($url, $data);
+        } catch (ConnectionException $e) {
+            report($e); // the network details are for our log, not the buyer
+
+            throw new RuntimeException('Razorpay cannot be reached right now. Please try again in a few minutes.');
+        }
     }
 
     /**

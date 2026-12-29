@@ -32,6 +32,9 @@ class StoreSettings
         if ($method === 'razorpay' && ! $this->razorpayConfigured()) {
             return false;
         }
+        if ($method === 'crypto' && blank(config('crypto.'.config('crypto.provider').'.api_key'))) {
+            return false;
+        }
 
         return $this->bool("payment_{$method}_enabled");
     }

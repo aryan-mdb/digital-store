@@ -1,80 +1,62 @@
-import { ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
-import { apiErrorMessage } from '../../services/api'
+import OtpForm from '../../components/OtpForm'
 import Button from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
+import { useAuth } from '../../context/AuthContext'
 import usePageMeta from '../../hooks/usePageMeta'
-import OtpForm from '../../components/OtpForm'
+import { apiErrorMessage } from '../../services/api'
+
+export function AuthPage({ title, lead, children, footer }) {
+  return (
+    <div className="mx-auto w-full max-w-md px-4 py-12">
+      <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
+      {lead && <p className="mt-1 text-slate-500">{lead}</p>}
+      <div className="mt-6">{children}</div>
+      <p className="mt-5 text-slate-600">{footer}</p>
+    </div>
+  )
+}
+
+/** Where to go after signing in: the page that asked for it, or the right home. */
+export const afterLogin = (location, user) => {
+  const from = location.state?.from
+  return from ? `${from.pathname}${from.search ?? ''}` : user.role === 'admin' ? '/admin' : '/dashboard'
+}
 
 export default function LoginPage() {
-  usePageMeta('Login', 'Sign in to your LERN account.')
+  usePageMeta('Log in', 'Log in to your StudyHub account.')
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
-  const [usePassword, setUsePassword] = useState(false)
+  const [useCode, setUseCode] = useState(false)
+  const done = (user) => navigate(afterLogin(location, user), { replace: true })
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     setLoading(true)
     try {
-      const user = await login(form)
-      toast.success('Welcome back!')
-      const redirectTo = location.state?.from?.pathname || (user.role === 'admin' ? '/admin' : '/dashboard')
-      navigate(redirectTo, { replace: true })
+      done(await login(form))
     } catch (error) {
       toast.error(apiErrorMessage(error))
-    } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center gap-2 text-center">
-          <ShieldCheck className="h-9 w-9 text-brand-500" />
-          <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-          <p className="text-sm text-slate-500">Use your mobile OTP to sign in or create an account</p>
-        </div>
-
-        {!usePassword ? <OtpForm purpose="login" onSuccess={(user) => {
-          toast.success('Welcome back!')
-          navigate(location.state?.from?.pathname || (user.role === 'admin' ? '/admin' : '/dashboard'), { replace: true })
-        }} /> : <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <Input
-            label="Email"
-            type="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
-          <Input
-            label="Password"
-            type="password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-          />
-          <Button type="submit" className="w-full" loading={loading}>
-            Sign In
-          </Button>
-        </form>}
-        <button type="button" onClick={() => setUsePassword(!usePassword)} className="mt-4 w-full text-sm text-brand-600">
-          {usePassword ? 'Sign in with OTP' : 'Sign in with email & password'}
-        </button>
-
-        <p className="mt-4 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-brand-600 hover:underline">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthPage title="Log in" footer={<>New here? <Link to="/register" state={location.state} className="font-medium text-brand-600 hover:underline">Create an account</Link></>}>
+      {useCode ? <OtpForm purpose="login" onSuccess={done} /> : (
+        <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+          <Input label="Email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input label="Password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <Button type="submit" className="w-full" loading={loading}>Log in</Button>
+          <Link to="/forgot-password" className="block text-center text-brand-600 hover:underline">Forgot password?</Link>
+        </form>
+      )}
+      <button type="button" onClick={() => setUseCode(!useCode)} className="mt-4 font-medium text-brand-600 hover:underline">{useCode ? 'Use email and password' : 'Log in with a one-time code'}</button>
+    </AuthPage>
   )
 }

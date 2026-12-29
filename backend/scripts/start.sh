@@ -11,6 +11,11 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
+# Render's generated secrets are bare base64; Laravel wants the prefix.
+if [ -n "$APP_KEY" ] && [ "${#APP_KEY}" -eq 44 ]; then
+    export APP_KEY="base64:$APP_KEY"
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

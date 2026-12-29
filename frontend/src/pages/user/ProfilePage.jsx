@@ -6,6 +6,7 @@ import { Input } from '../../components/ui/Input'
 import { useAuth } from '../../context/AuthContext'
 import { apiErrorMessage } from '../../services/api'
 import { authService } from '../../services/authService'
+import { StudyProfile } from '../study/AccountPages'
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth()
@@ -43,7 +44,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">Profile</h1>
 
       <Card className="p-6">
@@ -96,6 +97,7 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
+      <StudyProfile />
     </div>
   )
 }

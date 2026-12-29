@@ -2,12 +2,11 @@ import clsx from 'clsx'
 import { Loader2 } from 'lucide-react'
 
 const variants = {
-  primary:
-    'border border-brand-500 bg-brand-500 text-white font-semibold hover:-translate-y-0.5 hover:shadow-[var(--glow)] focus-visible:outline-brand-500',
-  maroon: 'border border-brand-500 bg-brand-500 text-white font-semibold hover:-translate-y-0.5 hover:shadow-[var(--glow)] focus-visible:outline-brand-500',
-  whatsapp: 'bg-[#25D366] text-white font-semibold hover:bg-[#1ebe5b] focus-visible:outline-[#25D366]',
-  secondary: 'bg-transparent text-slate-700 border border-slate-200 hover:border-brand-500 hover:text-white',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary: 'bg-brand-500 text-white font-semibold hover:bg-brand-600',
+  maroon: 'bg-brand-500 text-white font-semibold hover:bg-brand-600',
+  whatsapp: 'bg-[#1a7f42] text-white font-semibold hover:bg-[#156a37]',
+  secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100',
+  danger: 'bg-[#b3261e] text-white hover:bg-[#93201a]',
   ghost: 'bg-transparent text-slate-600 hover:bg-slate-100',
 }
 
@@ -30,9 +29,8 @@ export default function Button({
     <button
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300 active:scale-[0.96]',
+        'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-60',
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         variants[variant],
         sizes[size],
         className
