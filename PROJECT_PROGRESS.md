@@ -1,6 +1,6 @@
 # StudyHub progress
 
-Updated 29 December 2026. Branch: `studyhub`. Status: ready for the testing server, **not ready for production**.
+Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server (https://studyhub-mdb.onrender.com), **not ready for production**.
 
 ## Works, and was tested
 
@@ -51,7 +51,8 @@ Updated 29 December 2026. Branch: `studyhub`. Status: ready for the testing serv
 - Backend: 52 tests passed on SQLite and the same 52 on PostgreSQL 17
 - Frontend: build passed, lint 0 errors (style warnings remain)
 - Browser (Chrome): 19 public pages at desktop and phone width; student, teacher, admin, chat and test-taking journeys; 25 signed-in pages at phone width
-- Not tested: a real payment, real email or SMS, Safari and Firefox, many users at once, the Docker image on this machine
+- Testing server (Chrome): 19 public pages, sample question, PDF preview, Hindi, sign-up, password login, library, reader, cart, mock test, daily quiz and account deletion passed. Staff pages were not checked there.
+- Not tested: a real payment, real email or SMS, Safari and Firefox, many users at once
 
 ## Known issues
 
@@ -68,7 +69,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: ready for the testing serv
 
 ## Next
 
-1. Deploy to the testing server and add Razorpay test keys.
+1. Add Razorpay test keys to the testing server.
 2. Connect email, then turn off on-screen codes.
 3. Weak-topic report and flashcards, which need no outside account.
 4. Choose an AI provider and budget for Phase 4.
