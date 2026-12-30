@@ -4,6 +4,7 @@
 
 - The websites of PSSSB, PPSC, SSC, UPSC, PSEB, CBSE, NEET and JEE Main are read about every 2 hours. New items appear on the home page and under **Exam updates**.
 - A new answer key, result, admit card or exam date is also sent as a notification.
+- **Not working from Render yet: PSSSB, PPSC and SSC.** Checked on 30 December 2026: they answer from a connection in India, but connections from Render's Singapore server time out. The other five work. These three need the checks to run from a server in India.
 - Only titles, dates and links are kept. The PDFs stay on the board's website.
 
 ## Keep the free server awake
