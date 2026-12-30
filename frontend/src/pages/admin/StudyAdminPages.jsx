@@ -39,7 +39,7 @@ export function CouponsPage() {
 }
 
 function CouponForm({ coupon: c, onClose, onSaved }) {
-  const [form, setForm] = useState({ code: c.code ?? '', type: c.type ?? 'percent', value: c.value ?? '', min_amount: c.min_amount ?? '', max_discount: c.max_discount ?? '', max_uses: c.max_uses ?? '', per_user_limit: c.per_user_limit ?? 1, starts_at: c.starts_at?.slice(0, 10) ?? '', expires_at: c.expires_at?.slice(0, 10) ?? '', is_active: c.is_active ?? true })
+  const [form, setForm] = useState({ code: c.code ?? '', type: c.type ?? 'percent', value: c.value ?? '', min_amount: c.min_amount ?? '', max_discount: c.max_discount ?? '', max_uses: c.max_uses ?? '', per_user_limit: c.per_user_limit ?? 1, starts_at: c.starts_at?.slice(0, 10) ?? '', expires_at: c.expires_at?.slice(0, 10) ?? '', is_active: c.is_active ?? true, show_on_site: c.show_on_site ?? false })
   const [busy, setBusy] = useState(false)
   const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
   const submit = async (e) => {
@@ -65,6 +65,7 @@ function CouponForm({ coupon: c, onClose, onSaved }) {
         <Input label="Starts" type="date" {...field('starts_at')} />
         <Input label="Last day" type="date" {...field('expires_at')} />
         <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active</label>
+        <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.show_on_site} onChange={(e) => setForm({ ...form, show_on_site: e.target.checked })} /> Advertise at the top of the website</label>
       </form>
     </Modal>
   )

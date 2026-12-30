@@ -2,11 +2,17 @@ import { BookOpen, FileText, Headphones, Layers, ListChecks, PlayCircle } from '
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PRODUCT_TYPES } from '../config/site'
+import useBuy from '../hooks/useBuy'
 import { useI18n } from '../i18n'
 import { formatCurrency } from '../utils/format'
 import { Rating } from './study/bits'
+import Button from './ui/Button'
 
 const ICONS = { test_series: ListChecks, question_bundle: ListChecks, video_course: PlayCircle, audio: Headphones, bundle: Layers, ebook: BookOpen }
+
+// One steady colour per subject, all dark enough for white text.
+const COLOURS = ['#1f3dbb', '#0b6b5b', '#9a3412', '#6b2fa0', '#a3195b', '#155e75']
+const coverColour = (text) => COLOURS[[...text].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLOURS.length]
 
 export function Price({ product, large = false }) {
   const { t } = useI18n()
@@ -25,29 +31,33 @@ export function Cover({ product, className = '' }) {
   const Icon = ICONS[product.type] || FileText
   if (product.thumbnail_url && !failed) return <img src={product.thumbnail_url} alt="" loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
   return (
-    <div className={`flex flex-col justify-between bg-brand-50 p-4 ${className}`} aria-hidden>
-      <Icon className="h-6 w-6 text-brand-600" />
-      <span className="font-display text-lg font-bold leading-tight text-brand-700">{product.subject || product.name}</span>
+    <div className={`flex flex-col justify-between p-4 text-white ${className}`} style={{ backgroundColor: coverColour(product.subject || product.name) }} aria-hidden>
+      <Icon className="h-6 w-6" />
+      <span className="font-display text-lg font-bold leading-tight">{product.subject || product.name}</span>
     </div>
   )
 }
 
 export default function ProductCard({ product }) {
+  const { t } = useI18n()
+  const { busy, buy } = useBuy(product)
+  const cut = !product.is_free && product.original_price > product.price ? Math.round((1 - product.price / product.original_price) * 100) : 0
   return (
-    <Link to={`/products/${product.slug}`} className="neon-card group flex h-full flex-col overflow-hidden">
-      <Cover product={product} className="h-32 w-full" />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-sm text-slate-500">
+    <article className="neon-card group relative flex h-full flex-col overflow-hidden">
+      <Cover product={product} className="h-28 w-full sm:h-32" />
+      {(cut > 0 || product.is_free) && <span className="absolute right-2 top-2 rounded-md bg-[#ffe14d] px-2 py-0.5 text-sm font-bold text-[#141a32]">{product.is_free ? t('Free') : t('{n}% off', { n: cut })}</span>}
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
+        <p className="truncate text-sm text-slate-500">
           {[product.category?.name ?? product.category, PRODUCT_TYPES[product.type]].filter((x) => typeof x === 'string').join(' · ')}
         </p>
-        <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-500">{product.name}</h3>
-        <p className="line-clamp-2 text-slate-500">{product.short_description}</p>
+        <h3 className="font-bold leading-snug text-slate-900 sm:text-lg"><Link to={`/products/${product.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-500">{product.name}</Link></h3>
         <Rating value={product.rating} count={product.reviews_count} />
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <Price product={product} />
-          {product.is_purchased && <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-sm font-semibold text-emerald-700">In your library</span>}
+        <div className="mt-auto space-y-2.5 pt-2">
+          <p className="flex flex-wrap items-baseline gap-x-2"><b className="font-display text-xl text-slate-900">{product.is_free ? t('Free') : formatCurrency(product.price, product.currency)}</b>{cut > 0 && <s className="text-slate-500">{formatCurrency(product.original_price, product.currency)}</s>}</p>
+          {product.is_purchased ? <Link to="/dashboard/library" className="relative z-10 block rounded-[10px] bg-emerald-50 py-2 text-center text-sm font-semibold text-emerald-700">{t('Open in library')}</Link>
+            : <Button className="relative z-10 w-full" loading={busy === 'buy'} onClick={buy}>{t(product.is_free ? 'Get it free' : 'Buy now')}</Button>}
         </div>
       </div>
-    </Link>
+    </article>
   )
 }

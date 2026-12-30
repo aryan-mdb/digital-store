@@ -32,6 +32,7 @@ use Illuminate\Support\Str;
 class StudyHubSeeder extends Seeder
 {
     private const FLAG = 'studyhub_content_v1';
+    private const CLASS_TEN = 'studyhub_class_ten_v1';
     private const PUNJAB = 'studyhub_punjab_pattern_v1';
     private const TRANSLATED = 'studyhub_question_translations_v1';
 
@@ -70,6 +71,13 @@ class StudyHubSeeder extends Seeder
             });
         }
 
+        if (! Setting::get(self::CLASS_TEN)) {
+            DB::transaction(function () {
+                $this->classTen();
+                Setting::set(self::CLASS_TEN, now()->toDateTimeString());
+            });
+        }
+
         foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
             if (! Storage::disk('local')->exists($this->path($slug))) {
                 $name = Product::withTrashed()->where('slug', $slug)->value('name');
@@ -93,18 +101,46 @@ class StudyHubSeeder extends Seeder
             'instructions' => "Follows Part B of the PSSSB Clerk paper: 100 questions, 1 mark each, 0.25 off for a wrong answer.\nQuestions are written by StudyHub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.",
             'subjects' => ['General Knowledge' => 25, 'Punjab History and Culture' => 17, QuestionMaker::REASONING => 17, QuestionMaker::MATHS => 8, 'Punjabi' => 13, 'English' => 12, 'Computer (ICT)' => 8],
         ]]);
-        foreach (require __DIR__.'/data/punjab_questions.php' as $row) {
+        $this->addQuestions('punjab_questions', $category->id, $admin->id);
+        app(PaperBuilder::class)->mock($category, $admin, null, true);
+    }
+
+    /** @return array<string, int[]> ids of the new questions by subject */
+    private function addQuestions(string $file, int $categoryId, int $adminId): array
+    {
+        $ids = [];
+        foreach (require __DIR__."/data/{$file}.php" as $row) {
             [$subject, $topic, $level, $correct, [$body, $options, $why]] = $row;
-            Question::create([
-                'category_id' => $category->id, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',
-                'body' => $body, 'explanation' => $why, 'correct' => [$correct], 'created_by' => $admin->id,
+            $ids[$row[0]][] = Question::create([
+                'category_id' => $categoryId, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',
+                'body' => $body, 'explanation' => $why, 'correct' => [$correct], 'created_by' => $adminId,
                 'options' => collect($options)->map(fn ($text, $i) => ['key' => chr(65 + $i), 'text' => $text])->all(),
                 'translations' => isset($row[5]) ? collect(['hi' => $row[5], 'pa' => $row[6]])->map(fn ($t) => array_filter([
                     'body' => $t[0], 'explanation' => $t[2], 'options' => $t[1] ? collect($t[1])->mapWithKeys(fn ($text, $i) => [chr(65 + $i) => $text])->all() : null,
                 ]))->all() : null,
-            ]);
+            ])->id;
         }
-        app(PaperBuilder::class)->mock($category, $admin, null, true);
+
+        return $ids;
+    }
+
+    /** Class 10 practice, and the welcome coupon on the home page. */
+    private function classTen(): void
+    {
+        $admin = User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
+        if (! $admin) {
+            return;
+        }
+        $category = Category::firstOrCreate(['slug' => 'class-10'], ['name' => 'Class 10', 'description' => 'Science and mathematics for the Class 10 board exam.', 'status' => 'active']);
+        foreach ($this->addQuestions('class10_questions', $category->id, $admin->id) as $subject => $ids) {
+            $test = Exam::create([
+                'title' => "Class 10 {$subject} Test 1", 'slug' => Str::slug("class-10-{$subject}-test-1"), 'category_id' => $category->id, 'kind' => 'subject', 'subject' => $subject,
+                'duration_minutes' => 15, 'marks_correct' => 1, 'marks_wrong' => 0, 'is_published' => true, 'created_by' => $admin->id,
+                'instructions' => "Answers save as you go. When the time ends, the test submits itself.\nYou can mark questions and return to them before submitting.",
+            ]);
+            $test->questions()->attach(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
+        }
+        Coupon::where('code', 'WELCOME20')->update(['show_on_site' => true]);
     }
 
     /** Adds Hindi and Punjabi to the starter questions, skipping any that staff have changed or translated. */

@@ -6,6 +6,7 @@ import UserRoute from './routes/UserRoute'
 import PublicLayout from './layouts/PublicLayout'
 import AdminLayout from './layouts/AdminLayout'
 import UserDashboardLayout from './layouts/UserDashboardLayout'
+import { BookPage, ChapterNotesPage, ClassesPage, ClassPage } from './pages/study/ClassPages'
 import HomePage from './pages/public/HomePage'
 import ProductsPage from './pages/public/ProductsPage'
 import ProductDetailsPage from './pages/public/ProductDetailsPage'
@@ -72,6 +73,10 @@ function App() {
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/classes" element={<ClassesPage />} />
+        <Route path="/classes/:n" element={<ClassPage />} />
+        <Route path="/classes/:n/notes/:subject" element={<ChapterNotesPage />} />
+        <Route path="/books/:code" element={<BookPage />} />
         <Route path="/track" element={<TrackOrderPage />} />
         <Route path="/tests" element={<TestsPage />} />
         <Route path="/tests/:slug" element={<TestDetailPage />} />

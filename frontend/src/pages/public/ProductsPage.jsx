@@ -14,7 +14,7 @@ import { useI18n } from '../../i18n'
 import { studyApi } from '../../services/studyService'
 
 export default function ProductsPage() {
-  usePageMeta('Study material', 'PDF notes, e-books, test series and complete packs for competitive exams.')
+  usePageMeta('Study material', 'PDF notes, e-books, test series and complete packs.')
   const { t } = useI18n()
   const [params, setParams] = useSearchParams()
   const get = (key) => params.get(key) || ''
@@ -63,6 +63,7 @@ export default function ProductsPage() {
         </Select>
         <Select aria-label="Sort by" value={get('sort') || 'newest'} onChange={(e) => update('sort', e.target.value)}>
           <option value="newest">Newest</option>
+          <option value="discount">Biggest discount</option>
           <option value="popular">Most bought</option>
           <option value="rating">Best rated</option>
           <option value="price_asc">Price: low to high</option>
@@ -70,11 +71,11 @@ export default function ProductsPage() {
         </Select>
       </div>
 
-      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Skeletons count={8} className="h-72" grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" /> : data.data.length === 0 ? (
+      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Skeletons count={8} className="h-72" grid="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" /> : data.data.length === 0 ? (
         <EmptyState title="Nothing matches these filters" message="Try another word, or clear the filters to see everything." action={filtered && <Button variant="secondary" onClick={() => setParams({})}>Clear filters</Button>} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{data.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>
           <div className="mt-6"><Pagination meta={data} onPageChange={(p) => update('page', String(p))} /></div>
         </>
       )}

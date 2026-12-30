@@ -82,6 +82,7 @@ class ProductController extends Controller
             'price_asc' => $query->orderBy('price', 'asc'),
             'price_desc' => $query->orderBy('price', 'desc'),
             'name' => $query->orderBy('name', 'asc'),
+            'discount' => $query->orderByRaw('CASE WHEN original_price > price AND price > 0 THEN (original_price - price) * 1.0 / original_price ELSE 0 END desc')->orderByDesc('id'),
             'popular' => $query->orderByDesc('order_items_count'),
             'rating' => $query->orderByRaw('COALESCE((select avg(rating) from product_reviews where product_reviews.product_id = products.id), 0) desc'),
             default => $query->orderBy('created_at', 'desc'),

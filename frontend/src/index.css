@@ -48,9 +48,9 @@
 
 :root,
 [data-theme="light"] {
-  --page: #f6f7fb;
+  --page: #ffffff;
   --card: #ffffff;
-  --soft: #eceff7;
+  --soft: #f1f4fb;
   --soft-2: #dfe4f1;
   --ink: #141a32;
   --ink-2: #353d5c;

@@ -1,12 +1,14 @@
 import { Link, Outlet } from 'react-router-dom'
+import BottomNav from '../components/layout/BottomNav'
 import PublicNavbar from '../components/layout/PublicNavbar'
+import OfferBar from '../components/OfferBar'
 import BrandLogo from '../components/ui/BrandLogo'
 import { useSiteSettings } from '../context/SiteSettingsContext'
 import { useI18n } from '../i18n'
 import { whatsappLink } from '../utils/whatsapp'
 
 const columns = [
-  ['Learn', [['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/products?free=1', 'Free resources']]],
+  ['Learn', [['/classes', 'Classes 1 to 12'], ['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/products?free=1', 'Free resources']]],
   ['Together', [['/doubts', 'Doubts'], ['/communities', 'Communities'], ['/leaderboard', 'Leaderboard']]],
   ['StudyHub', [['/about', 'About us'], ['/faq', 'FAQs'], ['/contact', 'Contact us']]],
   ['Policies', [['/privacy', 'Privacy policy'], ['/terms', 'Terms and conditions'], ['/refund-policy', 'Refund policy']]],
@@ -19,13 +21,14 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+      <OfferBar />
       <PublicNavbar />
       <main id="main" className="flex-1"><Outlet /></main>
-      <footer className="mt-12 border-t border-slate-200 bg-white">
+      <footer className="mt-12 border-t border-slate-200 bg-slate-100 pb-16 lg:pb-0">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-1">
             <BrandLogo />
-            <p className="mt-2 max-w-[30ch] text-slate-500">Notes, tests and study groups for competitive exams.</p>
+            <p className="mt-2 max-w-[30ch] text-slate-500">NCERT books, notes and tests for school and competitive exams.</p>
             {whatsapp?.enabled && <a className="mt-3 inline-block font-medium text-brand-600 hover:underline" href={whatsappLink(whatsapp.number, whatsapp.message)} target="_blank" rel="noreferrer">WhatsApp +{whatsapp.number}</a>}
           </div>
           {columns.map(([title, items]) => (
@@ -37,6 +40,7 @@ export default function PublicLayout() {
         </div>
         <p className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-4 text-sm text-slate-500 sm:px-6">© {new Date().getFullYear()} StudyHub</p>
       </footer>
+      <BottomNav />
     </div>
   )
 }

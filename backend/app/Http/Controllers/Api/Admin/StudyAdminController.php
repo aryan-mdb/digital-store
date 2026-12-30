@@ -32,7 +32,7 @@ class StudyAdminController extends Controller
             'code' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9_-]+$/', Rule::unique('coupons', 'code')->ignore($coupon?->id)],
             'type' => 'required|in:percent,fixed', 'value' => ['required', 'numeric', 'gt:0', $request->input('type') === 'percent' ? 'max:100' : 'max:100000'],
             'min_amount' => 'nullable|numeric|min:0', 'max_discount' => 'nullable|numeric|min:1', 'max_uses' => 'nullable|integer|min:1', 'per_user_limit' => 'required|integer|min:1|max:1000',
-            'starts_at' => 'nullable|date', 'expires_at' => 'nullable|date', 'is_active' => 'required|boolean',
+            'starts_at' => 'nullable|date', 'expires_at' => 'nullable|date', 'is_active' => 'required|boolean', 'show_on_site' => 'sometimes|boolean',
         ]);
         $data['min_amount'] ??= 0;
         $coupon = $coupon?->exists ? tap($coupon)->update($data) : Coupon::create($data);

@@ -75,3 +75,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 2. Add the Google Client ID and connect email.
 3. Weak-topic report and flashcards, which need no outside account.
 4. Choose an AI provider and budget for Phase 4.
+
+## Classes, NCERT books and new look (30 December 2026)
+- Classes 1 to 12 with NCERT books read on the site, Class 10 notes and tests, offer bar, Buy buttons on cards, phone menu. See [docs/CLASSES_AND_OFFERS.md](docs/CLASSES_AND_OFFERS.md).
+- Checked: all backend tests, and Chrome on desktop, phone and dark mode.

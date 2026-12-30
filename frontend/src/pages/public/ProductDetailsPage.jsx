@@ -1,7 +1,7 @@
 import { BookOpen, Clock, Download, Eye, FileText, Heart, Languages, ListChecks, Lock, User } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import ProductCard, { Cover, Price } from '../../components/ProductCard'
 import Avatar, { UserName } from '../../components/study/Avatar'
 import { ago, LinkButton, LoadError, page, Rating, Skeletons, Tag } from '../../components/study/bits'
@@ -12,6 +12,7 @@ import { Textarea } from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
 import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
 import { useAuth } from '../../context/AuthContext'
+import useBuy from '../../hooks/useBuy'
 import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
 import { useI18n } from '../../i18n'
@@ -22,39 +23,14 @@ export default function ProductDetailsPage() {
   const { slug } = useParams()
   const { user } = useAuth()
   const { t } = useI18n()
-  const navigate = useNavigate()
-  const location = useLocation()
   const { data: p, error, reload, setData } = useLoad(() => studyApi.get(`/products/${slug}`), [slug, user?.id])
-  const [busy, setBusy] = useState('')
+  const { busy, act, add, buy } = useBuy(p)
   const [preview, setPreview] = useState(false)
   usePageMeta(p?.seo_title || p?.name, p?.seo_description || p?.short_description)
 
   if (error) return <div className={page}><LoadError message={error} onRetry={reload} /></div>
   if (!p) return <div className={page}><Skeletons count={2} className="h-96" grid="grid gap-8 lg:grid-cols-2" /></div>
 
-  const act = (key, run) => async () => {
-    if (!user) return navigate('/login', { state: { from: location } })
-    if (user.role === 'admin') return toast.error('Admin accounts cannot buy. Use a student account.')
-    setBusy(key)
-    try {
-      await run()
-    } catch (e) {
-      toast.error(apiErrorMessage(e))
-    } finally {
-      setBusy('')
-    }
-  }
-  const add = () => studyApi.post('/cart', { product_id: p.id })
-  const buy = act('buy', async () => {
-    if (p.is_physical) return navigate(`/checkout/${p.slug}`)
-    if (p.is_free) {
-      await studyApi.post('/orders', { product_id: p.id, payment_method: 'razorpay' })
-      toast.success('Added to your library')
-      return navigate('/dashboard/library')
-    }
-    await add()
-    navigate('/dashboard/cart')
-  })
   const wish = act('wish', async () => {
     const { saved } = await studyApi.post(`/wishlist/${p.id}`)
     setData((d) => ({ ...d, in_wishlist: saved }))
