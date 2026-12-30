@@ -206,4 +206,46 @@ class StudyNewsTest extends TestCase
         $this->deleteJson('/api/admin/connections/mail')->assertOk()->assertJsonPath('data.mail.connected', false);
         $this->artisan('study:tick')->assertSuccessful();
     }
+
+    public function test_railway_notices_name_the_exam_and_show_the_next_paper(): void
+    {
+        $row = fn ($cen, $what, $date) => "<li><a href=\"/getdata?loc=chandigarh&cenum={$cen}&category={$what}\"><Strong>({$cen})\n &nbsp;&nbsp; </Strong>{$what} <span>({$date})</span></a></li>";
+        $page = $row('06/2026', 'Mock Test Link', '12-12-2026').$row('07/2026', 'E-Call Letters', '29-12-2026').$row('07/2026', 'E-Call Letters', '30-12-2026').$row('99/2026', 'Exam Results', '28-12-2026').'<a href="/x">(07/2026) Something else (30-12-2026)</a>';
+        $this->board('Railway RRB', $page);
+        $data = $this->getJson('/api/updates?board=Railway%20RRB')->assertOk()->json('data');
+        $this->assertSame(['Railway NTPC Undergraduate (CEN 07/2026): Admit card (e-call letter)', 'Railway NTPC Undergraduate (CEN 07/2026): Admit card (e-call letter)', 'Railway (CEN 99/2026): Result', 'Railway NTPC Graduate (CEN 06/2026): Official mock test'], array_column($data['items'], 'title'));
+        $this->assertSame('admit_card', $data['items'][0]['kind']);
+        $this->assertSame(['2026-12-30', '2027-01-02'], array_column($data['exams'], 'event_on'));
+
+        $this->travelTo('2027-01-05 10:00:00');
+        $this->board('Railway RRB', $page);
+        $this->assertSame(['2027-01-05'], array_column($this->getJson('/api/updates?board=Railway%20RRB')->json('data.exams'), 'event_on'));
+    }
+
+    public function test_a_page_is_taken_only_with_the_right_signature(): void
+    {
+        $this->travelBack();
+        $options = ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'];
+        [$key, $other] = [openssl_pkey_new($options), openssl_pkey_new($options)];
+        config(['services.boards.public_key' => preg_replace('/-----.*?-----|\s/', '', openssl_pkey_get_details($key)['key'])]);
+        $page = self::link('Answer Key for the post of Clerk', 'https://sssb.punjab.gov.in/b.pdf').self::link('Answer key from elsewhere on the web', 'https://evil.test/b.pdf');
+        $send = function ($key, string $board, string $body, ?int $time = null, ?string $signedBody = null) {
+            $time ??= time();
+            openssl_sign("{$board}\n{$time}\n".hash('sha256', $signedBody ?? $body), $signature, $key, OPENSSL_ALGO_SHA256);
+
+            return $this->call('POST', "/api/boards/{$board}", [], [], [], ['HTTP_X_TIME' => $time, 'HTTP_X_SIGNATURE' => base64_encode($signature), 'HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'text/plain'], $body);
+        };
+        $this->assertContains('PSSSB', array_column($this->getJson('/api/boards')->json('data'), 'name'));
+        $send($other, 'PSSSB', $page)->assertForbidden();
+        $send($key, 'PSSSB', $page, null, 'something else')->assertForbidden();
+        $send($key, 'PSSSB', $page, time() - 900)->assertForbidden();
+        $send($key, 'nobody', $page)->assertForbidden();
+        $this->postJson('/api/boards/PSSSB')->assertForbidden();
+        $this->assertDatabaseCount('official_updates', 0);
+
+        $send($key, 'PSSSB', $page)->assertOk();
+        $this->assertSame(['https://sssb.punjab.gov.in/b.pdf'], DB::table('official_updates')->pluck('url')->all());
+        $this->assertNotContains('PSSSB', array_column($this->getJson('/api/boards')->json('data'), 'name'));
+        $send($key, 'PPSC', '<p>Closed for repairs</p>')->assertStatus(422);
+    }
 }

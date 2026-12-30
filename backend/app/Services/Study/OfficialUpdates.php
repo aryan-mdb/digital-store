@@ -24,11 +24,37 @@ class OfficialUpdates
         'PSSSB' => ['page' => 'https://sssb.punjab.gov.in/', 'link' => '~^https://sssb\.punjab\.gov\.in/.+\.pdf$~i'],
         'PPSC' => ['page' => 'https://ppsc.gov.in/', 'link' => '~^https://ppsc\.gov\.in/index\.aspx\?page=\d+&tabid=10&~i'],
         'SSC' => ['page' => 'https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt', 'home' => 'https://ssc.gov.in/', 'read' => 'ssc'],
+        'Railway RRB' => ['page' => 'https://rrb.indianrailways.gov.in/chandigarh', 'read' => 'railway'],
         'UPSC' => ['page' => 'https://www.upsc.gov.in/active-examinations/', 'read' => 'upsc'],
         'PSEB' => ['page' => 'https://pseb.ac.in/', 'link' => '~^https://static\.pseb\.ac\.in/uploads/.+\.pdf$~i', 'students' => true],
         'CBSE' => ['page' => 'https://www.cbse.gov.in/cbsenew/cbse.html', 'link' => '~^https://www\.cbse\.gov\.in/cbsenew/documents/.+\.pdf$~i', 'students' => true],
         'NEET' => ['page' => 'https://neet.nta.nic.in/', 'link' => '~^https://cdnbbsr\.s3waas\.gov\.in/\w+/uploads/.+\.pdf$~i'],
         'JEE Main' => ['page' => 'https://jeemain.nta.nic.in/', 'link' => '~^https://cdnbbsr\.s3waas\.gov\.in/\w+/uploads/.+\.pdf$~i'],
+    ];
+
+    /** Railway notices carry only a number, so the exam behind it is named here. */
+    private const RAILWAY = [
+        '01/2026' => 'ALP', '02/2026' => 'Technician', '04/2026' => 'JE', '05/2026' => 'Paramedical', '06/2026' => 'NTPC Graduate', '07/2026' => 'NTPC Undergraduate', '08/2026' => 'Station Master',
+        '01/2025' => 'ALP', '02/2025' => 'Technician', '03/2025' => 'Paramedical', '05/2025' => 'JE', '06/2025' => 'NTPC Graduate', '07/2025' => 'NTPC Undergraduate', '09/2025' => 'Group D',
+        '01/2024' => 'ALP', '02/2024' => 'Technician', '03/2024' => 'JE', '04/2024' => 'Paramedical', '05/2024' => 'NTPC Graduate', '06/2024' => 'NTPC Undergraduate', '08/2024' => 'Group D',
+    ];
+
+    /** What the railway site calls a notice => [kind, words people know]. */
+    private const RAILWAY_NOTICES = [
+        'E-Call Letters' => ['admit_card', 'Admit card (e-call letter)'], 'City Intimation (Exam)' => ['admit_card', 'Exam city and date slip'], 'Exam Schedule' => ['exam_date', 'Exam schedule'],
+        'Exam Results' => ['result', 'Result'], 'Selection List' => ['result', 'Selection list'], 'Objection Tracker' => ['answer_key', 'Answer key and objections'],
+        'Notification' => ['recruitment', 'Notification'], 'Application (Special Notice)' => ['recruitment', 'Notice about applications'], 'Indicative Notice' => ['recruitment', 'Early notice of vacancies'],
+        'Mock Test Link' => ['notice', 'Official mock test'], 'Document Verification' => ['notice', 'Document verification'], 'Special Notice on Examination' => ['notice', 'Special notice about the exam'], 'Medical Examination' => ['notice', 'Medical examination'],
+    ];
+
+    /** Exam days that a board gives only inside a PDF, copied by hand from it. The next one still to come is shown. */
+    private const DAYS_IN_PDF = [
+        'Railway RRB' => [
+            ['title' => 'Railway NTPC Graduate CBT-1 (CEN 06/2026): 23, 24, 28, 29, 30 and 31 December 2026', 'published_on' => '2026-12-01', 'days' => ['2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+                'url' => 'https://rrb.indianrailways.gov.in/-/image/1796126438652Notice_regarding_Tentative_CBT-1_Exam_dates_under_CEN-06_2026_(NTPC_Graduate).pdf/examsDocuments'],
+            ['title' => 'Railway NTPC Undergraduate CBT-1 (CEN 07/2026): 2, 4 to 9 and 11 January 2027', 'published_on' => '2026-12-08', 'days' => ['2027-01-02', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-11'],
+                'url' => 'https://rrb.indianrailways.gov.in/-/image/1796730171756Tentative_schedule_notice_for_CBT-1_under_CEN__07-2026__English_(1).pdf/examsDocuments'],
+        ],
     ];
 
     /** Checked in this order: a "result and marks" notice about an exam is a result, not an exam date. */
@@ -63,16 +89,30 @@ class OfficialUpdates
             return;
         }
         try {
-            $first = DB::table('official_updates')->where('board', $board)->doesntExist();
-            $new = $this->save($board, $this->read($board, $this->download(self::BOARDS[$board]['page'])), $first);
-            Setting::set("official_updates_ok_{$board}", now()->toIso8601String());
-            if (! $first && $new) { // the first reading of a board is its history, not news
-                AnnounceUpdates::dispatch($board, $new);
-            }
+            $this->take($board, $this->download(self::BOARDS[$board]['page']));
         } catch (\Throwable $e) {
             report($e);
             Cache::put($lock, 1, now()->addMinutes(20)); // try again sooner
         }
+    }
+
+    /** Saves what a board's page says and tells people about news. */
+    public function take(string $board, string $page): void
+    {
+        $first = DB::table('official_updates')->where('board', $board)->doesntExist();
+        $new = $this->save($board, $this->read($board, $page), $first);
+        Setting::set("official_updates_ok_{$board}", now()->toIso8601String());
+        if (! $first && $new) { // the first reading of a board is its history, not news
+            AnnounceUpdates::dispatch($board, $new);
+        }
+    }
+
+    /** @return list<array{name: string, page: string}> boards not read for longer than usual */
+    public function waiting(): array
+    {
+        $old = now()->subMinutes(self::EVERY_HOURS * 60 - 10);
+
+        return collect(self::BOARDS)->filter(fn ($b, $name) => ! ($at = Setting::get("official_updates_ok_{$name}")) || Carbon::parse($at)->lt($old))->map(fn ($b, $name) => ['name' => $name, 'page' => $b['page']])->values()->all();
     }
 
     /** @return list<int> ids of important items not seen before */
@@ -128,6 +168,7 @@ class OfficialUpdates
         $rows = match ($about['read'] ?? 'links') {
             'ssc' => $this->ssc($page),
             'upsc' => $this->upsc($page),
+            'railway' => $this->railway($page),
             default => $this->links($page, $about['page'], $about['link']),
         };
         if (! $rows) {
@@ -136,7 +177,7 @@ class OfficialUpdates
         $oldest = now()->subDays(self::DAYS)->toDateString();
         $rows = array_filter($rows, fn ($r) => ($r['published_on'] ?? $r['month'] ?? $oldest) >= $oldest && ! (($about['students'] ?? false) && in_array($r['kind'], ['notice', 'recruitment'], true)));
 
-        return array_reverse(array_slice(array_values($rows), 0, 40));
+        return [...$this->daysInPdf($board), ...array_reverse(array_slice(array_values($rows), 0, 40))];
     }
 
     private function links(string $page, string $home, string $wanted): array
@@ -163,6 +204,30 @@ class OfficialUpdates
                 ? [...$this->item($title, 'https://ssc.gov.in/api/attachment/'.str_replace(' ', '%20', $path)), 'published_on' => $this->date(substr((string) ($r['createdAt'] ?? ''), 0, 10))]
                 : null;
         })->filter()->values()->all();
+    }
+
+    /** One line for each notice: "(07/2026) E-Call Letters (29-12-2026)". */
+    private function railway(string $page): array
+    {
+        $found = [];
+        foreach ($this->dom($page)->getElementsByTagName('a') as $a) {
+            if (! preg_match('~^\(((?:RPF )?\d\d/20\d\d)\)\s*(.+?)\s*\((\d\d)-(\d\d)-(20\d\d)\)$~u', Str::squish(str_replace("\u{A0}", ' ', $a->textContent)), $m) || ! isset(self::RAILWAY_NOTICES[$m[2]])) {
+                continue;
+            }
+            [$kind, $words] = self::RAILWAY_NOTICES[$m[2]];
+            $day = $this->date("{$m[5]}-{$m[4]}-{$m[3]}");
+            // The same address is used again for later notices, so the date makes each one different.
+            $url = 'https://rrb.indianrailways.gov.in/getdata?loc=chandigarh&cenum='.rawurlencode($m[1]).'&category='.rawurlencode($m[2])."#{$day}";
+            $found[$url] = ['title' => 'Railway '.(isset(self::RAILWAY[$m[1]]) ? self::RAILWAY[$m[1]].' ' : '')."(CEN {$m[1]}): {$words}", 'url' => $url, 'kind' => $kind, 'published_on' => $day, 'event_on' => null];
+        }
+        usort($found, fn ($a, $b) => $b['published_on'] <=> $a['published_on']);
+
+        return $found;
+    }
+
+    private function daysInPdf(string $board): array
+    {
+        return collect(self::DAYS_IN_PDF[$board] ?? [])->map(fn ($e) => ['title' => $e['title'], 'url' => $e['url'], 'kind' => 'schedule', 'published_on' => $e['published_on'], 'event_on' => collect($e['days'])->first(fn ($d) => $d >= Progress::today()->toDateString())])->filter(fn ($e) => $e['event_on'])->values()->all();
     }
 
     /** UPSC publishes when each exam starts and until when people can apply. */

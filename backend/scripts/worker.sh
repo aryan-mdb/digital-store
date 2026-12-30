@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# One background worker sends notifications and emails, reads exam boards and runs the AI.
-# It restarts every 15 minutes, which also starts the regular checks.
+# Two of these run side by side, so a message never waits for a slow website or the AI:
+#   worker.sh default   messages, notifications and email
+#   worker.sh slow      exam boards and AI, and the regular checks that start them
+# Each restarts every 15 minutes.
+queue="${1:-default}"
 while true; do
-    php artisan study:tick || true
-    php artisan queue:work --queue=default,slow --sleep=3 --max-time=900 --memory=160 || true
+    [ "$queue" = slow ] && { php artisan study:tick || true; }
+    php artisan queue:work --queue="$queue" --sleep=2 --max-time=900 --memory=160 || true
     sleep 2
 done

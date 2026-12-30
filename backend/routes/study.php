@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/products/{product}/reviews', [ShopController::class, 'reviews'])->whereNumber('product');
 Route::get('/products/{product}/preview', [ShopController::class, 'preview'])->whereNumber('product')->middleware('throttle:20,1,products-preview:');
 Route::get('/updates', [NewsController::class, 'updates']);
+Route::get('/boards', [NewsController::class, 'boards']);
+Route::post('/boards/{board}', [NewsController::class, 'receive'])->middleware('throttle:30,1,boards:');
 Route::get('/lessons', [NewsController::class, 'lessons']);
 Route::get('/lessons/{lesson:slug}', [NewsController::class, 'lesson']);
 Route::get('/lessons/{lesson:slug}/pdf', [NewsController::class, 'pdf'])->middleware('throttle:10,1,lessons-pdf:');

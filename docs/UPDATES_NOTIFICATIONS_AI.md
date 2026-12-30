@@ -2,9 +2,10 @@
 
 ## What runs without you
 
-- The websites of PSSSB, PPSC, SSC, UPSC, PSEB, CBSE, NEET and JEE Main are read about every 2 hours. New items appear on the home page and under **Exam updates**.
+- The websites of PSSSB, PPSC, SSC, Railway RRB, UPSC, PSEB, CBSE, NEET and JEE Main are read about every 2 hours. New items appear on the home page and under **Exam updates**.
 - A new answer key, result, admit card or exam date is also sent as a notification.
-- **Not working from Render yet: PSSSB, PPSC and SSC.** Checked on 30 December 2026: they answer from a connection in India, but connections from Render's Singapore server time out. The other five work. These three need the checks to run from a server in India.
+- **PSSSB, PPSC and SSC need a computer in India.** They do not answer Render's Singapore server (checked on 30 December 2026). `backend/scripts/send-boards.php` reads them from a computer in India and sends the pages to the site. They stay up to date only while that script runs regularly.
+- Railway notices are read from the RRB Chandigarh page. The exam days of NTPC are inside PDFs, so they are copied by hand into `DAYS_IN_PDF` in `OfficialUpdates.php`. Add new exams there.
 - Only titles, dates and links are kept. The PDFs stay on the board's website.
 
 ## Keep the free server awake
@@ -39,6 +40,7 @@ Anthropic keeps what is sent to this model for 30 days. Student details are neve
 
 ## For developers
 
-- Worker: `backend/scripts/worker.sh`, started by `scripts/start.sh`. It runs `study:tick` every 15 minutes and the `default` and `slow` queues.
+- Workers: `backend/scripts/worker.sh`, started twice by `scripts/start.sh`. `default` sends messages, notifications and email. `slow` reads boards, runs the AI and runs `study:tick` every 15 minutes.
+- Sending boards from India: `php backend/scripts/send-boards.php path/to/boards.key https://studyhub-mdb-api.onrender.com/api` with PHP 8 and curl. It sends only the boards the site has not read lately. The site checks each page against the public key in `config/services.php` (or `BOARDS_PUBLIC_KEY`). Never put the private key in the repository.
 - Boards: `app/Services/Study/OfficialUpdates.php`. When a board changes its page, its "checked" time stops moving under **Exam updates → Official websites**.
 - Keys typed in the admin panel are stored encrypted with `APP_KEY`. Changing `APP_KEY` means entering them again.

@@ -25,6 +25,35 @@ class NewsController extends Controller
         return $this->success($updates->latest((int) ($data['limit'] ?? 30), $data['kind'] ?? null, $data['board'] ?? null));
     }
 
+    /** Boards that have not answered this server lately, for scripts/send-boards.php. */
+    public function boards(OfficialUpdates $updates)
+    {
+        return $this->success($updates->waiting());
+    }
+
+    /** Takes a board's page from a computer the board does answer. Only the holder of the private key can send one. */
+    public function receive(Request $request, OfficialUpdates $updates, string $board)
+    {
+        $page = $request->getContent();
+        $time = (string) $request->header('X-Time');
+        $signature = (string) base64_decode((string) $request->header('X-Signature'), true);
+        $key = "-----BEGIN PUBLIC KEY-----\n".chunk_split((string) config('services.boards.public_key'), 64, "\n").'-----END PUBLIC KEY-----';
+        $signed = ctype_digit($time) && abs(time() - (int) $time) < 300 && strlen($page) <= 5_000_000
+            && openssl_verify("{$board}\n{$time}\n".hash('sha256', $page), $signature, $key, OPENSSL_ALGO_SHA256) === 1;
+        if (! $signed || ! in_array($board, OfficialUpdates::boards(), true)) {
+            return $this->error('Not accepted.', null, 403);
+        }
+        try {
+            $updates->take($board, $page);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->error('The page could not be read.');
+        }
+
+        return $this->success(null, 'Received');
+    }
+
     public function lessons()
     {
         return $this->success(Lesson::where('is_published', true)->latest('id')->limit(200)->get(['id', 'slug', 'subject', 'level', 'title', 'created_at']));

@@ -28,6 +28,7 @@ php artisan storage:link || true
 chown -R www-data:www-data storage bootstrap/cache
 
 # Notifications, emails, exam boards and AI (scripts/worker.sh).
-su www-data -s /bin/bash -c 'bash scripts/worker.sh' &
+su www-data -s /bin/bash -c 'bash scripts/worker.sh default' &
+su www-data -s /bin/bash -c 'bash scripts/worker.sh slow' &
 
 exec apache2-foreground

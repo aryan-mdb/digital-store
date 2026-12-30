@@ -1,6 +1,6 @@
 import { studyApi } from '../services/studyService'
 
-const WANTED = 'studyhub_push' // this phone or computer has notifications switched on
+const WANTED = 'studyhub_push' // '1': on. 'wait': allowed, but the browser has not finished connecting
 
 export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
@@ -26,16 +26,27 @@ async function register() {
     await device.unsubscribe()
     device = null
   }
-  device ??= await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+  // The first connection to the browser's notification service can take half a minute, or fail once.
+  for (let left = 3; !device; left--) {
+    try {
+      device = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+    } catch (e) {
+      if (left <= 1 || e.name === 'NotAllowedError') throw e
+      await new Promise((done) => setTimeout(done, 2000))
+    }
+  }
   const { endpoint, keys } = device.toJSON()
   await studyApi.post('/push/subscribe', { endpoint, keys })
+  localStorage.setItem(WANTED, '1')
+  return worker
 }
 
 /** Must be called from a click: browsers ignore the question otherwise. */
-export async function turnOnPush() {
+export async function turnOnPush(hello) {
   if ((await Notification.requestPermission()) !== 'granted') return pushState()
-  await register()
-  localStorage.setItem(WANTED, '1')
+  localStorage.setItem(WANTED, 'wait')
+  const worker = await register()
+  await worker.showNotification('StudyHub', { body: hello, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'hello', data: { link: '/updates' } })
   return 'on'
 }
 
@@ -50,4 +61,4 @@ export async function turnOffPush() {
 }
 
 /** Ties this device to whoever is signed in now, so a shared phone never shows the last person's messages. */
-export const syncPush = () => (pushState() === 'on' ? register().catch(() => {}) : Promise.resolve())
+export const syncPush = () => ('Notification' in window && 'PushManager' in window && Notification.permission === 'granted' && localStorage.getItem(WANTED) ? register().catch(() => {}) : Promise.resolve())

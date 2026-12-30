@@ -29,7 +29,7 @@ export default function NotifyCard({ full = false }) {
     try {
       setState(await action())
     } catch (e) {
-      toast.error(e.response ? apiErrorMessage(e) : t('This browser did not allow notifications. Try Chrome.'))
+      toast.error(e.response ? apiErrorMessage(e) : t('Could not connect to the notification service. Check your internet and try again, or use Chrome.'))
     }
     setBusy(false)
   }
@@ -52,9 +52,9 @@ export default function NotifyCard({ full = false }) {
   return (
     <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-brand-50 p-4">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-500 text-white">{state === 'install' ? <Share className="h-5 w-5" /> : <BellRing className="h-5 w-5" />}</span>
-      <p className="min-w-48 flex-1 text-slate-700">{t(text)}</p>
+      <p className="min-w-48 flex-1 text-slate-700">{t(busy && state === 'off' ? 'Connecting. This can take up to a minute. Keep this page open.' : text)}</p>
       <span className="flex flex-wrap gap-2">
-        {state === 'off' && <Button loading={busy} onClick={() => run(turnOnPush)}>{t('Turn on')}</Button>}
+        {state === 'off' && <Button loading={busy} onClick={() => run(() => turnOnPush(t('Notifications are on for this device.')))}>{t('Turn on')}</Button>}
         {state === 'on' && user && <Button size="sm" variant="secondary" loading={busy} onClick={test}>{t('Send a test')}</Button>}
         {state === 'on' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(turnOffPush)}>{t('Turn off')}</Button>}
         {canInstall && !isInstalled() && <Button variant="secondary" size={state === 'on' ? 'sm' : 'md'} onClick={install}><Smartphone className="h-4 w-4" /> {t('Install app')}</Button>}

@@ -10,8 +10,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     const open = await pages()
     open.forEach((page) => page.postMessage({ type: 'studyhub:push' }))
-    // Someone looking at the site sees the message there instead.
-    if (open.some((page) => page.focused && page.visibilityState === 'visible') && note.tag !== 'test') return
+    // Not needed only when that very chat or page is open in front of the person.
+    const path = new URL(note.link || '/', self.location.origin).pathname
+    if (open.some((page) => page.focused && new URL(page.url).pathname === path) && note.tag !== 'test') return
     await self.registration.showNotification(note.title || 'StudyHub', {
       body: note.body || '', tag: note.tag || undefined, renotify: !!note.tag, icon: '/icon-192.png', badge: '/badge-96.png', data: { link: note.link || '/' },
     })

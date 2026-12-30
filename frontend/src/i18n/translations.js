@@ -304,6 +304,8 @@ export const hi = {
   "All boards": "सभी बोर्ड",
   "Official websites": "आधिकारिक वेबसाइटें",
   "Not reached yet": "अभी नहीं खुली",
+  "Connecting. This can take up to a minute. Keep this page open.": "जुड़ रहा है। एक मिनट तक लग सकता है। यह पेज खुला रखें।",
+  "Could not connect to the notification service. Check your internet and try again, or use Chrome.": "सूचना सेवा से नहीं जुड़ पाया। इंटरनेट जाँचकर फिर कोशिश करें, या Chrome में खोलें।",
 }
 
 export const pa = {
@@ -612,4 +614,6 @@ export const pa = {
   "All boards": "ਸਾਰੇ ਬੋਰਡ",
   "Official websites": "ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟਾਂ",
   "Not reached yet": "ਅਜੇ ਨਹੀਂ ਖੁੱਲ੍ਹੀ",
+  "Connecting. This can take up to a minute. Keep this page open.": "ਜੁੜ ਰਿਹਾ ਹੈ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਲੱਗ ਸਕਦਾ ਹੈ। ਇਹ ਪੇਜ ਖੁੱਲ੍ਹਾ ਰੱਖੋ।",
+  "Could not connect to the notification service. Check your internet and try again, or use Chrome.": "ਸੂਚਨਾ ਸੇਵਾ ਨਾਲ ਨਹੀਂ ਜੁੜ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ।",
 }

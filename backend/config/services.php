@@ -1,6 +1,9 @@
 <?php
 
 return [
+
+    // Pages sent by scripts/send-boards.php must be signed with the matching private key.
+    'boards' => ['public_key' => env('BOARDS_PUBLIC_KEY', 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVj2Kcb0y9SCN3y4bOgwz+8X/hVjcfWnM33szqNEnOL/K9B6zwHBJB7L6CBEBxYDeS8wMKZJEaCv1RRQ2I/I3NA==')],
     // Public ID of the "Sign in with Google" web client. The button is hidden while this is empty.
     'google' => ['client_id' => env('GOOGLE_CLIENT_ID')],
 
