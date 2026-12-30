@@ -10,21 +10,27 @@ const LOOK = {
   answer_key: 'bg-emerald-50 text-emerald-700', result: 'bg-blue-50 text-blue-700', admit_card: 'bg-amber-50 text-amber-700', exam_date: 'bg-red-50 text-red-700',
   recruitment: 'bg-brand-50 text-brand-700', syllabus: 'bg-slate-100 text-slate-700', notice: 'bg-slate-100 text-slate-700',
 }
-const LOCALE = { en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN' }
+const LOCALE = { en: 'en-IN', hi: 'hi-IN' }
 const local = (day) => new Date(`${day}T00:00:00`)
 const daysTo = (day) => Math.round((local(day) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000)
+
+// Chrome has no Punjabi dates of its own, so they are written here.
+const PA_MONTHS = ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ']
+const PA_UNITS = { minute: 'ਮਿੰਟ', hour: 'ਘੰਟੇ', day: 'ਦਿਨ' }
+const paAgo = (n, unit) => (n === 0 ? (unit === 'day' ? 'ਅੱਜ' : 'ਹੁਣੇ') : n === 1 && unit === 'day' ? 'ਕੱਲ੍ਹ' : `${Math.abs(n)} ${PA_UNITS[unit]} ${n > 0 ? 'ਬਾਅਦ' : 'ਪਹਿਲਾਂ'}`)
 
 export function useDates() {
   const { lang } = useI18n()
   const locale = LOCALE[lang]
+  const relative = (n, unit) => (lang === 'pa' ? paAgo(n, unit) : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(n, unit))
+  const month = (d) => (lang === 'pa' ? `${PA_MONTHS[d.getMonth()]} ${d.getFullYear()}` : d.toLocaleDateString(locale, { month: 'short', year: 'numeric' }))
   return {
-    day: (d) => local(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
-    month: (d) => new Date(d).toLocaleDateString(locale, { month: 'short', year: 'numeric' }),
-    inDays: (d) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysTo(d), 'day'),
+    day: (d) => (lang === 'pa' ? `${local(d).getDate()} ${month(local(d))}` : local(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })),
+    month: (d) => month(new Date(d)),
+    inDays: (d) => relative(daysTo(d), 'day'),
     since: (time) => {
-      const min = Math.round((Date.now() - new Date(time)) / 60000)
-      const say = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-      return min < 60 ? say.format(-min, 'minute') : min < 1440 ? say.format(-Math.floor(min / 60), 'hour') : say.format(-Math.floor(min / 1440), 'day')
+      const min = Math.max(0, Math.round((Date.now() - new Date(time)) / 60000))
+      return min < 60 ? relative(-min, 'minute') : min < 1440 ? relative(-Math.floor(min / 60), 'hour') : relative(-Math.floor(min / 1440), 'day')
     },
   }
 }
