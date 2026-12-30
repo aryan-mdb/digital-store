@@ -41,9 +41,16 @@ async function register() {
   return worker
 }
 
+/** The browser's question. It can also be answered from the bell or lock next to the address, which some browsers do not report back. */
+function askBrowser() {
+  let stop = () => {}
+  const elsewhere = new Promise((done) => { stop = onPermissionChange(() => Notification.permission !== 'default' && done(Notification.permission)) })
+  return Promise.race([Notification.requestPermission(), elsewhere]).finally(stop)
+}
+
 /** Must be called from a click: browsers ignore the question otherwise. */
 export async function turnOnPush(hello, onAllowed) {
-  if ((await Notification.requestPermission()) !== 'granted') return pushState()
+  if ((await askBrowser()) !== 'granted') return pushState()
   onAllowed?.()
   localStorage.setItem(WANTED, 'wait')
   const worker = await register()
