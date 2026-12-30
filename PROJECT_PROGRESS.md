@@ -11,6 +11,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 | Marketplace | Products of 9 types, filters, search, free preview, reviews, wishlist, packs, cart, coupons, free items |
 | Payments | Razorpay order, signature check, webhook, "check again", refund. Tested with a simulated gateway only (see Blocked). |
 | Library | Access check, watermark, page reader, resume, bookmarks, notes, search, limited-time access |
+| Daily desk | A quiz for each exam, PSSSB Clerk pattern and mocks, stock warnings, PSSSB news ([guide](docs/DAILY_CONTENT.md)) |
 | Tests | English, Hindi and Punjabi, switchable during the test; 7 question types, server timer, negative marking, autosave that survives a reload, results, rank, solutions |
 | Daily quiz | One attempt a day, points, streak, leaderboard |
 | Doubts | Ask, photo, formulas, answers, votes, accept, teacher verification, follow, similar questions |
@@ -48,7 +49,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 
 ## Test results, 29 December 2026
 
-- Backend: 55 tests passed on SQLite. The sign-in, test and shop suites also passed on PostgreSQL 17.
+- Backend: 60 tests passed on SQLite. The sign-in, test and shop suites also passed on PostgreSQL 17.
 - Frontend: build passed, lint 0 errors (style warnings remain)
 - Browser (Chrome): 19 public pages at desktop and phone width; student, teacher, admin, chat and test-taking journeys; 25 signed-in pages at phone width
 - Testing server (Chrome): 19 public pages, sample question, PDF preview, Hindi, sign-up, password login, library, reader, cart, mock test, daily quiz and account deletion passed. Staff pages were not checked there.
@@ -65,7 +66,7 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 - Based on `staging`. The Careers, Gaming and home slider pages were taken out of this branch's website. They are still on `staging`, and their API and tables are untouched.
 - Mobile number and one-time-code login removed at the owner's request.
 - Composer packages updated; `firebase/php-jwt` added for Google sign-in; `setasign/fpdi` and `setasign/fpdf` added for watermarks.
-- New migrations, which only add: `2026_12_29_000001_studyhub_foundation`, `_000002_studyhub_community`, `_000003_studyhub_exams`, `_000004_google_login_and_question_translations`.
+- New migrations, which only add: `2026_12_29_000001_studyhub_foundation`, `_000002_studyhub_community`, `_000003_studyhub_exams`, `_000004_google_login_and_question_translations`, `2026_12_30_000001_exam_patterns_and_daily_desk`.
 - For the full file list: `git diff --stat staging...studyhub`
 
 ## Next

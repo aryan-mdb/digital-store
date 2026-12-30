@@ -3,6 +3,7 @@
 namespace App\Services\Study;
 
 use App\Models\AttemptAnswer;
+use App\Models\Category;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Question;
@@ -21,9 +22,12 @@ class ExamEngine
     /** Allowance for the last auto-save to travel. */
     private const GRACE_SECONDS = 5;
 
-    private const DAILY_QUESTIONS = 5;
+    public const DAILY_QUESTIONS = 5;
 
-    public function __construct(private readonly ProductAccess $access, private readonly Progress $progress)
+    /** Exams with an official pattern get a longer quiz, so every subject fits in. */
+    public const PATTERN_QUESTIONS = 10;
+
+    public function __construct(private readonly ProductAccess $access, private readonly Progress $progress, private readonly PaperBuilder $papers)
     {
     }
 
@@ -150,7 +154,7 @@ class ExamEngine
 
             if ($totals['correct'] + $totals['wrong'] > 0) {
                 $daily = $exam->kind === 'daily';
-                $this->progress->award($attempt->user, 10 + $totals['correct'] * ($daily ? 2 : 1), $daily ? 'daily_quiz' : 'exam', (string) $exam->id);
+                $this->progress->award($attempt->user, 10 + $totals['correct'] * ($daily ? 2 : 1), $daily ? 'daily_quiz' : 'exam', $daily ? 'day-'.$exam->quiz_date->toDateString() : (string) $exam->id); // points for one daily quiz a day
             }
 
             return $attempt;
@@ -199,37 +203,45 @@ class ExamEngine
         ];
     }
 
-    /** Today's quiz, created from the question pool the first time anyone asks for it. */
-    public function dailyQuiz(): ?Exam
+    /**
+     * Today's quiz for an exam, created the first time anyone asks for it.
+     * Without an exam, or for one with too few questions, it is the mixed quiz.
+     */
+    public function dailyQuiz(?Category $category = null): ?Exam
     {
+        if ($category && Question::where('category_id', $category->id)->where('in_daily_pool', true)->count() < self::DAILY_QUESTIONS) {
+            $category = null;
+        }
         $today = Progress::today();
-        $find = fn () => Exam::where('kind', 'daily')->whereDate('quiz_date', $today->toDateString())->first();
+        $slug = 'daily-'.$today->toDateString().($category ? '-'.$category->slug : '');
+        $find = fn () => Exam::where('slug', $slug)->first();
 
         if ($exam = $find()) {
             return $exam;
         }
 
-        $recent = DB::table('exam_questions')->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
-            ->where('exams.kind', 'daily')->where('exams.quiz_date', '>=', $today->subDays(7)->toDateString())->pluck('question_id');
-        $pool = Question::where('in_daily_pool', true);
-        $ids = (clone $pool)->whereNotIn('id', $recent)->inRandomOrder()->limit(self::DAILY_QUESTIONS)->pluck('id');
-        if ($ids->count() < self::DAILY_QUESTIONS) {
-            $ids = $pool->inRandomOrder()->limit(self::DAILY_QUESTIONS)->pluck('id');
-        }
-        if ($ids->isEmpty()) {
-            return null;
-        }
-
         try {
-            return DB::transaction(function () use ($today, $ids) {
+            return DB::transaction(function () use ($today, $slug, $category) {
+                $count = $category?->pattern ? self::PATTERN_QUESTIONS : self::DAILY_QUESTIONS;
+                $used = $this->papers->used($category?->id, true);
+                if ($category?->pattern) {
+                    $ids = $this->papers->pick($category, $count, $used, true);
+                } else {
+                    $pool = Question::where('in_daily_pool', true)->when($category, fn ($q) => $q->where('category_id', $category->id), fn ($q) => $q->where('subject', '!=', 'Punjabi'))->pluck('id'); // the mixed quiz is for readers of every language
+                    $ids = $pool->diff($used)->shuffle()->concat($used->reverse()->intersect($pool))->take($count)->values()->all();
+                }
+                if (! $ids) {
+                    return null;
+                }
                 $exam = Exam::create([
-                    'title' => 'Daily Quiz · '.$today->format('j M Y'),
-                    'slug' => 'daily-'.$today->toDateString(),
-                    'instructions' => 'Five quick questions. One attempt a day.',
-                    'kind' => 'daily', 'quiz_date' => $today->toDateString(), 'duration_minutes' => 5,
+                    'title' => ($category ? "{$category->name} " : '').'Daily Quiz · '.$today->format('j M Y'),
+                    'slug' => $slug, 'category_id' => $category?->id,
+                    'instructions' => 'One attempt a day.',
+                    'kind' => 'daily', 'quiz_date' => $today->toDateString(), 'duration_minutes' => count($ids),
+                    'marks_wrong' => $category?->pattern['wrong'] ?? 0, 'marks_correct' => $category?->pattern['right'] ?? 1,
                     'max_attempts' => 1, 'is_published' => true, 'closes_at' => $today->endOfDay()->utc(),
                 ]);
-                $exam->questions()->attach($ids->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
+                $exam->questions()->attach(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
 
                 return $exam;
             });

@@ -43,6 +43,7 @@ const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
 const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'))
 const AdminTransactionsPage = lazy(() => import('./pages/admin/AdminTransactionsPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+const DailyDeskPage = lazy(() => import('./pages/admin/DailyDeskPage'))
 const ExamsAdminPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.ExamsAdminPage })))
 const QuestionsPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.QuestionsPage })))
 const AuditPage = lazy(() => import('./pages/admin/StudyAdminPages').then((m) => ({ default: m.AuditPage })))
@@ -117,6 +118,7 @@ function App() {
 
         {[
           ['products.manage', '/admin/products', <AdminProductsPage key="p" />],
+          ['exams.manage', '/admin/daily', <DailyDeskPage key="d" />],
           ['exams.manage', '/admin/questions', <QuestionsPage key="q" />],
           ['exams.manage', '/admin/exams', <ExamsAdminPage key="e" />],
           ['moderation.manage', '/admin/reports', <ReportsPage key="r" />],

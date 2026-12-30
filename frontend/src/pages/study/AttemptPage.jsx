@@ -201,10 +201,10 @@ function Paper({ attempt, onDone }) {
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_280px]">
         <main>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-slate-500">{t('Question {n} of {total}', { n: index + 1, total: attempt.questions.length })} · {t(q.subject)}{q.type === 'multiple' && ` · ${t('more than one answer')}`}</p>
+            <p className="text-slate-500">{t('Question {n} of {total}', { n: index + 1, total: attempt.questions.length })} · {t(q.subject)}{q.type === 'multiple' && ` · ${t('more than one answer')}`}{q.source && ` · ${t(q.source)}`}</p>
             <LanguageSwitch questions={attempt.questions} />
           </div>
-          {q.lang !== lang && <p className="mb-2 text-sm text-slate-500">{t('This question is only in English.')}</p>}
+          {q.lang !== lang && <p className="mb-2 text-sm text-slate-500">{t('This question comes in one language only.')}</p>}
           <div lang={q.lang}>
           {q.passage && <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 text-slate-600"><RichText>{q.passage}</RichText></div>}
           <p className="mb-5 mt-2 text-xl font-semibold leading-snug text-slate-900"><RichText>{q.body}</RichText></p>

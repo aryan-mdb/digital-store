@@ -50,7 +50,6 @@ export const hi = {
   'Question {n}': 'प्रश्न {n}',
   'Question language': 'प्रश्न की भाषा',
   'more than one answer': 'एक से अधिक उत्तर',
-  'This question is only in English.': 'यह प्रश्न केवल अंग्रेज़ी में है।',
   'Options': 'विकल्प',
   'Your answer': 'आपका उत्तर',
   'your answer': 'आपका उत्तर',
@@ -161,6 +160,14 @@ export const hi = {
   'Change email': 'ईमेल बदलें',
   'Change password': 'पासवर्ड बदलें',
   'Password changed. Other devices were signed out.': 'पासवर्ड बदल गया। बाकी डिवाइस से लॉग आउट कर दिया गया।',
+  'This question comes in one language only.': 'यह प्रश्न एक ही भाषा में पूछा जाता है।',
+  'General Knowledge': 'सामान्य ज्ञान',
+  'Punjab History and Culture': 'पंजाब का इतिहास और संस्कृति',
+  'Logical Reasoning': 'तार्किक क्षमता',
+  'Numerical Ability': 'संख्यात्मक योग्यता',
+  'Punjabi': 'पंजाबी',
+  'Computer (ICT)': 'कंप्यूटर (ICT)',
+  'StudyHub practice': 'StudyHub अभ्यास',
 }
 
 export const pa = {
@@ -215,7 +222,6 @@ export const pa = {
   'Question {n}': 'ਪ੍ਰਸ਼ਨ {n}',
   'Question language': 'ਪ੍ਰਸ਼ਨ ਦੀ ਭਾਸ਼ਾ',
   'more than one answer': 'ਇੱਕ ਤੋਂ ਵੱਧ ਜਵਾਬ',
-  'This question is only in English.': 'ਇਹ ਪ੍ਰਸ਼ਨ ਸਿਰਫ਼ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।',
   'Options': 'ਵਿਕਲਪ',
   'Your answer': 'ਤੁਹਾਡਾ ਜਵਾਬ',
   'your answer': 'ਤੁਹਾਡਾ ਜਵਾਬ',
@@ -326,4 +332,12 @@ export const pa = {
   'Change email': 'ਈਮੇਲ ਬਦਲੋ',
   'Change password': 'ਪਾਸਵਰਡ ਬਦਲੋ',
   'Password changed. Other devices were signed out.': 'ਪਾਸਵਰਡ ਬਦਲ ਗਿਆ। ਬਾਕੀ ਡਿਵਾਈਸਾਂ ਤੋਂ ਲਾਗ ਆਉਟ ਕਰ ਦਿੱਤਾ ਗਿਆ।',
+  'This question comes in one language only.': 'ਇਹ ਪ੍ਰਸ਼ਨ ਇੱਕੋ ਭਾਸ਼ਾ ਵਿੱਚ ਪੁੱਛਿਆ ਜਾਂਦਾ ਹੈ।',
+  'General Knowledge': 'ਆਮ ਗਿਆਨ',
+  'Punjab History and Culture': 'ਪੰਜਾਬ ਦਾ ਇਤਿਹਾਸ ਅਤੇ ਸੱਭਿਆਚਾਰ',
+  'Logical Reasoning': 'ਤਾਰਕਿਕ ਯੋਗਤਾ',
+  'Numerical Ability': 'ਸੰਖਿਆਤਮਕ ਯੋਗਤਾ',
+  'Punjabi': 'ਪੰਜਾਬੀ',
+  'Computer (ICT)': 'ਕੰਪਿਊਟਰ (ICT)',
+  'StudyHub practice': 'StudyHub ਅਭਿਆਸ',
 }

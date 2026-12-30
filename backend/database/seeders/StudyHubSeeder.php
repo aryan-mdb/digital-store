@@ -13,6 +13,8 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Permissions;
+use App\Services\Study\PaperBuilder;
+use App\Services\Study\QuestionMaker;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -30,6 +32,7 @@ use Illuminate\Support\Str;
 class StudyHubSeeder extends Seeder
 {
     private const FLAG = 'studyhub_content_v1';
+    private const PUNJAB = 'studyhub_punjab_pattern_v1';
     private const TRANSLATED = 'studyhub_question_translations_v1';
 
     public function run(): void
@@ -60,12 +63,48 @@ class StudyHubSeeder extends Seeder
             Setting::set(self::TRANSLATED, now()->toDateTimeString());
         }
 
+        if (! Setting::get(self::PUNJAB)) {
+            DB::transaction(function () {
+                $this->punjabPattern();
+                Setting::set(self::PUNJAB, now()->toDateTimeString());
+            });
+        }
+
         foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
             if (! Storage::disk('local')->exists($this->path($slug))) {
                 $name = Product::withTrashed()->where('slug', $slug)->value('name');
                 $name && Storage::disk('local')->put($this->path($slug), $this->pdf($name, $pages));
             }
         }
+    }
+
+    /** The PSSSB Clerk pattern, questions written for it, and the first full mock. */
+    private function punjabPattern(): void
+    {
+        $category = Category::where('slug', 'punjab-exams')->first();
+        $admin = User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
+        if (! $category || ! $admin) {
+            return;
+        }
+        // Part B of the Clerk paper, Advt. 04 of 2025. The board gives 25 marks to reasoning: 17 logical, 4 numerical, 4 data.
+        $category->update(['pattern' => [
+            'title' => 'PSSSB Clerk Pattern', 'source_url' => 'https://sssb.punjab.gov.in/wp-content/themes/ssbtheme/Downloads/2024/Clerk.pdf',
+            'minutes' => 100, 'right' => 1, 'wrong' => 0.25,
+            'instructions' => "Follows Part B of the PSSSB Clerk paper: 100 questions, 1 mark each, 0.25 off for a wrong answer.\nQuestions are written by StudyHub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.",
+            'subjects' => ['General Knowledge' => 25, 'Punjab History and Culture' => 17, QuestionMaker::REASONING => 17, QuestionMaker::MATHS => 8, 'Punjabi' => 13, 'English' => 12, 'Computer (ICT)' => 8],
+        ]]);
+        foreach (require __DIR__.'/data/punjab_questions.php' as $row) {
+            [$subject, $topic, $level, $correct, [$body, $options, $why]] = $row;
+            Question::create([
+                'category_id' => $category->id, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',
+                'body' => $body, 'explanation' => $why, 'correct' => [$correct], 'created_by' => $admin->id,
+                'options' => collect($options)->map(fn ($text, $i) => ['key' => chr(65 + $i), 'text' => $text])->all(),
+                'translations' => isset($row[5]) ? collect(['hi' => $row[5], 'pa' => $row[6]])->map(fn ($t) => array_filter([
+                    'body' => $t[0], 'explanation' => $t[2], 'options' => $t[1] ? collect($t[1])->mapWithKeys(fn ($text, $i) => [chr(65 + $i) => $text])->all() : null,
+                ]))->all() : null,
+            ]);
+        }
+        app(PaperBuilder::class)->mock($category, $admin, null, true);
     }
 
     /** Adds Hindi and Punjabi to the starter questions, skipping any that staff have changed or translated. */

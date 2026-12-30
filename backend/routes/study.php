@@ -125,6 +125,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active'])->group(function (
         Route::post('/questions/import', [StaffExamController::class, 'import']);
         Route::put('/questions/{question}', [StaffExamController::class, 'updateQuestion']);
         Route::delete('/questions/{question}', [StaffExamController::class, 'deleteQuestion']);
+        Route::get('/daily-desk', [StaffExamController::class, 'desk'])->middleware('throttle:30,1,daily-desk:');
         Route::get('/exams', [StaffExamController::class, 'exams']);
         Route::post('/exams', [StaffExamController::class, 'saveExam']);
         Route::get('/exams/{id}', [StaffExamController::class, 'exam']);
@@ -136,6 +137,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active'])->group(function (
         Route::post('/reports/{report}', [ReportController::class, 'resolve']);
     });
     Route::middleware('role:admin')->group(function () {
+        Route::post('/categories/{category}/pattern-mock', [StaffExamController::class, 'patternMock'])->whereNumber('category')->middleware('throttle:10,1,pattern-mock:');
         Route::get('/coupons', [StudyAdminController::class, 'coupons']);
         Route::post('/coupons', [StudyAdminController::class, 'saveCoupon']);
         Route::put('/coupons/{coupon}', [StudyAdminController::class, 'saveCoupon']);

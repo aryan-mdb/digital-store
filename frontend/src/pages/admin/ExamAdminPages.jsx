@@ -20,10 +20,10 @@ const TYPES = { single: 'One correct option', multiple: 'Several correct options
 const CHOICE = ['single', 'multiple', 'true_false', 'assertion', 'match']
 const LEVELS = ['easy', 'medium', 'hard']
 const KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
-const SAMPLE_CSV = `type,category,subject,topic,difficulty,question,option_a,option_b,option_c,option_d,correct,explanation,question_hi,option_a_hi,option_b_hi,option_c_hi,option_d_hi,explanation_hi
-single,,General Knowledge,Geography,easy,Which is the largest ocean?,Atlantic,Pacific,Indian,Arctic,B,The Pacific covers about a third of the Earth.,सबसे बड़ा महासागर कौन-सा है?,अटलांटिक,प्रशांत,हिंद,आर्कटिक,प्रशांत महासागर पृथ्वी के लगभग एक-तिहाई भाग में फैला है।
-multiple,,Mathematics,Numbers,medium,Which of these are prime?,2,9,11,15,"A,C",9 and 15 are divisible by 3.,,,,,,
-numerical,,Mathematics,Percentage,easy,What is 15% of 200?,,,,,30,0.15 x 200 = 30,,,,,,
+const SAMPLE_CSV = `type,category,subject,topic,difficulty,question,option_a,option_b,option_c,option_d,correct,explanation,question_hi,option_a_hi,option_b_hi,option_c_hi,option_d_hi,explanation_hi,source
+single,,General Knowledge,Geography,easy,Which is the largest ocean?,Atlantic,Pacific,Indian,Arctic,B,The Pacific covers about a third of the Earth.,सबसे बड़ा महासागर कौन-सा है?,अटलांटिक,प्रशांत,हिंद,आर्कटिक,प्रशांत महासागर पृथ्वी के लगभग एक-तिहाई भाग में फैला है।,Class notes
+multiple,,Mathematics,Numbers,medium,Which of these are prime?,2,9,11,15,"A,C",9 and 15 are divisible by 3.,,,,,,,
+numerical,,Mathematics,Percentage,easy,What is 15% of 200?,,,,,30,0.15 x 200 = 30,,,,,,,
 `
 
 const useCategories = () => useLoad(() => studyApi.get('/categories', { per_page: 100 }), []).data?.data ?? []
@@ -67,7 +67,7 @@ export function QuestionsPage() {
           <ul className="divide-y divide-slate-100">
             {data.data.map((q) => (
               <li key={q.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1 basis-64"><span className="line-clamp-2 font-medium text-slate-900"><RichText>{q.body}</RichText></span><span className="text-slate-500">{[q.category?.name, q.subject, q.topic, TYPES[q.type], q.difficulty].filter(Boolean).join(' · ')}</span></span>
+                <span className="min-w-0 flex-1 basis-64"><span className="line-clamp-2 font-medium text-slate-900"><RichText>{q.body}</RichText></span><span className="text-slate-500">{[q.category?.name, q.subject, q.topic, TYPES[q.type], q.difficulty, q.source].filter(Boolean).join(' · ')}</span></span>
                 <Button size="sm" variant="secondary" onClick={() => setEditing(q)}>Edit</Button>
                 <Button size="sm" variant="ghost" aria-label="Delete question" onClick={() => setRemoving(q)}><Trash2 className="h-4 w-4" /></Button>
               </li>
@@ -84,7 +84,7 @@ export function QuestionsPage() {
 
 function QuestionForm({ question: q, categories, onClose, onSaved }) {
   const [form, setForm] = useState({
-    type: q.type ?? 'single', category_id: q.category_id ?? '', subject: q.subject ?? '', topic: q.topic ?? '', difficulty: q.difficulty ?? 'medium', passage: q.passage ?? '', body: q.body ?? '', explanation: q.explanation ?? '',
+    type: q.type ?? 'single', category_id: q.category_id ?? '', subject: q.subject ?? '', topic: q.topic ?? '', source: q.source ?? '', difficulty: q.difficulty ?? 'medium', passage: q.passage ?? '', body: q.body ?? '', explanation: q.explanation ?? '',
     options: q.options ?? KEYS.slice(0, 4).map((key) => ({ key, text: '' })), correct: q.correct ?? [], tolerance: q.tolerance ?? 0, in_daily_pool: q.in_daily_pool ?? true, translations: q.translations ?? {},
   })
   const [busy, setBusy] = useState(false)
@@ -101,7 +101,7 @@ function QuestionForm({ question: q, categories, onClose, onSaved }) {
     e.preventDefault()
     if (!form.correct.length) return toast.error('Mark the correct answer first')
     setBusy(true)
-    const body = { ...form, category_id: form.category_id || null, topic: form.topic || null, passage: form.passage || null, explanation: form.explanation || null, options: choice ? form.options.filter((o) => o.text.trim()) : null, correct: form.correct.map((c) => String(c).trim()).filter(Boolean) }
+    const body = { ...form, category_id: form.category_id || null, topic: form.topic || null, source: form.source || null, passage: form.passage || null, explanation: form.explanation || null, options: choice ? form.options.filter((o) => o.text.trim()) : null, correct: form.correct.map((c) => String(c).trim()).filter(Boolean) }
     const ok = await run(() => (q.id ? studyApi.put(`/admin/questions/${q.id}`, body) : studyApi.post('/admin/questions', body)), 'Question saved')
     setBusy(false)
     ok && onSaved()
@@ -115,6 +115,7 @@ function QuestionForm({ question: q, categories, onClose, onSaved }) {
           <Select label="Exam" {...field('category_id')}><option value="">Any exam</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
           <Input label="Subject" required maxLength={120} {...field('subject')} />
           <Input label="Topic" maxLength={160} {...field('topic')} />
+          <Input label="Source (optional), shown to students" maxLength={160} placeholder="SSC CGL 2023" {...field('source')} />
         </div>
         <Textarea label="Passage or shared data (optional)" rows={2} {...field('passage')} />
         <Textarea label="Question. Write formulas between $ signs, like $x^2$." required rows={3} {...field('body')} />

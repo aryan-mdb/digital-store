@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Study;
 
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Question;
@@ -48,14 +49,20 @@ class ExamController extends Controller
 
     public function daily(Request $request)
     {
-        $exam = $this->engine->dailyQuiz();
+        $target = $request->user()?->profile?->target_exam;
+        $category = match (true) {
+            $request->filled('category_id') => Category::where('status', 'active')->find($request->integer('category_id')),
+            (bool) $target => Category::where('status', 'active')->where('name', $target)->first(),
+            default => null,
+        };
+        $exam = $this->engine->dailyQuiz($category);
         if (! $exam) {
             return $this->success(null, 'No quiz today');
         }
         $attempt = $request->user() ? $exam->attempts()->where('user_id', $request->user()->id)->first() : null;
         $attempt = $attempt ? $this->engine->settle($attempt) : null;
 
-        return $this->success([...$this->present($exam->loadCount('questions'), $request->user()), 'attempt' => $attempt?->only('id', 'status', 'score', 'max_score')]);
+        return $this->success([...$this->present($exam->loadCount('questions'), $request->user()), 'category_id' => $exam->category_id, 'attempt' => $attempt?->only('id', 'status', 'score', 'max_score')]);
     }
 
     public function start(Request $request, Exam $exam)
@@ -78,7 +85,7 @@ class ExamController extends Controller
             $texts = collect($q->options ?? [])->pluck('text', 'key');
 
             return [
-                ...$q->only('id', 'type', 'subject', 'topic', 'passage', 'body'),
+                ...$q->only('id', 'type', 'subject', 'topic', 'passage', 'body', 'source'),
                 'translations' => (object) $q->visibleTranslations($done),
                 'options' => collect($slot['options'])->map(fn ($k) => ['key' => $k, 'text' => $texts[$k] ?? '']),
                 'answer' => $a?->answer, 'marked' => (bool) $a?->marked, 'seconds' => (int) $a?->seconds,

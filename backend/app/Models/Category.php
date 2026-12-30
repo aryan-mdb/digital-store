@@ -23,7 +23,10 @@ class Category extends Model
         'image_data',
         'image_mime',
         'status',
+        'pattern',
     ];
+
+    protected $casts = ['pattern' => 'array'];
 
     protected static function booted(): void
     {

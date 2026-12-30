@@ -1,0 +1,9 @@
+# Used only by OfficialUpdates, for exam board websites without secure renegotiation.
+# Certificates are still checked. Never set this for the whole application.
+openssl_conf = init
+[init]
+ssl_conf = ssl
+[ssl]
+system_default = legacy
+[legacy]
+Options = UnsafeLegacyServerConnect

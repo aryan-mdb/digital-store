@@ -8,6 +8,10 @@ use App\Models\Category;
 use App\Models\Exam;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\Study\ExamEngine;
+use App\Services\Study\OfficialUpdates;
+use App\Services\Study\PaperBuilder;
+use App\Services\Study\QuestionMaker;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +60,7 @@ class StaffExamController extends Controller
 
     /**
      * CSV columns: type, category, subject, topic, difficulty, question, option_a … option_f,
-     * correct (e.g. "B", "A,C", "42" or "delhi|new delhi"), explanation. Optional translations use the
+     * correct (e.g. "B", "A,C", "42" or "delhi|new delhi"), explanation, source (e.g. "SSC CGL 2023"). Optional translations use the
      * same names with _hi or _pa: question_hi, option_a_hi, correct_hi, explanation_hi. All rows import, or none do.
      */
     public function import(Request $request)
@@ -82,7 +86,7 @@ class StaffExamController extends Controller
             try {
                 $rows[] = $this->question([
                     'type' => $type, 'category_id' => $categories[Str::lower($r['category'] ?? '')] ?? null, 'subject' => $r['subject'], 'topic' => ($r['topic'] ?? '') ?: null,
-                    'difficulty' => Str::lower(($r['difficulty'] ?? '') ?: 'medium'), 'passage' => ($r['passage'] ?? '') ?: null, 'body' => $r['question'], 'explanation' => ($r['explanation'] ?? '') ?: null,
+                    'difficulty' => Str::lower(($r['difficulty'] ?? '') ?: 'medium'), 'passage' => ($r['passage'] ?? '') ?: null, 'body' => $r['question'], 'explanation' => ($r['explanation'] ?? '') ?: null, 'source' => ($r['source'] ?? '') ?: null,
                     'options' => $choice ? collect(range('a', 'f'))->filter(fn ($k) => ($r["option_$k"] ?? '') !== '')->map(fn ($k) => ['key' => Str::upper($k), 'text' => $r["option_$k"]])->values()->all() : null,
                     'translations' => collect(Question::LANGUAGES)->mapWithKeys(fn ($l) => [$l => [
                         'body' => $r["question_$l"] ?? '', 'explanation' => $r["explanation_$l"] ?? '', 'answers' => explode('|', $r["correct_$l"] ?? ''),
@@ -158,11 +162,44 @@ class StaffExamController extends Controller
         return $this->success(null, 'Test deleted');
     }
 
+    /** What needs attention today: quizzes, how long the questions will last, and news from exam boards. */
+    public function desk(Request $request, ExamEngine $engine, OfficialUpdates $updates, PaperBuilder $papers)
+    {
+        $updates->refresh($request->boolean('refresh'));
+        $exams = Category::where('status', 'active')->orderBy('name')->get()->map(function ($c) use ($engine, $papers) {
+            $bank = Question::where('category_id', $c->id)->where('in_daily_pool', true)->get(['id', 'subject']);
+            $quiz = $bank->count() >= ExamEngine::DAILY_QUESTIONS ? $engine->dailyQuiz($c) : null;
+            $fresh = $bank->whereNotIn('id', $papers->used($c->id, true));
+            $daily = $c->pattern ? PaperBuilder::split($c->pattern['subjects'], ExamEngine::PATTERN_QUESTIONS) : null;
+            $subjects = $daily
+                ? collect($daily)->map(fn ($need, $s) => ['subject' => $s, 'a_day' => $need, 'unused' => $fresh->where('subject', $s)->count(), 'automatic' => QuestionMaker::canMake($s), 'days_left' => QuestionMaker::canMake($s) ? null : intdiv($fresh->where('subject', $s)->count(), $need)])->values()
+                : collect();
+
+            return [
+                'id' => $c->id, 'name' => $c->name, 'questions' => $bank->count(), 'quiz' => $quiz?->loadCount('questions')->only('id', 'title', 'questions_count'),
+                'pattern' => $c->pattern, 'subjects' => $subjects,
+                'days_left' => $daily ? $subjects->whereNotNull('days_left')->min('days_left') : intdiv($fresh->count(), ExamEngine::DAILY_QUESTIONS),
+            ];
+        });
+
+        return $this->success(['exams' => $exams, 'updates' => $updates->latest()]);
+    }
+
+    public function patternMock(Request $request, Category $category, PaperBuilder $papers)
+    {
+        if (! $category->pattern) {
+            throw ValidationException::withMessages(['category' => 'This exam has no pattern yet.']);
+        }
+        $exam = $papers->mock($category, $request->user())->loadCount('questions');
+
+        return $this->success($exam->only('id', 'title', 'questions_count'), 'Draft mock made', 201);
+    }
+
     private function question(array $input): array
     {
         $choice = in_array($input['type'] ?? '', Question::CHOICE_TYPES, true);
         $data = validator($input, [
-            'type' => ['required', Rule::in(Question::TYPES)], 'category_id' => 'nullable|integer|exists:categories,id', 'subject' => 'required|string|max:120', 'topic' => 'nullable|string|max:160',
+            'type' => ['required', Rule::in(Question::TYPES)], 'category_id' => 'nullable|integer|exists:categories,id', 'subject' => 'required|string|max:120', 'topic' => 'nullable|string|max:160', 'source' => 'nullable|string|max:160',
             'difficulty' => 'required|in:easy,medium,hard', 'passage' => 'nullable|string|max:10000', 'body' => 'required|string|max:5000', 'explanation' => 'nullable|string|max:5000',
             'options' => [$choice ? 'required' : 'nullable', 'array', ...($choice ? ['min:2', 'max:6'] : [])], 'options.*.key' => 'required|string|max:2|distinct', 'options.*.text' => 'required|string|max:1000',
             'correct' => 'required|array|min:1|max:10', 'correct.*' => 'required|string|max:200', 'tolerance' => 'nullable|numeric|min:0', 'in_daily_pool' => 'sometimes|boolean',

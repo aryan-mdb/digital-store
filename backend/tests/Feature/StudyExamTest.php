@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Order;
@@ -9,9 +10,11 @@ use App\Models\Question;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Study\ExamEngine;
+use App\Services\Study\QuestionMaker;
 use Database\Seeders\StudyHubSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -159,9 +162,9 @@ class StudyExamTest extends TestCase
     {
         $starts = array_keys(require database_path('seeders/data/question_translations.php'));
         foreach ($starts as $start) {
-            $this->assertSame(1, Question::all()->filter(fn ($q) => str_starts_with($q->body, $start))->count(), $start);
+            $this->assertSame(1, Question::whereNull('source')->get()->filter(fn ($q) => str_starts_with($q->body, $start))->count(), $start);
         }
-        foreach (Question::where('subject', '!=', 'English')->get() as $q) {
+        foreach (Question::whereNotIn('subject', ['English', 'Punjabi'])->get() as $q) {
             $this->assertSame(['hi', 'pa'], array_keys($q->translations ?? []), $q->body);
             foreach ($q->translations as $t) {
                 $this->assertNotEmpty($t['explanation']);
@@ -169,7 +172,7 @@ class StudyExamTest extends TestCase
                 isset($t['options']) && $this->assertSame(array_column($q->options, 'key'), array_keys($t['options']), $q->body);
             }
         }
-        $this->assertSame(0, Question::where('subject', 'English')->whereNotNull('translations')->count());
+        $this->assertSame(0, Question::whereIn('subject', ['English', 'Punjabi'])->whereNotNull('translations')->count());
     }
 
     public function test_paper_carries_languages_without_leaking_answers(): void
@@ -199,5 +202,85 @@ class StudyExamTest extends TestCase
         $this->post('/api/admin/questions/import', ['file' => UploadedFile::fake()->createWithContent('q.csv', $csv)], ['Accept' => 'application/json'])->assertStatus(201);
         $this->assertSame(['body' => 'एक चुनें', 'options' => ['A' => 'एक', 'B' => 'दो']], Question::where('body', 'Pick one')->first()->translations['hi']);
         $this->assertTrue(app(ExamEngine::class)->isCorrect(Question::where('body', 'Capital?')->first(), ['दिल्ली']));
+    }
+
+    public function test_each_exam_has_its_own_daily_quiz_in_the_official_proportions(): void
+    {
+        $punjab = Category::where('slug', 'punjab-exams')->first();
+        $neet = Category::where('slug', 'neet')->first();
+        $mixed = $this->getJson('/api/daily-quiz')->json('data');
+        $mine = $this->getJson("/api/daily-quiz?category_id={$punjab->id}")->assertOk()->assertJsonPath('data.questions_count', 10)->assertJsonPath('data.marks_wrong', 0.25)->json('data');
+        $this->assertNotSame($mixed['id'], $mine['id']);
+        $this->assertSame([$neet->id], Exam::find($this->getJson("/api/daily-quiz?category_id={$neet->id}")->json('data.id'))->questions->pluck('category_id')->unique()->all());
+
+        $questions = Exam::find($mine['id'])->questions;
+        $this->assertSame([$punjab->id], $questions->pluck('category_id')->unique()->all());
+        $this->assertCount(7, $questions->pluck('subject')->unique());
+        $this->travel(1)->days();
+        $next = Exam::find($this->getJson("/api/daily-quiz?category_id={$punjab->id}")->json('data.id'))->questions;
+        $this->assertEmpty($next->pluck('id')->intersect($questions->pluck('id')));
+
+        // The student's own exam is used when none is asked for.
+        $this->student->profile()->updateOrCreate([], ['target_exam' => 'Punjab Exams']);
+        $this->actingAs($this->student->fresh())->getJson('/api/daily-quiz')->assertJsonPath('data.category_id', $punjab->id);
+    }
+
+    public function test_two_daily_quizzes_on_one_day_earn_points_once(): void
+    {
+        foreach (['punjab-exams', 'neet'] as $slug) {
+            $quiz = $this->getJson('/api/daily-quiz?category_id='.Category::where('slug', $slug)->value('id'))->json('data');
+            $paper = $this->start($quiz['slug']);
+            $this->answer($paper['id'], $paper['questions'][0]['id'], Question::find($paper['questions'][0]['id'])->correct)->assertOk();
+            $this->postJson("/api/attempts/{$paper['id']}/submit")->assertOk();
+        }
+        $this->getJson('/api/study/dashboard')->assertJsonPath('data.xp', 12);
+    }
+
+    public function test_made_questions_have_one_right_answer_and_three_languages(): void
+    {
+        $maker = new QuestionMaker();
+        $recipes = (new \ReflectionClass($maker))->getConstant('RECIPES');
+        foreach ($recipes as $subject => $names) {
+            foreach ($names as $name) {
+                for ($i = 0; $i < 150; $i++) {
+                    $q = $maker->make($subject, $name);
+                    $texts = array_column($q['options'], 'text');
+                    $this->assertCount(4, array_unique($texts), "$name: ".$q['body']);
+                    $this->assertCount(1, $q['correct']);
+                    $this->assertStringNotContainsString('-', implode('', preg_grep('/^[₹]?-/', $texts)), "$name: negative option");
+                    $right = $texts[ord($q['correct'][0]) - 65];
+                    $this->assertStringContainsString(rtrim(explode(' ', $right)[0], '%'), $q['explanation'], "$name: ".$q['body']);
+                    $this->assertNotEmpty($q['translations']['hi']['body']);
+                    $this->assertNotEmpty($q['translations']['pa']['body']);
+                }
+            }
+        }
+    }
+
+    public function test_pattern_mock_and_daily_desk(): void
+    {
+        Process::fake(['*' => Process::result('<a href="https://sssb.punjab.gov.in/a b.pdf">Syllabus for the post of Clerk 2027</a><a href="https://evil.test/x.pdf">Syllabus for the post of nobody</a><a href="javascript:alert(1)">Answer key for everybody.pdf</a>')]);
+        $punjab = Category::where('slug', 'punjab-exams')->first();
+        $first = Exam::where('category_id', $punjab->id)->where('title', 'PSSSB Clerk Pattern Mock 1')->withCount('questions')->first();
+        $this->assertSame([100, true], [$first->questions_count, $first->is_published]);
+        $this->assertSame(['General Knowledge' => 25, 'Punjab History and Culture' => 17, 'Logical Reasoning' => 17, 'Numerical Ability' => 8, 'Punjabi' => 13, 'English' => 12, 'Computer (ICT)' => 8], $first->questions->countBy('subject')->all());
+
+        $this->actingAs($this->student)->getJson('/api/admin/daily-desk')->assertStatus(403);
+        $this->postJson("/api/admin/categories/{$punjab->id}/pattern-mock")->assertStatus(403);
+        $desk = $this->actingAs($this->admin)->getJson('/api/admin/daily-desk')->assertOk()->json('data');
+        $this->assertSame(['Syllabus for the post of Clerk 2027'], array_column($desk['updates']['items'], 'title'));
+        $row = collect($desk['exams'])->firstWhere('id', $punjab->id);
+        $this->assertSame(10, $row['quiz']['questions_count']);
+        $this->assertGreaterThan(0, $row['days_left']);
+
+        $made = $this->postJson("/api/admin/categories/{$punjab->id}/pattern-mock")->assertStatus(201)->assertJsonPath('data.questions_count', 100)->json('data');
+        $this->assertFalse(Exam::find($made['id'])->is_published);
+        $this->postJson('/api/admin/categories/'.Category::where('slug', 'neet')->value('id').'/pattern-mock')->assertStatus(422);
+    }
+
+    public function test_daily_desk_still_opens_when_a_board_website_is_down(): void
+    {
+        Process::fake(['*' => Process::result(errorOutput: 'curl: (22) 503', exitCode: 22)]);
+        $this->actingAs($this->admin)->getJson('/api/admin/daily-desk')->assertOk()->assertJsonPath('data.updates.items', [])->assertJsonPath('data.updates.boards.0.checked_at', null);
     }
 }
