@@ -49,7 +49,7 @@ export default function UpdatesPage() {
           <KindChips value={kind} onChange={(k) => set('kind', k)} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="w-44"><Select aria-label={t('Board')} value={board} onChange={(e) => set('board', e.target.value)}><option value="">{t('All boards')}</option>{(data?.boards ?? (board ? [{ name: board }] : [])).map((b) => <option key={b.name}>{b.name}</option>)}</Select></div>
-            {data && <CheckedAt boards={data.boards} />}
+            {data && <CheckedAt boards={data.boards} board={board} />}
           </div>
           {error ? <LoadError message={error} onRetry={reload} /> : !data ? <Skeletons className="h-20" grid="grid gap-2" /> : <UpdateList items={data.items} />}
         </div>

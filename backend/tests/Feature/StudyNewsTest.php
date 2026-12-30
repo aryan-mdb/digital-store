@@ -220,6 +220,11 @@ class StudyNewsTest extends TestCase
         $this->travelTo('2027-01-05 10:00:00');
         $this->board('Railway RRB', $page);
         $this->assertSame(['2027-01-05'], array_column($this->getJson('/api/updates?board=Railway%20RRB')->json('data.exams'), 'event_on'));
+
+        // A newer schedule means the days copied by hand may be wrong.
+        $this->travelTo('2027-01-06 10:00:00');
+        $this->board('Railway RRB', $page.$row('07/2026', 'Exam Schedule', '06-01-2027'));
+        $this->assertSame([], $this->getJson('/api/updates?board=Railway%20RRB')->json('data.exams'));
     }
 
     public function test_a_page_is_taken_only_with_the_right_signature(): void

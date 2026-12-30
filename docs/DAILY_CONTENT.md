@@ -7,7 +7,7 @@ Open **Staff panel → Daily desk** once a day.
 - Every exam with at least 5 questions gets its own quiz each day, made when the first person opens it.
 - An exam with an official pattern gets 10 questions, shared between subjects as in the real paper. Other exams get 5.
 - Unused questions come first. Reasoning and maths questions for the Punjab quiz are made automatically. When other subjects run out, the oldest questions repeat.
-- Eight exam boards are checked about every 2 hours. See [Updates, notifications and AI](UPDATES_NOTIFICATIONS_AI.md).
+- Nine exam boards are checked every 15 minutes while the server is awake. See [Updates, notifications and AI](UPDATES_NOTIFICATIONS_AI.md).
 
 ## What staff do
 

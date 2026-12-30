@@ -47,12 +47,13 @@ class OfficialUpdates
         'Mock Test Link' => ['notice', 'Official mock test'], 'Document Verification' => ['notice', 'Document verification'], 'Special Notice on Examination' => ['notice', 'Special notice about the exam'], 'Medical Examination' => ['notice', 'Medical examination'],
     ];
 
-    /** Exam days that a board gives only inside a PDF, copied by hand from it. The next one still to come is shown. */
+    /** Exam days that a board gives only inside a PDF, copied by hand from it. The next one still to come is shown,
+     *  until the board publishes a newer exam schedule: then these days may be wrong and disappear by themselves. */
     private const DAYS_IN_PDF = [
         'Railway RRB' => [
-            ['title' => 'Railway NTPC Graduate CBT-1 (CEN 06/2026): 23, 24, 28, 29, 30 and 31 December 2026', 'published_on' => '2026-12-01', 'days' => ['2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+            ['cen' => '06/2026', 'title' => 'Railway NTPC Graduate CBT-1 (CEN 06/2026): 23, 24, 28, 29, 30 and 31 December 2026', 'published_on' => '2026-12-01', 'days' => ['2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
                 'url' => 'https://rrb.indianrailways.gov.in/-/image/1796126438652Notice_regarding_Tentative_CBT-1_Exam_dates_under_CEN-06_2026_(NTPC_Graduate).pdf/examsDocuments'],
-            ['title' => 'Railway NTPC Undergraduate CBT-1 (CEN 07/2026): 2, 4 to 9 and 11 January 2027', 'published_on' => '2026-12-08', 'days' => ['2027-01-02', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-11'],
+            ['cen' => '07/2026', 'title' => 'Railway NTPC Undergraduate CBT-1 (CEN 07/2026): 2, 4 to 9 and 11 January 2027', 'published_on' => '2026-12-08', 'days' => ['2027-01-02', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-11'],
                 'url' => 'https://rrb.indianrailways.gov.in/-/image/1796730171756Tentative_schedule_notice_for_CBT-1_under_CEN__07-2026__English_(1).pdf/examsDocuments'],
         ],
     ];
@@ -70,7 +71,7 @@ class OfficialUpdates
     /** Worth a notification. */
     public const IMPORTANT = ['answer_key', 'admit_card', 'result', 'exam_date'];
 
-    private const EVERY_HOURS = 2;
+    private const EVERY_MINUTES = 14; // just under the 15 minutes between two runs of study:tick
 
     /** Older papers on the same page are not news. */
     private const DAYS = 120;
@@ -81,18 +82,17 @@ class OfficialUpdates
         return array_keys(self::BOARDS);
     }
 
-    /** Reads one board, at most once every few hours. Problems are recorded, never thrown. */
+    /** Reads one board, at most once every quarter of an hour. Problems are recorded, never thrown. */
     public function refresh(string $board, bool $force = false): void
     {
-        $lock = "official_updates:{$board}";
-        if (! Cache::add($lock, 1, now()->addHours(self::EVERY_HOURS)) && ! ($force && Cache::add("{$lock}:forced", 1, 60))) {
+        $lock = "board_read:{$board}";
+        if (! Cache::add($lock, 1, now()->addMinutes(self::EVERY_MINUTES)) && ! ($force && Cache::add("{$lock}:forced", 1, 60))) {
             return;
         }
         try {
             $this->take($board, $this->download(self::BOARDS[$board]['page']));
         } catch (\Throwable $e) {
             report($e);
-            Cache::put($lock, 1, now()->addMinutes(20)); // try again sooner
         }
     }
 
@@ -100,7 +100,9 @@ class OfficialUpdates
     public function take(string $board, string $page): void
     {
         $first = DB::table('official_updates')->where('board', $board)->doesntExist();
-        $new = $this->save($board, $this->read($board, $page), $first);
+        $items = $this->read($board, $page);
+        $new = $this->save($board, $items, $first);
+        DB::table('official_updates')->where('board', $board)->where('kind', 'schedule')->whereIn('url', array_column(self::DAYS_IN_PDF[$board] ?? [], 'url'))->whereNotIn('url', array_column($items, 'url'))->delete();
         Setting::set("official_updates_ok_{$board}", now()->toIso8601String());
         if (! $first && $new) { // the first reading of a board is its history, not news
             AnnounceUpdates::dispatch($board, $new);
@@ -110,7 +112,7 @@ class OfficialUpdates
     /** @return list<array{name: string, page: string}> boards not read for longer than usual */
     public function waiting(): array
     {
-        $old = now()->subMinutes(self::EVERY_HOURS * 60 - 10);
+        $old = now()->subMinutes(self::EVERY_MINUTES + 6);
 
         return collect(self::BOARDS)->filter(fn ($b, $name) => ! ($at = Setting::get("official_updates_ok_{$name}")) || Carbon::parse($at)->lt($old))->map(fn ($b, $name) => ['name' => $name, 'page' => $b['page']])->values()->all();
     }
@@ -177,7 +179,7 @@ class OfficialUpdates
         $oldest = now()->subDays(self::DAYS)->toDateString();
         $rows = array_filter($rows, fn ($r) => ($r['published_on'] ?? $r['month'] ?? $oldest) >= $oldest && ! (($about['students'] ?? false) && in_array($r['kind'], ['notice', 'recruitment'], true)));
 
-        return [...$this->daysInPdf($board), ...array_reverse(array_slice(array_values($rows), 0, 40))];
+        return [...$this->daysInPdf($board, $rows), ...array_reverse(array_slice(array_values($rows), 0, 40))];
     }
 
     private function links(string $page, string $home, string $wanted): array
@@ -225,9 +227,11 @@ class OfficialUpdates
         return $found;
     }
 
-    private function daysInPdf(string $board): array
+    private function daysInPdf(string $board, array $rows): array
     {
-        return collect(self::DAYS_IN_PDF[$board] ?? [])->map(fn ($e) => ['title' => $e['title'], 'url' => $e['url'], 'kind' => 'schedule', 'published_on' => $e['published_on'], 'event_on' => collect($e['days'])->first(fn ($d) => $d >= Progress::today()->toDateString())])->filter(fn ($e) => $e['event_on'])->values()->all();
+        $changed = fn ($e) => collect($rows)->contains(fn ($r) => $r['kind'] === 'exam_date' && str_contains($r['title'], "CEN {$e['cen']})") && $r['published_on'] > $e['published_on']);
+
+        return collect(self::DAYS_IN_PDF[$board] ?? [])->reject($changed)->map(fn ($e) => ['title' => $e['title'], 'url' => $e['url'], 'kind' => 'schedule', 'published_on' => $e['published_on'], 'event_on' => collect($e['days'])->first(fn ($d) => $d >= Progress::today()->toDateString())])->filter(fn ($e) => $e['event_on'])->values()->all();
     }
 
     /** UPSC publishes when each exam starts and until when people can apply. */

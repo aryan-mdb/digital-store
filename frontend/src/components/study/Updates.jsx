@@ -42,7 +42,7 @@ export function useUpdates(params) {
   const { setData } = state
   useEffect(() => {
     const refresh = () => { if (!document.hidden) studyApi.get('/updates', JSON.parse(key)).then(setData, () => {}) }
-    const timer = setInterval(refresh, 5 * 60 * 1000)
+    const timer = setInterval(refresh, 60 * 1000)
     document.addEventListener('visibilitychange', refresh)
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh) }
   }, [key, setData])
@@ -105,10 +105,11 @@ export function ExamDates({ exams, limit = 6 }) {
   )
 }
 
-export function CheckedAt({ boards }) {
+/** With one board chosen, the time is that board's own: the others say nothing about it. */
+export function CheckedAt({ boards, board }) {
   const { t } = useI18n()
   const dates = useDates()
-  const last = boards.map((b) => b.checked_at).filter(Boolean).sort().at(-1)
+  const last = boards.filter((b) => !board || b.name === board).map((b) => b.checked_at).filter(Boolean).sort().at(-1)
   if (!last) return null
   return <p className="flex items-center gap-2 text-sm text-slate-600"><span className="h-2.5 w-2.5 rounded-full bg-[#12805c]" aria-hidden /> {t('Official sites checked {when}', { when: dates.since(last) })}</p>
 }
