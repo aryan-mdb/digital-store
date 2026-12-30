@@ -36,6 +36,11 @@ import { NotificationsPage, PlannerPage } from './pages/study/AccountPages'
 import FullPageSpinner from './components/ui/FullPageSpinner'
 
 // Staff pages load only when a staff member opens them.
+const learn = (name) => lazy(() => import('./pages/study/LearnPages').then((m) => ({ default: m[name] })))
+const LearnPage = learn('LearnPage')
+const CoursePage = learn('CoursePage')
+const LessonPage = learn('LessonPage')
+const CoursePrintPage = learn('CoursePrintPage')
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
@@ -68,7 +73,11 @@ function App() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
     <Routes>
+      <Route path="/learn/:course/print" element={<CoursePrintPage />} />
       <Route element={<PublicLayout />}>
+        <Route path="/learn" element={<LearnPage />} />
+        <Route path="/learn/:course" element={<CoursePage />} />
+        <Route path="/learn/:course/:lesson" element={<LessonPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />

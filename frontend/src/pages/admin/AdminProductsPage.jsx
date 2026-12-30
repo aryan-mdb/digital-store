@@ -14,7 +14,7 @@ import { apiErrorMessage } from '../../services/api'
 import { categoryService } from '../../services/categoryService'
 import { productService } from '../../services/productService'
 import { formatCurrency } from '../../utils/format'
-import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
+import { PRODUCT_LANGUAGES, PRODUCT_TYPES } from '../../config/site'
 import { toForm } from '../../services/studyService'
 import { unwrapPaginated } from '../../utils/pagination'
 
@@ -342,7 +342,7 @@ export default function AdminProductsPage() {
               {editing && !editing.type && <option value="">Shipped product</option>}
             </Select>
             <Select label="Language" value={form.language} onChange={set('language')}>
-              {Object.entries(LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(PRODUCT_LANGUAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </Select>
             <Input label="Subject" maxLength={120} value={form.subject} onChange={set('subject')} />
             <Input label="Topic" maxLength={160} value={form.topic} onChange={set('topic')} />

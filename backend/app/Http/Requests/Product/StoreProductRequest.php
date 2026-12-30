@@ -29,7 +29,7 @@ class StoreProductRequest extends FormRequest
             'type' => ['nullable', Rule::in(Product::TYPES)],
             'subject' => ['nullable', 'string', 'max:120'],
             'topic' => ['nullable', 'string', 'max:160'],
-            'language' => ['sometimes', 'required', 'in:en,hi,pa'],
+            'language' => ['sometimes', 'required', 'in:en,hi,pa,multi'],
             'author_name' => ['nullable', 'string', 'max:160'],
             'original_price' => ['nullable', 'numeric', 'min:0'],
             'featured' => ['sometimes', 'boolean'],

@@ -391,3 +391,25 @@ button.omr-option:hover:not(:disabled) { border-color: var(--brand-text); }
   border-radius: 999px;
 }
 
+
+/* Lessons that play like a video */
+.lesson-stage { height: clamp(20rem, 48vh, 34rem); }
+@media (min-width: 640px) { .lesson-stage { height: clamp(24rem, 64vh, 38rem); } }
+.lesson-stage { scroll-margin-top: 5rem; }
+.lesson-stage:fullscreen { height: 100vh; border-radius: 0; }
+.lesson-stage h2, .lesson-stage p { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-line { animation: lesson-in 0.35s ease-out; }
+  .lesson-pop { animation: lesson-pop 0.45s ease-out; }
+}
+@keyframes lesson-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes lesson-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+
+/* Course notes printed to PDF */
+.print-book { background: #fff; padding: 0; }
+.print-cover { min-height: 262mm; padding: 26mm 18mm; color: #fff; border-radius: 6mm; break-after: page; -webkit-print-color-adjust: exact; }
+.print-cover h1 { color: #fff; }
+.print-lesson { margin-top: 10mm; }
+.print-lesson h2 { break-after: avoid; }
+.print-book .lesson-note { break-inside: avoid; -webkit-print-color-adjust: exact; }
+@page { size: A4; margin: 14mm; }

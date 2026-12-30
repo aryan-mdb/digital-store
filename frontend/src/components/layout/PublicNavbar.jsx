@@ -9,6 +9,7 @@ import Button from '../ui/Button'
 import ThemeToggle, { iconButton, LanguageSelect } from '../ui/ThemeToggle'
 
 const links = [
+  { to: '/learn', label: 'Learn' },
   { to: '/classes', label: 'Classes 1 to 12' },
   { to: '/products', label: 'Study material' },
   { to: '/tests', label: 'Mock tests' },

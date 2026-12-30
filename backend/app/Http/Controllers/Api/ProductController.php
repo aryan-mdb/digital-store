@@ -59,7 +59,8 @@ class ProductController extends Controller
 
         foreach (['type', 'subject', 'language'] as $filter) {
             if ($request->filled($filter)) {
-                $query->where($filter, $request->string($filter));
+                // Notes written in all three languages belong under each of them.
+                $filter === 'language' ? $query->whereIn($filter, [(string) $request->string($filter), 'multi']) : $query->where($filter, $request->string($filter));
             }
         }
         if ($request->boolean('free')) {

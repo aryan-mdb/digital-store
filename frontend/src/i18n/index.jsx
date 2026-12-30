@@ -1,8 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { hi, pa } from './translations'
 
 const KEY = 'studyhub_lang'
 const DICTIONARIES = { hi, pa }
+const translate = (lang) => (text, values) => {
+  const found = DICTIONARIES[lang]?.[text] ?? text
+  return values ? found.replace(/\{(\w+)\}/g, (_, key) => values[key]) : found
+}
 const I18nContext = createContext(null)
 
 /**
@@ -19,13 +23,15 @@ export function I18nProvider({ children }) {
     localStorage.setItem(KEY, lang)
   }, [lang])
 
-  const t = useCallback((text, values) => {
-    const found = DICTIONARIES[lang]?.[text] ?? text
-    return values ? found.replace(/\{(\w+)\}/g, (_, key) => values[key]) : found
-  }, [lang])
-  const value = useMemo(() => ({ lang, setLang, t }), [lang, t])
+  const value = useMemo(() => ({ lang, setLang, t: translate(lang) }), [lang])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+}
+
+/** Shows its children in one fixed language, whatever the reader has chosen. */
+export function InLanguage({ lang, children }) {
+  const value = useMemo(() => ({ lang, setLang: () => {}, t: translate(lang) }), [lang])
+  return <I18nContext.Provider value={value}><div lang={lang}>{children}</div></I18nContext.Provider>
 }
 
 export const useI18n = () => useContext(I18nContext)

@@ -136,7 +136,8 @@ class StudyShopTest extends TestCase
 
         $order = $this->buy($this->student, 'indian-polity-revision');
         $res = $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertSame(4, $this->pages($res->getContent()));
+        $this->assertSame($this->pages(Storage::disk('local')->get($product->product_file)), $this->pages($res->getContent()));
+        $this->assertGreaterThan(10, $this->pages($res->getContent())); // the full three-language notes
         $this->assertNotSame(Storage::disk('local')->get($product->product_file), $res->getContent());
         $this->assertStringContainsString('no-store', $res->headers->get('Cache-Control'));
         $this->getJson("/api/library/{$product->id}/file")->assertStatus(403);
@@ -271,5 +272,23 @@ class StudyShopTest extends TestCase
         foreach (['roles', 'coupons', 'audit-logs', 'contact-messages', 'sharing-signals', 'reports'] as $page) {
             $this->getJson("/api/admin/{$page}")->assertOk();
         }
+    }
+
+    public function test_the_free_launch_can_be_undone(): void
+    {
+        $launch = require database_path('migrations/2026_12_30_000003_free_launch.php');
+        $before = Product::orderBy('id')->get(['id', 'price', 'original_price', 'short_description', 'description', 'language'])->toArray();
+        Coupon::where('code', 'WELCOME20')->update(['show_on_site' => true]);
+
+        $launch->up();
+        $this->assertSame(0, Product::where('price', '>', 0)->count());
+        $this->getJson('/api/offers')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/products?language=pa')->assertOk()->assertJsonFragment(['slug' => 'punjab-gk-notes']);
+        $this->actingAs($this->student)->postJson('/api/orders', ['product_ids' => [$this->product('punjab-gk-notes')->id], 'payment_method' => 'razorpay'])->assertStatus(201);
+        $this->get('/api/library/'.$this->product('punjab-gk-notes')->id.'/file')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+        $launch->down();
+        $this->assertSame($before, Product::orderBy('id')->get(['id', 'price', 'original_price', 'short_description', 'description', 'language'])->toArray());
+        $this->getJson('/api/offers')->assertJsonCount(1, 'data');
     }
 }

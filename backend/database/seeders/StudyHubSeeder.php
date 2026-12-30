@@ -79,7 +79,13 @@ class StudyHubSeeder extends Seeder
         }
 
         foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
-            if (! Storage::disk('local')->exists($this->path($slug))) {
+            // Full three-language notes, made from the Learn courses by frontend/scripts/make-notes-pdf.mjs.
+            $book = resource_path("notes/{$slug}.pdf");
+            if (is_file($book)) {
+                if (! Storage::disk('local')->exists($this->path($slug)) || Storage::disk('local')->size($this->path($slug)) !== filesize($book)) {
+                    Storage::disk('local')->put($this->path($slug), file_get_contents($book));
+                }
+            } elseif (! Storage::disk('local')->exists($this->path($slug))) {
                 $name = Product::withTrashed()->where('slug', $slug)->value('name');
                 $name && Storage::disk('local')->put($this->path($slug), $this->pdf($name, $pages));
             }

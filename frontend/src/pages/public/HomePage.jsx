@@ -8,6 +8,7 @@ import usePageMeta from '../../hooks/usePageMeta'
 import { useI18n } from '../../i18n'
 import { studyApi } from '../../services/studyService'
 import { ClassGrid } from '../study/ClassPages'
+import { CourseGrid, LanguageButtons } from '../study/LearnPages'
 import { DailyQuizCard } from '../study/TestsPages'
 
 function Section({ title, to, children }) {
@@ -46,11 +47,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Section title="Learn from basic to exam level" to="/learn"><div className="mb-4"><LanguageButtons /></div><CourseGrid /></Section>
       <Section title="Choose your class"><ClassGrid /></Section>
 
       {error ? <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6"><LoadError message={error} onRetry={reload} /></div> : (
         <>
-          <Section title="Best offers" to="/products?sort=discount">
+          <Section title={data?.products.some((p) => p.price > 0) ? 'Best offers' : 'Free notes and test series'} to="/products?sort=discount">
             {!data ? <Skeletons count={4} className="h-72" grid="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" /> : <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{data.products.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
           </Section>
           <Section title="Competitive exams" to="/categories">

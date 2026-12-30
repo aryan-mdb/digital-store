@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, Home, ListChecks, ShoppingBag } from 'lucide-react'
+import { BookOpen, GraduationCap, Home, ListChecks, PlayCircle } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useI18n } from '../../i18n'
@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n'
 export default function BottomNav() {
   const { user } = useAuth()
   const { t } = useI18n()
-  const items = [['/', 'Home', Home], ['/classes', 'Classes', GraduationCap], ['/tests', 'Tests', ListChecks], ['/products', 'Shop', ShoppingBag], [user ? '/dashboard/library' : '/login', user ? 'Library' : 'Log in', BookOpen]]
+  const items = [['/', 'Home', Home], ['/learn', 'Learn', PlayCircle], ['/classes', 'Classes', GraduationCap], ['/tests', 'Tests', ListChecks], [user ? '/dashboard/library' : '/login', user ? 'Library' : 'Log in', BookOpen]]
   return (
     <nav aria-label={t('Main')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       {items.map(([to, label, Icon]) => (

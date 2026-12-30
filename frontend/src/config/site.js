@@ -13,3 +13,5 @@ export const PRODUCT_TYPES = {
 }
 
 export const LANGUAGES = { en: 'English', hi: 'हिन्दी', pa: 'ਪੰਜਾਬੀ' }
+/** A product can also be written in all three. */
+export const PRODUCT_LANGUAGES = { ...LANGUAGES, multi: 'English, हिन्दी, ਪੰਜਾਬੀ' }

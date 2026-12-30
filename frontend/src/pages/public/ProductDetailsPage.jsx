@@ -10,7 +10,7 @@ import ReportButton from '../../components/study/ReportButton'
 import Button from '../../components/ui/Button'
 import { Textarea } from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
-import { LANGUAGES, PRODUCT_TYPES } from '../../config/site'
+import { PRODUCT_LANGUAGES, PRODUCT_TYPES } from '../../config/site'
 import { useAuth } from '../../context/AuthContext'
 import useBuy from '../../hooks/useBuy'
 import useLoad from '../../hooks/useLoad'
@@ -37,7 +37,7 @@ export default function ProductDetailsPage() {
   })
 
   const facts = [
-    [FileText, PRODUCT_TYPES[p.type]], [Languages, LANGUAGES[p.language]], [User, p.author_name],
+    [FileText, PRODUCT_TYPES[p.type]], [Languages, PRODUCT_LANGUAGES[p.language]], [User, p.author_name],
     [Clock, p.access_days ? `${p.access_days} days of access` : !p.is_physical && 'Access does not expire'],
     p.has_file && (p.downloadable ? [Download, 'Read online or download'] : [Lock, 'Read online only']),
     p.exams_count > 0 && [ListChecks, `${p.exams_count} timed ${p.exams_count === 1 ? 'test' : 'tests'}`],
