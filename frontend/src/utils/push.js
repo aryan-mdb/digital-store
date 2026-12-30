@@ -42,8 +42,9 @@ async function register() {
 }
 
 /** Must be called from a click: browsers ignore the question otherwise. */
-export async function turnOnPush(hello) {
+export async function turnOnPush(hello, onAllowed) {
   if ((await Notification.requestPermission()) !== 'granted') return pushState()
+  onAllowed?.()
   localStorage.setItem(WANTED, 'wait')
   const worker = await register()
   await worker.showNotification('StudyHub', { body: hello, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'hello', data: { link: '/updates' } })
@@ -62,3 +63,17 @@ export async function turnOffPush() {
 
 /** Ties this device to whoever is signed in now, so a shared phone never shows the last person's messages. */
 export const syncPush = () => ('Notification' in window && 'PushManager' in window && Notification.permission === 'granted' && localStorage.getItem(WANTED) ? register().catch(() => {}) : Promise.resolve())
+
+const LATER = 'studyhub_push_later'
+export const askLater = () => localStorage.setItem(LATER, String(Date.now()))
+
+/** Whether to bring notifications up now. Not again for two days after "Later", and never once they were allowed: then they are off by choice. */
+export const shouldAsk = () => pushState() !== 'on' && !('Notification' in window && Notification.permission === 'granted') && Date.now() - Number(localStorage.getItem(LATER) ?? 0) > 2 * 86400000
+
+/** Calls back when the person changes the permission in the browser's settings. Returns a function that stops it. */
+export function onPermissionChange(change) {
+  let status
+  let stopped = false
+  navigator.permissions?.query({ name: 'notifications' }).then((s) => { if (!stopped) { status = s; s.addEventListener('change', change) } }, () => {})
+  return () => { stopped = true; status?.removeEventListener('change', change) }
+}

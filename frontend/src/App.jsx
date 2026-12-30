@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AdminRoute from './routes/AdminRoute'
 import UserRoute from './routes/UserRoute'
+import { NotifyPrompt } from './components/study/NotifyCard'
 import PublicLayout from './layouts/PublicLayout'
 import AdminLayout from './layouts/AdminLayout'
 import UserDashboardLayout from './layouts/UserDashboardLayout'
@@ -71,6 +72,7 @@ function NotFoundPage() {
 function App() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
+    <NotifyPrompt />
     <Routes>
       <Route path="/learn/:course/print" element={<CoursePrintPage />} />
       <Route element={<PublicLayout />}>

@@ -276,7 +276,6 @@ export const hi = {
   "Get answer keys, results and exam dates on this device, even when the site is closed.": "आंसर की, रिज़ल्ट और परीक्षा की तारीखें इसी फ़ोन या कंप्यूटर पर पाएँ, साइट बंद होने पर भी।",
   "Notifications are blocked. Tap the lock next to the web address, open Permissions and allow Notifications.": "सूचनाएँ बंद की हुई हैं। वेब पते के पास बने ताले पर टैप करें, Permissions खोलें और Notifications चालू करें।",
   "On iPhone: tap Share, then “Add to Home Screen”. Open StudyHub from the new icon and turn notifications on.": "iPhone पर: Share दबाएँ, फिर “Add to Home Screen” चुनें। नए आइकन से StudyHub खोलें और सूचनाएँ चालू करें।",
-  "This browser cannot show notifications. Open the site in Chrome, Edge, Firefox or Safari.": "यह ब्राउज़र सूचनाएँ नहीं दिखा सकता। साइट को Chrome, Edge, Firefox या Safari में खोलें।",
   "Nothing of this kind has been published lately.": "हाल में ऐसा कुछ नहीं आया है।",
   "New": "नया",
   "Last date to apply: {date}": "आवेदन की अंतिम तारीख: {date}",
@@ -306,6 +305,13 @@ export const hi = {
   "Not reached yet": "अभी नहीं खुली",
   "Connecting. This can take up to a minute. Keep this page open.": "जुड़ रहा है। एक मिनट तक लग सकता है। यह पेज खुला रखें।",
   "Could not connect to the notification service. Check your internet and try again, or use Chrome.": "सूचना सेवा से नहीं जुड़ पाया। इंटरनेट जाँचकर फिर कोशिश करें, या Chrome में खोलें।",
+  "Turn on notifications": "सूचनाएँ चालू करें",
+  "Allow notifications": "सूचनाओं की अनुमति दें",
+  "Later": "बाद में",
+  "OK": "ठीक है",
+  "Still nothing? Turn on notifications for the browser in your phone settings, under Apps. They never work in an incognito window.": "फिर भी नहीं चला? फ़ोन की सेटिंग में Apps के अंदर ब्राउज़र की सूचनाएँ चालू करें। Incognito विंडो में ये कभी नहीं चलतीं।",
+  "Tap Allow in the box your browser shows. No box? Tap the bell or lock next to the web address and allow Notifications.": "ब्राउज़र के बॉक्स में Allow दबाएँ। बॉक्स नहीं दिखा? वेब पते के पास बनी घंटी या ताला दबाकर Notifications को Allow करें।",
+  "This browser cannot show notifications. If you opened StudyHub from WhatsApp, Instagram or Facebook, open it in Chrome instead.": "यह ब्राउज़र सूचनाएँ नहीं दिखा सकता। अगर StudyHub को WhatsApp, Instagram या Facebook से खोला है, तो इसे Chrome में खोलें।",
 }
 
 export const pa = {
@@ -586,7 +592,6 @@ export const pa = {
   "Get answer keys, results and exam dates on this device, even when the site is closed.": "ਆਂਸਰ ਕੀ, ਨਤੀਜੇ ਅਤੇ ਪ੍ਰੀਖਿਆ ਦੀਆਂ ਤਾਰੀਖਾਂ ਇਸੇ ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ 'ਤੇ ਪਾਓ, ਸਾਈਟ ਬੰਦ ਹੋਣ 'ਤੇ ਵੀ।",
   "Notifications are blocked. Tap the lock next to the web address, open Permissions and allow Notifications.": "ਸੂਚਨਾਵਾਂ ਬੰਦ ਕੀਤੀਆਂ ਹੋਈਆਂ ਹਨ। ਵੈੱਬ ਪਤੇ ਕੋਲ ਬਣੇ ਤਾਲੇ 'ਤੇ ਟੈਪ ਕਰੋ, Permissions ਖੋਲ੍ਹੋ ਅਤੇ Notifications ਚਾਲੂ ਕਰੋ।",
   "On iPhone: tap Share, then “Add to Home Screen”. Open StudyHub from the new icon and turn notifications on.": "iPhone 'ਤੇ: Share ਦਬਾਓ, ਫਿਰ “Add to Home Screen” ਚੁਣੋ। ਨਵੇਂ ਆਈਕਨ ਤੋਂ StudyHub ਖੋਲ੍ਹੋ ਅਤੇ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ।",
-  "This browser cannot show notifications. Open the site in Chrome, Edge, Firefox or Safari.": "ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ। ਸਾਈਟ ਨੂੰ Chrome, Edge, Firefox ਜਾਂ Safari ਵਿੱਚ ਖੋਲ੍ਹੋ।",
   "Nothing of this kind has been published lately.": "ਹਾਲ ਵਿੱਚ ਅਜਿਹਾ ਕੁਝ ਨਹੀਂ ਆਇਆ।",
   "New": "ਨਵਾਂ",
   "Last date to apply: {date}": "ਅਰਜ਼ੀ ਦੀ ਆਖਰੀ ਤਾਰੀਖ: {date}",
@@ -616,4 +621,11 @@ export const pa = {
   "Not reached yet": "ਅਜੇ ਨਹੀਂ ਖੁੱਲ੍ਹੀ",
   "Connecting. This can take up to a minute. Keep this page open.": "ਜੁੜ ਰਿਹਾ ਹੈ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਲੱਗ ਸਕਦਾ ਹੈ। ਇਹ ਪੇਜ ਖੁੱਲ੍ਹਾ ਰੱਖੋ।",
   "Could not connect to the notification service. Check your internet and try again, or use Chrome.": "ਸੂਚਨਾ ਸੇਵਾ ਨਾਲ ਨਹੀਂ ਜੁੜ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ।",
+  "Turn on notifications": "ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ",
+  "Allow notifications": "ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
+  "Later": "ਬਾਅਦ ਵਿੱਚ",
+  "OK": "ਠੀਕ ਹੈ",
+  "Still nothing? Turn on notifications for the browser in your phone settings, under Apps. They never work in an incognito window.": "ਫਿਰ ਵੀ ਨਹੀਂ ਚੱਲਿਆ? ਫ਼ੋਨ ਦੀ ਸੈਟਿੰਗ ਵਿੱਚ Apps ਦੇ ਅੰਦਰ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ। Incognito ਵਿੰਡੋ ਵਿੱਚ ਇਹ ਕਦੇ ਨਹੀਂ ਚੱਲਦੀਆਂ।",
+  "Tap Allow in the box your browser shows. No box? Tap the bell or lock next to the web address and allow Notifications.": "ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਬਾਕਸ ਵਿੱਚ Allow ਦਬਾਓ। ਬਾਕਸ ਨਹੀਂ ਦਿਸਿਆ? ਵੈੱਬ ਪਤੇ ਕੋਲ ਬਣੀ ਘੰਟੀ ਜਾਂ ਤਾਲਾ ਦਬਾ ਕੇ Notifications ਨੂੰ Allow ਕਰੋ।",
+  "This browser cannot show notifications. If you opened StudyHub from WhatsApp, Instagram or Facebook, open it in Chrome instead.": "ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ। ਜੇ StudyHub ਨੂੰ WhatsApp, Instagram ਜਾਂ Facebook ਤੋਂ ਖੋਲ੍ਹਿਆ ਹੈ, ਤਾਂ ਇਸਨੂੰ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ।",
 }
