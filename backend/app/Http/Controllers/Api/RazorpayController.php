@@ -87,7 +87,7 @@ class RazorpayController extends Controller
             || ! $this->razorpay->verifySignature($data['razorpay_order_id'], $data['razorpay_payment_id'], $data['razorpay_signature'])) {
             Log::warning('Rejected Razorpay payment with invalid signature', ['order_id' => $order->id]);
 
-            return $this->error('Payment verification failed. If money was deducted it will be refunded automatically.', null, 422);
+            return $this->error('Payment verification failed. If money was deducted it will be refunded automatically.', null, 400);
         }
 
         $this->orders->markPaidViaRazorpay($order, $data['razorpay_payment_id']);

@@ -107,7 +107,7 @@ class CheckoutAndTrackingTest extends TestCase
             'razorpay_order_id' => 'order_RZP123',
             'razorpay_payment_id' => 'pay_1',
             'razorpay_signature' => 'forged',
-        ])->assertStatus(422);
+        ])->assertStatus(400);
 
         $signature = hash_hmac('sha256', 'order_RZP123|pay_1', 'secret123');
 

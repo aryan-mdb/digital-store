@@ -83,6 +83,10 @@ class OrderService
             $remaining = round($due - $walletAmountUsed, 2);
             $nothingToPay = $remaining <= 0;
 
+            if (! $nothingToPay && $remaining < 1 && $paymentMethod === Order::METHOD_RAZORPAY) {
+                throw ValidationException::withMessages(['payment_method' => 'Online payments start at 1.00. Change the coupon or wallet amount and try again.']);
+            }
+
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => Order::generateOrderNumber(),

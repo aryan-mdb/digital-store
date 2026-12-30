@@ -70,7 +70,7 @@ class StudyShopTest extends TestCase
         $this->postJson("/api/payments/razorpay/{$order['id']}")->assertOk()->assertJsonPath('data.amount', 19840);
         $this->getJson('/api/library')->assertJsonCount(0, 'data');
 
-        $this->postJson("/api/payments/razorpay/{$order['id']}/verify", ['razorpay_order_id' => 'order_1', 'razorpay_payment_id' => 'pay_1', 'razorpay_signature' => 'forged'])->assertStatus(422);
+        $this->postJson("/api/payments/razorpay/{$order['id']}/verify", ['razorpay_order_id' => 'order_1', 'razorpay_payment_id' => 'pay_1', 'razorpay_signature' => 'forged'])->assertStatus(400);
         $this->getJson('/api/library')->assertJsonCount(0, 'data');
 
         $this->postJson("/api/payments/razorpay/{$order['id']}/verify", ['razorpay_order_id' => 'order_1', 'razorpay_payment_id' => 'pay_1', 'razorpay_signature' => hash_hmac('sha256', 'order_1|pay_1', 'secret123')])->assertOk();
@@ -94,6 +94,16 @@ class StudyShopTest extends TestCase
         $this->assertTrue(Order::find($id)->isPaid());
         $this->assertDatabaseCount('payment_events', 1);
         $this->assertDatabaseCount('user_notifications', 1);
+    }
+
+    public function test_razorpay_needs_at_least_one_rupee(): void
+    {
+        $product = $this->product('punjab-gk-notes');
+        $product->update(['price' => 0.5]);
+        $this->actingAs($this->student)->postJson('/api/orders', ['product_id' => $product->id, 'payment_method' => 'razorpay'])->assertStatus(422);
+        $this->assertSame(0, Order::count());
+        $product->update(['price' => 1]);
+        $this->postJson('/api/orders', ['product_id' => $product->id, 'payment_method' => 'razorpay'])->assertStatus(201);
     }
 
     public function test_reconcile_completes_an_order_razorpay_says_is_captured(): void

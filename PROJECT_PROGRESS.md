@@ -79,3 +79,8 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 ## Classes, NCERT books and new look (30 December 2026)
 - Classes 1 to 12 with NCERT books read on the site, Class 10 notes and tests, offer bar, Buy buttons on cards, phone menu. See [docs/CLASSES_AND_OFFERS.md](docs/CLASSES_AND_OFFERS.md).
 - Checked: all backend tests, and Chrome on desktop, phone and dark mode.
+
+## Razorpay check (30 December 2026)
+- Checked with real test keys on a local copy: a failed payment, a retry in the same popup, signature check, and the product in the library.
+- Fixed: the cart could preselect crypto before settings loaded, and a failed payment moved the page on while the popup was still open. Online payments below 1.00 are refused, and a bad signature returns 400.
+- Not checked: the webhook with a real Razorpay call. It needs RAZORPAY_WEBHOOK_SECRET on the server.

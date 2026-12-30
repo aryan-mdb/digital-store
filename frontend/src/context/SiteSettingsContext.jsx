@@ -4,7 +4,8 @@ import { siteService } from '../services/siteService'
 const SiteSettingsContext = createContext(null)
 
 const FALLBACK = {
-  payment_methods: { razorpay: false, cod: false, crypto: true },
+  // Nothing is offered until the server says what is switched on.
+  payment_methods: { razorpay: false, cod: false, crypto: false },
   razorpay_key_id: null,
   whatsapp: { enabled: false, number: '', message: '' },
 }

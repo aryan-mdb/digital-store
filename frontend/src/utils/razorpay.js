@@ -26,13 +26,16 @@ function loadCheckoutScript() {
  * backend has verified the payment signature.
  *
  * Resolves to { status: 'paid', order } on success or { status: 'dismissed' }
- * if the buyer closed the popup. Rejects on gateway / verification errors.
+ * if the buyer closed the popup. Rejects on gateway / verification errors, and
+ * when the popup is closed after a failed payment.
  */
 export async function payWithRazorpay(orderId) {
   await loadCheckoutScript()
   const { data: checkout } = await razorpayService.create(orderId)
 
   return new Promise((resolve, reject) => {
+    // The popup shows a failed payment itself and lets the buyer retry, so only report it once they close it.
+    let failure = null
     const rzp = new window.Razorpay({
       key: checkout.key_id,
       order_id: checkout.razorpay_order_id,
@@ -51,12 +54,12 @@ export async function payWithRazorpay(orderId) {
         }
       },
       modal: {
-        ondismiss: () => resolve({ status: 'dismissed' }),
+        ondismiss: () => (failure ? reject(failure) : resolve({ status: 'dismissed' })),
       },
     })
 
     rzp.on('payment.failed', (response) => {
-      reject(new Error(response?.error?.description || 'Payment failed. Please try again.'))
+      failure = new Error(response?.error?.description || 'Payment failed. Please try again.')
     })
 
     rzp.open()
