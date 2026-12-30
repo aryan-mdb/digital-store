@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './index.css'
 import App from './App.jsx'
+import { AlertsProvider } from './context/AlertsContext'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { SiteSettingsProvider } from './context/SiteSettingsContext'
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')).render(
         <SiteSettingsProvider>
           <AuthProvider>
             <I18nProvider>
-              <App />
+              <AlertsProvider>
+                <App />
+              </AlertsProvider>
             </I18nProvider>
             <ScrollToTop />
             <Toaster

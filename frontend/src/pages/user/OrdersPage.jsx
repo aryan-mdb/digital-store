@@ -50,7 +50,7 @@ export default function OrdersPage() {
                   <td className="px-4 py-3 text-slate-500">{formatDate(order.created_at)}</td>
                   <td className="px-4 py-3 text-right">
                     {order.payment_status === 'pending' && order.payment_method !== 'cod' ? (
-                      <Link to={order.payment_method === 'crypto' ? `/dashboard/payments/${order.id}` : `/dashboard/orders/${order.id}`}>
+                      <Link to={`/dashboard/orders/${order.id}`}>
                         <Button size="sm">Pay Now</Button>
                       </Link>
                     ) : (

@@ -25,7 +25,7 @@ export default function LessonPlayer({ lesson, color, pick, onEnd }) {
   const steps = useMemo(() => lesson.slides.flatMap((s, slide) => [
     { slide, kind: 'h', text: pick(s.h) },
     ...s.l.map((l, i) => ({ slide, kind: 'l', i, text: pick(l) })),
-    ...(s.x ?? []).map((x, i) => ({ slide, kind: 'x', i, text: x })),
+    ...(s.x ?? []).map((x, i) => ({ slide, kind: 'x', i, text: pick(x) })),
     ...(s.k ? [{ slide, kind: 'k', text: pick(s.k) }] : []),
   ]), [lesson, pick])
   const [at, setAt] = useState(0)

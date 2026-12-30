@@ -7,14 +7,19 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "anthropic-ai/sdk": "^1.25",
         "bacon/bacon-qr-code": "^3.1",
         "firebase/php-jwt": "^7.3",
         "guzzlehttp/guzzle": "^7.15",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
+        "minishlink/web-push": "^11.0",
+        "mpdf/mpdf": "^8.3",
         "setasign/fpdf": "^1.8",
-        "setasign/fpdi": "^2.6"
+        "setasign/fpdi": "^2.6",
+        "symfony/brevo-mailer": "^7.0",
+        "symfony/http-client": "^7.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

@@ -37,15 +37,6 @@ export const adminService = {
     saveRazorpayKeys: (payload) => api.put('/admin/settings/razorpay', payload).then((r) => r.data),
   },
 
-  payments: {
-    list: (params) => api.get('/admin/payments', { params }).then((r) => r.data),
-    get: (id) => api.get(`/admin/payments/${id}`).then((r) => r.data),
-  },
-
-  transactions: {
-    list: (params) => api.get('/admin/transactions', { params }).then((r) => r.data),
-  },
-
   referralSettings: {
     get: () => api.get('/admin/settings/referral').then((r) => r.data),
     update: (payload) => api.put('/admin/settings/referral', payload).then((r) => r.data),

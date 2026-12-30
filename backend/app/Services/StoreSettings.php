@@ -16,12 +16,11 @@ use Illuminate\Support\Facades\Crypt;
  */
 class StoreSettings
 {
-    public const PAYMENT_METHODS = ['razorpay', 'cod', 'crypto'];
+    public const PAYMENT_METHODS = ['razorpay', 'cod'];
 
     private const DEFAULTS = [
         'payment_razorpay_enabled' => '1',
         'payment_cod_enabled' => '1',
-        'payment_crypto_enabled' => '1',
         'whatsapp_enabled' => '1',
         'whatsapp_number' => '',
         'whatsapp_message' => 'Hello! I have a question about your products.',
@@ -30,9 +29,6 @@ class StoreSettings
     public function isMethodEnabled(string $method): bool
     {
         if ($method === 'razorpay' && ! $this->razorpayConfigured()) {
-            return false;
-        }
-        if ($method === 'crypto' && blank(config('crypto.'.config('crypto.provider').'.api_key'))) {
             return false;
         }
 

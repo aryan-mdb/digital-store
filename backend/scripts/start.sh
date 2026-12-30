@@ -27,4 +27,7 @@ php artisan storage:link || true
 # storage back to Apache's user or product files look missing to downloads.
 chown -R www-data:www-data storage bootstrap/cache
 
+# Notifications, emails, exam boards and AI (scripts/worker.sh).
+su www-data -s /bin/bash -c 'bash scripts/worker.sh' &
+
 exec apache2-foreground

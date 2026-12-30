@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
-use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReferralSettingController as AdminReferralSettingController;
 use App\Http\Controllers\Api\Admin\StoreSettingController as AdminStoreSettingController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
@@ -15,7 +14,6 @@ use App\Http\Controllers\Api\DownloadController;
 use App\Http\Controllers\Api\GameScoreController;
 use App\Http\Controllers\Api\JobOpeningController;
 use App\Http\Controllers\Api\OrderController;
-use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RazorpayController;
 use App\Http\Controllers\Api\SiteSettingsController;
@@ -48,7 +46,6 @@ Route::get('/sliders', [SliderController::class, 'index']);
 Route::post('/track-order', [OrderController::class, 'track'])->middleware('throttle:10,1,track-order:');
 
 // Provider webhooks — authenticated by signature header, not Sanctum.
-Route::post('/payments/crypto/webhook', [PaymentController::class, 'webhook']);
 Route::post('/payments/razorpay/webhook', [RazorpayController::class, 'webhook']);
 
 /*
@@ -65,9 +62,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders', [OrderController::class, 'store'])->middleware('role:basic_user');
-
-    Route::post('/payments/crypto/{order}', [PaymentController::class, 'create'])->middleware('role:basic_user');
-    Route::get('/payments/crypto/{payment}', [PaymentController::class, 'show']);
 
     Route::post('/payments/razorpay/{order}', [RazorpayController::class, 'create'])->middleware('role:basic_user');
     Route::post('/payments/razorpay/{order}/verify', [RazorpayController::class, 'verify'])->middleware('role:basic_user');
@@ -109,10 +103,6 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'role:admin'])->group(functi
     Route::put('/sliders/{slider}', [SliderController::class, 'update']);
     Route::patch('/sliders/{slider}/toggle-status', [SliderController::class, 'toggleStatus']);
     Route::delete('/sliders/{slider}', [SliderController::class, 'destroy']);
-
-    Route::get('/payments', [AdminPaymentController::class, 'index']);
-    Route::get('/transactions', [AdminPaymentController::class, 'index']);
-    Route::get('/payments/{payment}', [AdminPaymentController::class, 'show']);
 
     Route::get('/users', [AdminUserController::class, 'index']);
     Route::get('/users/{user}', [AdminUserController::class, 'show']);

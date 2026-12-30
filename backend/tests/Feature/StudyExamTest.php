@@ -10,6 +10,7 @@ use App\Models\Question;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Study\ExamEngine;
+use App\Services\Study\OfficialUpdates;
 use App\Services\Study\QuestionMaker;
 use Database\Seeders\StudyHubSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -260,6 +261,7 @@ class StudyExamTest extends TestCase
     public function test_pattern_mock_and_daily_desk(): void
     {
         Process::fake(['*' => Process::result('<a href="https://sssb.punjab.gov.in/a b.pdf">Syllabus for the post of Clerk 2027</a><a href="https://evil.test/x.pdf">Syllabus for the post of nobody</a><a href="javascript:alert(1)">Answer key for everybody.pdf</a>')]);
+        app(OfficialUpdates::class)->refresh('PSSSB');
         $punjab = Category::where('slug', 'punjab-exams')->first();
         $first = Exam::where('category_id', $punjab->id)->where('title', 'PSSSB Clerk Pattern Mock 1')->withCount('questions')->first();
         $this->assertSame([100, true], [$first->questions_count, $first->is_published]);
@@ -282,6 +284,6 @@ class StudyExamTest extends TestCase
     public function test_daily_desk_still_opens_when_a_board_website_is_down(): void
     {
         Process::fake(['*' => Process::result(errorOutput: 'curl: (22) 503', exitCode: 22)]);
-        $this->actingAs($this->admin)->getJson('/api/admin/daily-desk')->assertOk()->assertJsonPath('data.updates.items', [])->assertJsonPath('data.updates.boards.0.checked_at', null);
+        $this->actingAs($this->admin)->getJson('/api/admin/daily-desk?refresh=1')->assertOk()->assertJsonPath('data.updates.items', [])->assertJsonPath('data.updates.boards.0.checked_at', null);
     }
 }

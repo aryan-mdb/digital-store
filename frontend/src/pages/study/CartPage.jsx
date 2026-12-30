@@ -14,7 +14,7 @@ import { studyApi } from '../../services/studyService'
 import { formatCurrency } from '../../utils/format'
 import { payWithRazorpay } from '../../utils/razorpay'
 
-const METHODS = [['razorpay', 'UPI, card or netbanking', 'Paid through Razorpay'], ['crypto', 'Crypto', 'USDT and other coins']]
+const METHODS = [['razorpay', 'UPI, card or netbanking', 'Paid through Razorpay']]
 
 export default function CartPage() {
   usePageMeta('Cart')
@@ -69,7 +69,6 @@ export default function CartPage() {
     try {
       const order = await studyApi.post('/orders', { product_ids: data.items.map((p) => p.id), coupon_code: coupon?.code, use_wallet: useWallet, payment_method: method || 'razorpay' })
       if (order.payment_status !== 'paid') {
-        if (order.payment_method === 'crypto') return navigate(`/dashboard/payments/${order.id}`)
         try {
           const result = await payWithRazorpay(order.id)
           if (result.status !== 'paid') {

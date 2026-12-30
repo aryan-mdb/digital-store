@@ -15,6 +15,7 @@ use App\Services\Product\ProductAccess;
 use App\Services\Study\Progress;
 use App\Support\ImageOptimizer;
 use App\Support\PublicUser;
+use App\Services\Study\Notifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,8 +33,9 @@ class AccountController extends Controller
         return $this->success([
             ...$profile->only('language', 'target_exam', 'qualification', 'allow_messages', 'show_on_leaderboard'),
             'interests' => $profile->interests ?? [],
-            'notification_prefs' => array_merge(array_fill_keys(\App\Services\Study\Notifier::OPTIONAL, true), $profile->notification_prefs ?? []),
+            'notification_prefs' => array_merge(Notifier::PREFS, $profile->notification_prefs ?? []),
             'avatar_url' => $request->user()->avatarUrl(),
+            'email_ready' => app(\App\Services\Notify\Emailer::class)->ready(),
         ]);
     }
 
@@ -45,7 +47,7 @@ class AccountController extends Controller
             'qualification' => 'nullable|string|max:120',
             'interests' => 'nullable|array|max:15',
             'interests.*' => 'string|max:60',
-            'notification_prefs' => 'nullable|array:message,community,doubt,exam',
+            'notification_prefs' => 'nullable|array:'.implode(',', array_keys(Notifier::PREFS)),
             'notification_prefs.*' => 'boolean',
             'allow_messages' => 'sometimes|boolean',
             'show_on_leaderboard' => 'sometimes|boolean',
@@ -99,7 +101,7 @@ class AccountController extends Controller
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
             $user->profile()->delete();
-            foreach (['reader_notes', 'reading_progress', 'study_tasks', 'user_notifications', 'cart_items', 'wishlist_items', 'user_blocks', 'content_access_logs'] as $table) {
+            foreach (['reader_notes', 'reading_progress', 'study_tasks', 'user_notifications', 'push_subscriptions', 'cart_items', 'wishlist_items', 'user_blocks', 'content_access_logs'] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();
             }
             $user->forceFill(['name' => 'Deleted user', 'email' => null, 'phone' => null, 'google_id' => null, 'password' => Hash::make(Str::random(40)), 'status' => 'inactive', 'referral_code' => null])->save();
@@ -133,6 +135,9 @@ class AccountController extends Controller
 
         return $this->success([
             'unread' => (clone $query)->whereNull('read_at')->count(),
+            'chats' => DB::table('conversation_users as cu')->join('conversations as c', 'c.id', '=', 'cu.conversation_id')->join('messages as m', 'm.conversation_id', '=', 'cu.conversation_id')
+                ->where('cu.user_id', $request->user()->id)->where('cu.muted', false)->where('c.status', '!=', 'declined')->whereColumn('m.id', '>', 'cu.last_read_id')->where('m.user_id', '!=', $request->user()->id)->whereNull('m.removed_at')->distinct()->count('cu.conversation_id'),
+            'cart' => DB::table('cart_items')->where('user_id', $request->user()->id)->count(),
             'items' => $query->latest()->limit(min(50, max(1, $request->integer('limit', 30))))->get(['id', 'type', 'title', 'body', 'link', 'read_at', 'created_at']),
         ]);
     }

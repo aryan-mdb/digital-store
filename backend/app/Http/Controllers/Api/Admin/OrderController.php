@@ -19,7 +19,7 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Order::with('user', 'items.product', 'cryptoPayment');
+        $query = Order::with('user', 'items.product');
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -49,7 +49,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load('user', 'items.product', 'cryptoPayments', 'trackingEvents');
+        $order->load('user', 'items.product', 'trackingEvents');
 
         return $this->success(new OrderResource($order), 'OK');
     }

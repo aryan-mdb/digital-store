@@ -127,14 +127,6 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasMany<CryptoPayment, $this>
-     */
-    public function cryptoPayments(): HasMany
-    {
-        return $this->hasMany(CryptoPayment::class);
-    }
-
-    /**
      * @return HasOne<Wallet, $this>
      */
     public function wallet(): HasOne

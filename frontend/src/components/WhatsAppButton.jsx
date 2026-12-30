@@ -20,7 +20,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="group fixed bottom-5 right-5 z-40 flex items-center gap-2"
+      className="group fixed bottom-20 lg:bottom-5 right-5 z-40 flex items-center gap-2"
     >
       <span className="pointer-events-none hidden rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 opacity-0 shadow-lg ring-1 ring-black/5 transition group-hover:opacity-100 sm:block">
         Chat with us

@@ -36,6 +36,7 @@ class CheckoutAndTrackingTest extends TestCase
         $this->buyer = User::factory()->create(['role' => User::ROLE_BASIC_USER]);
         $this->product = Product::factory()->create(['price' => 499, 'currency' => 'INR', 'product_file' => null]);
 
+        Setting::set('payment_cod_enabled', '1'); // off unless a shop asks for it
         config([
             'services.razorpay.key_id' => 'rzp_test_key',
             'services.razorpay.key_secret' => 'secret123',

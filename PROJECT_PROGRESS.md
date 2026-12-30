@@ -84,3 +84,10 @@ Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server
 - Checked with real test keys on a local copy: a failed payment, a retry in the same popup, signature check, and the product in the library.
 - Fixed: the cart could preselect crypto before settings loaded, and a failed payment moved the page on while the popup was still open. Online payments below 1.00 are refused, and a bad signature returns 400.
 - Not checked: the webhook with a real Razorpay call. It needs RAZORPAY_WEBHOOK_SECRET on the server.
+
+## App-like design, live updates, notifications and AI (30 December 2026)
+- New phone design: chat, cart and notifications always in the header, a bottom bar on every page, and a menu with every feature.
+- Crypto payments removed. Razorpay is the only online method.
+- Updates from eight boards on the home page, notifications for phones and computers, email alerts, AI studio. See [docs/UPDATES_NOTIFICATIONS_AI.md](docs/UPDATES_NOTIFICATIONS_AI.md).
+- Checked: all backend tests, Chrome at phone and desktop size, all eight boards, and a real notification through Google's push service.
+- Not checked: writing with a real AI key, sending through a real Brevo account, and an iPhone.

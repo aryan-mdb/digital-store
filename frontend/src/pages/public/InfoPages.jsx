@@ -28,6 +28,8 @@ const PAGES = {
     ['What we store', 'Your name, email, study preferences, orders, test results, messages and the posts you write. When you open a paid file we also record the time, network address and browser, to spot shared accounts.'],
     ['Signing in with Google', 'If you choose this, Google tells us your name, email address and an account number. We never see your Google password.'],
     ['Who can see it', 'Other students see your name, photo and what you post. They never see your email or phone number. Moderators can read content that has been reported.'],
+    ['Notifications and email', 'If you turn notifications on, we keep the address your browser gives us for this device, and send through the browser maker’s service. Emails go through our email provider. You can switch both off at any time.'],
+    ['AI', 'Staff use an AI service to write some lessons and questions. We do not send your details, messages or results to it.'],
     ['Payments', 'Razorpay handles card and UPI details. We never see or store them.'],
     ['Your choices', 'In your profile you can hide yourself from the leaderboard, stop message requests, sign out other devices and delete your account. Deleting removes your personal details; order records stay, without your name, for accounting.'],
     ['Students under 18', 'Please use StudyHub with a parent’s or guardian’s permission. Never share your phone number, address or school in a group or chat.'],

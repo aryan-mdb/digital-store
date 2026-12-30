@@ -3,7 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Avatar from '../../components/study/Avatar'
+import { refreshAlerts } from '../../context/AlertsContext'
 import { ago } from '../../components/study/bits'
+import NotifyCard from '../../components/study/NotifyCard'
 import ReportButton from '../../components/study/ReportButton'
 import RichText from '../../components/study/RichText'
 import Button from '../../components/ui/Button'
@@ -79,11 +81,12 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="grid h-[calc(100dvh-7rem)] overflow-hidden rounded-[14px] border border-slate-200 bg-white md:grid-cols-[300px_1fr]">
+    <div className={`-mx-4 -mb-24 -mt-4 grid overflow-hidden bg-white sm:-mx-6 sm:-mt-6 md:grid-cols-[300px_1fr] lg:m-0 lg:h-[calc(100dvh-6.5rem)] lg:rounded-2xl lg:border lg:border-slate-200 ${id ? 'h-[calc(100dvh-3.5rem)]' : 'h-[calc(100dvh-7.25rem-env(safe-area-inset-bottom))]'}`}>
       <aside className={`${id ? 'hidden md:flex' : 'flex'} min-h-0 flex-col border-r border-slate-200`}>
         <div className="space-y-2 border-b border-slate-200 p-3">
           <div className="flex items-center justify-between"><h1 className="text-xl font-bold text-slate-900">Messages</h1><button type="button" className="text-sm text-brand-600 hover:underline" onClick={() => setArchived(!archived)}>{archived ? 'Back to inbox' : 'Archived'}</button></div>
-          <input aria-label="Search chats and people" placeholder="Search chats and people" value={term} onChange={(e) => setTerm(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 placeholder-slate-400" />
+          <input aria-label="Search chats and people" placeholder="Search chats and people" value={term} onChange={(e) => setTerm(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 placeholder-slate-400" />
+          <NotifyCard />
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {shown.map((c) => (
@@ -131,6 +134,7 @@ function Chat({ id, chat, onChange }) {
     if (d.messages.length || first) merge(d.messages)
     setInfo((i) => ({ typing: d.typing, status: d.status, peer_read_id: d.peer_read_id, has_more: first ? d.has_more : i.has_more }))
     setError('')
+    if (first || d.messages.length) refreshAlerts()
     if (first) onChange()
   }, [url, merge, onChange])
 
@@ -219,7 +223,7 @@ function Chat({ id, chat, onChange }) {
         </>}
       </div>
 
-      {incoming ? <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4"><span className="text-slate-700">{chat.title} wants to chat with you.</span><span className="flex gap-2"><Button size="sm" onClick={() => respond(true)}>Accept</Button><Button size="sm" variant="secondary" onClick={() => respond(false)}>Decline</Button></span></div>
+      {!messages ? null : incoming ? <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4"><span className="text-slate-700">{chat.title} wants to chat with you.</span><span className="flex gap-2"><Button size="sm" onClick={() => respond(true)}>Accept</Button><Button size="sm" variant="secondary" onClick={() => respond(false)}>Decline</Button></span></div>
         : waiting ? <p className="border-t border-slate-200 p-4 text-slate-500">You can write more once {chat.title} accepts your request.</p>
           : info.status === 'declined' ? <p className="border-t border-slate-200 p-4 text-slate-500">This chat request was declined.</p> : (
             <form onSubmit={send} className="border-t border-slate-200 p-3">

@@ -30,6 +30,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Writes questions and lessons for the admin. Can also be saved in the admin panel.
+    'anthropic' => ['key' => env('ANTHROPIC_API_KEY')],
+
     'razorpay' => [
         'key_id' => env('RAZORPAY_KEY_ID'),
         'key_secret' => env('RAZORPAY_KEY_SECRET'),

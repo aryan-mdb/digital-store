@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -24,7 +23,6 @@ class Order extends Model
     public const PAYMENT_FAILED = 'failed';
     public const PAYMENT_EXPIRED = 'expired';
 
-    public const METHOD_CRYPTO = 'crypto';
     public const METHOD_RAZORPAY = 'razorpay';
     public const METHOD_COD = 'cod';
     public const METHOD_WALLET = 'wallet';
@@ -91,22 +89,6 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    /**
-     * @return HasOne<CryptoPayment, $this>
-     */
-    public function cryptoPayment(): HasOne
-    {
-        return $this->hasOne(CryptoPayment::class)->latestOfMany();
-    }
-
-    /**
-     * @return HasMany<CryptoPayment, $this>
-     */
-    public function cryptoPayments(): HasMany
-    {
-        return $this->hasMany(CryptoPayment::class);
     }
 
     /**

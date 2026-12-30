@@ -17,7 +17,7 @@ export default function AdminDashboardPage() {
 
   if (!stats) return <FullPageSpinner />
 
-  const { cards, recent_orders, recent_users, recent_payments, best_selling_products, sales_by_category } = stats
+  const { cards, recent_orders, recent_users, best_selling_products, sales_by_category } = stats
 
   return (
     <div className="space-y-6">
@@ -113,27 +113,6 @@ export default function AdminDashboardPage() {
           )}
         </Card>
       </div>
-
-      <Card>
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold text-slate-900">Recent Crypto Payments</h2>
-        </div>
-        {recent_payments.length === 0 ? (
-          <EmptyState title="No payments yet" />
-        ) : (
-          <Table columns={['Order', 'User', 'Amount', 'Currency', 'Status']}>
-            {recent_payments.map((p) => (
-              <tr key={p.id}>
-                <td className="px-4 py-3 font-medium text-slate-900">{p.order_number}</td>
-                <td className="px-4 py-3 text-slate-600">{p.user}</td>
-                <td className="px-4 py-3 text-slate-700">{formatCurrency(p.amount)}</td>
-                <td className="px-4 py-3 text-slate-700">{p.cryptocurrency || '—'}</td>
-                <td className="px-4 py-3"><Badge status={p.status} /></td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Card>
     </div>
   )
 }

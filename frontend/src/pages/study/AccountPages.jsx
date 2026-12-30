@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
 import Avatar from '../../components/study/Avatar'
 import { ago, LoadError, PageTitle, Skeletons } from '../../components/study/bits'
+import NotifyCard from '../../components/study/NotifyCard'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import EmptyState from '../../components/ui/EmptyState'
@@ -29,6 +30,7 @@ export function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle title="Notifications" action={data?.unread > 0 && <Button variant="secondary" size="sm" onClick={() => read().then(reload)}>Mark all as read</Button>} />
+      <div className="mb-4"><NotifyCard full /></div>
       {!data ? <Skeletons className="h-16" grid="grid gap-2" /> : data.items.length === 0 ? <EmptyState icon={Bell} title="Nothing new" message="Answers to your doubts, messages and payment updates will show here." /> : (
         <ul className="divide-y divide-slate-100 rounded-[14px] border border-slate-200 bg-white">
           {data.items.map((n) => <li key={n.id}><button type="button" onClick={() => { if (!n.read_at) read(n.id); n.link ? navigate(n.link) : reload() }} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50"><span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.read_at ? '' : 'bg-brand-500'}`} /><span className="min-w-0 flex-1"><b className="text-slate-900">{n.title}</b><span className="block truncate text-slate-600">{n.body}</span></span><span className="shrink-0 text-slate-500">{ago(n.created_at)}</span></button></li>)}
@@ -60,7 +62,7 @@ export function PlannerPage() {
   )
 }
 
-const PREFS = { message: 'Messages', community: 'Community announcements and requests', doubt: 'Answers to doubts', exam: 'Tests and quizzes' }
+const PREFS = { message: 'Messages', community: 'Community announcements and requests', doubt: 'Answers to doubts', exam: 'Tests and quizzes', updates: 'Answer keys, results and exam dates', email: 'Email me when I am away and someone writes to me', email_updates: 'Email me new exam updates every morning' }
 
 /** The StudyHub half of the profile page; name, email and password live in ProfilePage. */
 export function StudyProfile() {
@@ -101,7 +103,7 @@ export function StudyProfile() {
             <Input label="Interests, separated by commas" value={interests} onChange={(e) => setInterests(e.target.value)} />
           </div>
           <fieldset className="space-y-2"><legend className="mb-1 font-semibold text-slate-900">Privacy</legend>{check('Let new people send me a message request', data.allow_messages, (v) => set({ allow_messages: v }))}{check('Show me on the leaderboard', data.show_on_leaderboard, (v) => set({ show_on_leaderboard: v }))}</fieldset>
-          <fieldset className="space-y-2"><legend className="mb-1 font-semibold text-slate-900">Notify me about</legend>{Object.entries(PREFS).map(([k, label]) => check(label, data.notification_prefs[k], (v) => set({ notification_prefs: { ...data.notification_prefs, [k]: v } })))}</fieldset>
+          <fieldset className="space-y-2"><legend className="mb-1 font-semibold text-slate-900">Notify me about</legend>{Object.entries(PREFS).filter(([k]) => data.email_ready || !k.startsWith('email')).map(([k, label]) => check(label, data.notification_prefs[k], (v) => set({ notification_prefs: { ...data.notification_prefs, [k]: v } })))}</fieldset>
           <Button type="submit" loading={busy}>Save study profile</Button>
         </form>
       </Card>

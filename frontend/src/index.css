@@ -48,10 +48,10 @@
 
 :root,
 [data-theme="light"] {
-  --page: #ffffff;
+  --page: #f2f5fd;
   --card: #ffffff;
-  --soft: #f1f4fb;
-  --soft-2: #dfe4f1;
+  --soft: #e9eefb;
+  --soft-2: #d8dff0;
   --ink: #141a32;
   --ink-2: #353d5c;
   --muted: #59617f;
@@ -226,7 +226,7 @@ button.omr-option:hover:not(:disabled) { border-color: var(--brand-text); }
 .btn-neon:hover { background: var(--color-brand-600); }
 .btn-ghost-neon { color: var(--ink); border-color: var(--line-strong); }
 .btn-ghost-neon:hover { border-color: var(--brand-text); }
-.neon-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: box-shadow 0.2s, border-color 0.2s; }
+.neon-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; transition: box-shadow 0.2s, border-color 0.2s; }
 .neon-card:hover { border-color: var(--line-strong); box-shadow: var(--lift); }
 .neon-tag { font-size: 0.8rem; font-weight: 600; color: var(--brand-text); background: var(--brand-soft); padding: 2px 10px; border-radius: 6px; }
 .cta-glow { background: var(--card); }
@@ -413,3 +413,24 @@ button.omr-option:hover:not(:disabled) { border-color: var(--brand-text); }
 .print-lesson h2 { break-after: avoid; }
 .print-book .lesson-note { break-inside: avoid; -webkit-print-color-adjust: exact; }
 @page { size: A4; margin: 14mm; }
+
+/* --- App-like pieces for phones ------------------------------------- */
+.chips { display: flex; gap: 0.5rem; overflow-x: auto; margin-inline: -1rem; padding: 2px 1rem; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) { .chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } }
+.chip { flex: none; padding: 0.4rem 0.95rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line-strong); font-weight: 600; color: var(--ink-2); }
+.chip:hover { border-color: var(--brand-text); }
+.chip[aria-pressed="true"] { background: var(--color-brand-500); border-color: var(--color-brand-500); color: #fff; }
+
+.bottom-nav .is-active .pill { background: var(--brand-soft); }
+
+.app-menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: no-preference) { .app-menu[open] { animation: menu-in 0.22s var(--ease); } .alert-card { animation: alert-in 0.25s var(--ease); } }
+@keyframes menu-in { from { transform: translateY(24px); opacity: 0; } }
+@keyframes alert-in { from { transform: translateY(-20px); opacity: 0; } }
+
+.alert-card { display: flex; gap: 0.5rem; align-items: flex-start; width: min(26rem, calc(100vw - 1.5rem)); padding: 0.8rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: 0 14px 34px -12px rgba(10, 14, 34, 0.45); }
+.alert-card.is-leaving { opacity: 0; transition: opacity 0.2s; }
+
+/* iPhones zoom in on fields with smaller text. */
+@media (max-width: 1023px) { input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; } }

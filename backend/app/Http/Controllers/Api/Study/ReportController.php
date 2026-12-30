@@ -15,12 +15,17 @@ use App\Models\Message;
 use App\Models\ProductReview;
 use App\Models\Report;
 use App\Models\User;
+use App\Services\Study\Notifier;
 use Illuminate\Http\Request;
 
 /** Reporting by users, and the moderators' queue. */
 class ReportController extends Controller
 {
     use ApiResponse;
+
+    public function __construct(private readonly Notifier $notifier)
+    {
+    }
 
     private const TYPES = [
         'doubt' => Doubt::class, 'answer' => DoubtAnswer::class, 'post' => CommunityPost::class, 'comment' => Comment::class,
@@ -38,17 +43,21 @@ class ReportController extends Controller
             // Only people in the chat can see, and so report, its messages.
             abort_unless($target->conversation->participants()->where('user_id', $request->user()->id)->exists(), 404);
         }
-        Report::firstOrCreate(
+        $report = Report::firstOrCreate(
             ['reportable_type' => $target->getMorphClass(), 'reportable_id' => $target->id, 'user_id' => $request->user()->id],
             ['reason' => $data['reason'], 'details' => $data['details'] ?? null],
         );
+
+        $report->wasRecentlyCreated && $this->notifier->admins('New report', "Someone reported a {$data['type']}: {$data['reason']}.", '/admin/reports', "report:{$target->getMorphClass()}:{$target->id}");
 
         return $this->success(null, 'Thank you. Our moderators will review this.', 201);
     }
 
     public function contact(Request $request)
     {
-        ContactMessage::create($request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:200', 'subject' => 'required|string|max:200', 'body' => 'required|string|max:5000']));
+        $message = ContactMessage::create($request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:200', 'subject' => 'required|string|max:200', 'body' => 'required|string|max:5000']));
+
+        $this->notifier->admins("Message from {$message->name}", $message->subject, '/admin/inbox', "contact:{$message->id}");
 
         return $this->success(null, 'Message sent. We will reply by email.', 201);
     }

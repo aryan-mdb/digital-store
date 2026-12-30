@@ -6,10 +6,10 @@ use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Notify\Emailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -19,20 +19,20 @@ class PasswordResetController extends Controller
 {
     use ApiResponse;
 
-    public function send(Request $request)
+    public function send(Request $request, Emailer $email)
     {
-        $email = Str::lower(trim($request->validate(['email' => 'required|email|max:255'])['email']));
-        if (app()->isProduction() && in_array(config('mail.default'), ['log', 'array'], true)) {
+        $address = Str::lower(trim($request->validate(['email' => 'required|email|max:255'])['email']));
+        if (! $email->ready()) {
             return $this->error('Password reset by email is not set up yet. Please contact support.', null, 503);
         }
-        $user = User::withTrashed()->where('email', $email)->first();
+        $user = User::withTrashed()->where('email', $address)->first();
         if (! $user) {
             throw ValidationException::withMessages(['email' => 'No account found for this email. Please create an account first.']);
         }
         if ($user->trashed() || ! $user->isActive()) {
             return $this->error('This account is unavailable. Please contact support.', null, 403);
         }
-        $key = 'password-code:'.hash('sha256', $email);
+        $key = 'password-code:'.hash('sha256', $address);
         if (! RateLimiter::attempt($key, 1, fn () => true, 60)) {
             $seconds = max(1, RateLimiter::availableIn($key));
 
@@ -41,15 +41,14 @@ class PasswordResetController extends Controller
 
         $code = (string) random_int(100000, 999999);
         try {
-            Mail::raw('Your '.config('app.name')." password reset code is {$code}. It expires in 5 minutes. Do not share this code.",
-                fn ($message) => $message->to($email)->subject('Your password reset code'));
+            $email->send($address, 'Your password reset code', 'Your '.config('app.name')." password reset code is {$code}. It expires in 5 minutes. Do not share this code.");
         } catch (\Throwable) {
             return $this->error('The email could not be sent. Please try again later.', null, 503); // never log the code
         }
         $id = (string) Str::uuid();
-        DB::table('otp_challenges')->where('expires_at', '<', now())->orWhere('identifier', $email)->delete();
+        DB::table('otp_challenges')->where('expires_at', '<', now())->orWhere('identifier', $address)->delete();
         DB::table('otp_challenges')->insert([
-            'id' => $id, 'channel' => 'email', 'identifier' => $email, 'purpose' => 'reset',
+            'id' => $id, 'channel' => 'email', 'identifier' => $address, 'purpose' => 'reset',
             'code_hash' => Hash::make($code), 'attempts' => 0, 'expires_at' => now()->addMinutes(5),
         ]);
 

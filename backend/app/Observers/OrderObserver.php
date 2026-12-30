@@ -27,8 +27,8 @@ class OrderObserver
     }
 
     /**
-     * Handles an order transitioning to paid later (e.g. crypto payment
-     * confirmed via webhook or status poll).
+     * Handles an order transitioning to paid later (the Razorpay
+     * callback, webhook or status check).
      */
     public function updated(Order $order): void
     {
@@ -36,7 +36,7 @@ class OrderObserver
             $this->referrals->rewardForOrder($order);
             $this->grantAccess($order);
 
-            // Prepaid (Razorpay / crypto) shipped orders enter the delivery
+            // Prepaid (Razorpay) shipped orders enter the delivery
             // pipeline once paid. COD orders already have a "placed" event.
             if ($order->hasShipping() && ! $order->tracking_status) {
                 $order->addTrackingEvent('placed', null, 'Order placed — payment received');

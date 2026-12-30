@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * Simple key/value store for admin-editable settings that shouldn't
@@ -20,5 +22,20 @@ class Setting extends Model
     public static function set(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => (string) $value]);
+    }
+
+    /** A key or password, stored encrypted with APP_KEY. Null when missing or no longer readable. */
+    public static function secret(string $key): ?string
+    {
+        try {
+            return ($value = static::get($key)) ? Crypt::decryptString($value) : null;
+        } catch (DecryptException) {
+            return null;
+        }
+    }
+
+    public static function setSecret(string $key, string $value): void
+    {
+        static::set($key, Crypt::encryptString($value));
     }
 }

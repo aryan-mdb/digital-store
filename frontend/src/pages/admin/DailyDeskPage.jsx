@@ -37,7 +37,7 @@ export default function DailyDeskPage() {
     <div className="space-y-8">
       <PageTitle title="Daily desk" lead="Quizzes publish themselves at midnight. Check here for what needs new questions." />
 
-      {low.length > 0 && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">Running low on new questions: {low.map((e) => e.name).join(', ')}. Once they run out, older questions repeat. <Link to="/admin/questions" className="font-semibold underline">Add questions</Link></p>}
+      {low.length > 0 && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">Running low on new questions: {low.map((e) => e.name).join(', ')}. Once they run out, older questions repeat. <Link to="/admin/questions" className="font-semibold underline">Add questions</Link> or <Link to="/admin/ai" className="font-semibold underline">let the AI write them</Link>.</p>}
 
       <section>
         <h2 className="mb-3 text-lg font-bold text-slate-900">Today’s quizzes</h2>
@@ -74,7 +74,7 @@ export default function DailyDeskPage() {
             <h2 className="text-lg font-bold text-slate-900">News from exam boards</h2>
             {updates.boards.map((b) => <p key={b.name} className="text-slate-600"><a href={b.url} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline">{b.name}</a>: {b.checked_at ? `checked ${ago(b.checked_at)}` : 'its website did not answer. Open it directly for now.'}</p>)}
           </div>
-          <Button size="sm" variant="secondary" loading={busy === 'news'} disabled={!!busy} onClick={() => act('news', () => studyApi.get('/admin/daily-desk', { refresh: 1 }), () => 'Checked')}><RefreshCw className="h-4 w-4" /> Check now</Button>
+          <Button size="sm" variant="secondary" loading={busy === 'news'} disabled={!!busy} onClick={() => act('news', () => studyApi.get('/admin/daily-desk', { refresh: 1 }), () => 'Checking now. New items appear in a minute.')}><RefreshCw className="h-4 w-4" /> Check now</Button>
         </div>
         {updates.items.length > 0 && (
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
@@ -86,7 +86,7 @@ export default function DailyDeskPage() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-sm text-slate-500">Links open the board’s own file. Get the board’s written permission before uploading its papers or PDFs here.</p>
+        <p className="mt-3 text-sm text-slate-500">Links open the board’s own file. Get the board’s written permission before uploading its papers or PDFs here. New updates reach the home page and followers by themselves.</p>
       </section>
     </div>
   )

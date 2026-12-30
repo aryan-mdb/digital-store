@@ -6,7 +6,6 @@ use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\UserResource;
-use App\Models\CryptoPayment;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -38,7 +37,6 @@ class DashboardController extends Controller
 
         $recentOrders = Order::with('user', 'items.product')->latest()->limit(5)->get();
         $recentUsers = User::where('role', User::ROLE_BASIC_USER)->latest()->limit(5)->get();
-        $recentPayments = CryptoPayment::with('order', 'user')->latest()->limit(5)->get();
 
         $bestSelling = Product::query()
             ->select('products.id', 'products.name', 'products.thumbnail')
@@ -65,15 +63,6 @@ class DashboardController extends Controller
             'cards' => $cards,
             'recent_orders' => OrderResource::collection($recentOrders),
             'recent_users' => UserResource::collection($recentUsers),
-            'recent_payments' => $recentPayments->map(fn ($p) => [
-                'id' => $p->id,
-                'order_number' => $p->order?->order_number,
-                'user' => $p->user?->name,
-                'amount' => (float) $p->amount,
-                'cryptocurrency' => $p->cryptocurrency,
-                'status' => $p->status,
-                'created_at' => $p->created_at,
-            ]),
             'best_selling_products' => $bestSelling,
             'sales_by_category' => $salesByCategory,
         ], 'OK');

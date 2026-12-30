@@ -7,11 +7,11 @@ Open **Staff panel → Daily desk** once a day.
 - Every exam with at least 5 questions gets its own quiz each day, made when the first person opens it.
 - An exam with an official pattern gets 10 questions, shared between subjects as in the real paper. Other exams get 5.
 - Unused questions come first. Reasoning and maths questions for the Punjab quiz are made automatically. When other subjects run out, the oldest questions repeat.
-- PSSSB's website is checked for new notices, syllabuses and answer keys when staff open the desk, at most every 6 hours.
+- Eight exam boards are checked about every 2 hours. See [Updates, notifications and AI](UPDATES_NOTIFICATIONS_AI.md).
 
 ## What staff do
 
-- Add questions when the desk says they are running low: **Question bank → Add question** or **Import CSV**. The sample CSV has columns for Hindi, Punjabi (`_pa`) and `source`.
+- Add questions when the desk says they are running low: **Question bank → Add question** or **Import CSV**, or let the AI write them under **AI studio**. The sample CSV has columns for Hindi, Punjabi (`_pa`) and `source`.
 - Add current affairs by hand. They are never made automatically.
 - Press **Make a full mock** for a new 100-question draft, check it under **Tests**, then publish it.
 

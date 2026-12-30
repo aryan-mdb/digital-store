@@ -1,127 +1,85 @@
-import { Bell, Home, LogOut, Menu } from 'lucide-react'
-import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
 import clsx from 'clsx'
-import BrandLogo from '../ui/BrandLogo'
-import ThemeToggle, { iconButton, LanguageSelect } from '../ui/ThemeToggle'
+import { Home, LogOut } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAlerts } from '../../context/AlertsContext'
+import { useAuth } from '../../context/AuthContext'
 import { useI18n } from '../../i18n'
-import useUnread from '../../hooks/useUnread'
 import Avatar from '../study/Avatar'
+import BrandLogo from '../ui/BrandLogo'
+import LanguageButtons from '../ui/LanguageButtons'
+import ThemeToggle, { LanguageSelect } from '../ui/ThemeToggle'
+import BottomNav from './BottomNav'
+import HeaderIcons from './HeaderIcons'
+
+const row = 'flex w-full items-center gap-3 rounded-xl px-3 py-2 font-semibold transition-colors'
+const quiet = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
 
 /**
- * Shared shell for both the user dashboard and the admin panel — a
- * collapsible sidebar of `sections` + a top bar with the signed-in user.
- *
- * sections: Array<{ title?: string, items: Array<{ to, label, icon }> }>
+ * Sidebar on computers, bottom bar on phones, for students and staff.
+ * sections: Array<{ title?, items: Array<{ to, label, icon, end?, badge? }> }>
+ * phoneItems: staff places for the bottom bar; students get the main one.
  */
-export default function DashboardShell({ sections, brandLabel, children }) {
+export default function DashboardShell({ sections, brandLabel, phoneItems, children }) {
   const { user, logout } = useAuth()
   const { t } = useI18n()
-  const unread = useUnread()
+  const alerts = useAlerts()
   const navigate = useNavigate()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const show = useCallback(() => setOpen(true), [])
+  const close = () => setOpen(false)
+  useEffect(() => {
+    if (!open) return undefined
+    const esc = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [open])
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
-  }
-
-  const SidebarContent = (
+  const sidebar = (
     <div className="flex h-full flex-col">
-      <Link
-        to="/"
-        onClick={() => setMobileOpen(false)}
-        className="block px-5 pb-3 pt-4"
-        title="Go to the website"
-      >
-        <BrandLogo />
-        <span className="mt-1 block text-sm text-slate-500">{brandLabel}</span>
-      </Link>
-
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
-        {sections.map((section, idx) => (
-          <div key={idx}>
-            {section.title && (
-              <p className="mb-2 px-2 text-sm font-semibold text-slate-500">
-                {section.title}
-              </p>
-            )}
-            <div className="space-y-1">
-              {section.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    clsx(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-brand-50 text-brand-700'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    )
-                  }
-                >
-                  <item.icon className="h-4 w-4" />
-                  {t(item.label)}
-                  {item.badge && unread[item.badge] > 0 && <span className="ml-auto rounded-full bg-brand-500 px-2 text-xs font-semibold leading-5 text-white">{unread[item.badge]}</span>}
-                </NavLink>
-              ))}
-            </div>
+      <Link to="/" onClick={close} className="block px-5 pb-2 pt-4"><BrandLogo /><span className="mt-0.5 block text-sm text-slate-500">{t(brandLabel)}</span></Link>
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2">
+        {sections.map((section, i) => (
+          <div key={i}>
+            {section.title && <p className="mb-1 px-3 text-sm font-semibold text-slate-500">{t(section.title)}</p>}
+            {section.items.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} onClick={close} className={({ isActive }) => clsx(row, isActive ? 'bg-brand-50 text-brand-700' : quiet)}>
+                <item.icon className="h-[1.15rem] w-[1.15rem] shrink-0" /> {t(item.label)}
+                {item.badge && alerts[item.badge] > 0 && <span className="ml-auto rounded-full bg-[#c5322a] px-2 text-xs font-bold leading-5 text-white">{alerts[item.badge]}</span>}
+              </NavLink>
+            ))}
           </div>
         ))}
       </nav>
-
-      <div className="space-y-1 border-t border-slate-200 px-3 py-4">
-        <Link
-          to="/"
-          onClick={() => setMobileOpen(false)}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-        >
-          <Home className="h-4 w-4" /> {t('Home')}
-        </Link>
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-        >
-          <LogOut className="h-4 w-4" /> {t('Log out')}
-        </button>
+      <div className="border-t border-slate-200 px-3 py-3">
+        <div className="mb-2 flex items-center lg:hidden"><LanguageButtons /><ThemeToggle /></div>
+        <Link to="/" onClick={close} className={`${row} ${quiet}`}><Home className="h-[1.15rem] w-[1.15rem]" /> {t('Home')}</Link>
+        <button type="button" onClick={() => logout().then(() => navigate('/login'))} className={`${row} ${quiet}`}><LogOut className="h-[1.15rem] w-[1.15rem]" /> {t('Log out')}</button>
       </div>
     </div>
   )
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="bg-white sticky top-0 hidden h-screen w-60 border-r border-slate-200 shrink-0 lg:block">{SidebarContent}</aside>
-
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="bg-white w-64">{SidebarContent}</div>
-          <div className="flex-1 bg-black/50" onClick={() => setMobileOpen(false)} />
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-slate-200 bg-white lg:block">{sidebar}</aside>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end lg:hidden" role="dialog" aria-modal="true" aria-label={t('Menu')}>
+          <button type="button" className="flex-1 bg-black/50" onClick={close} aria-label={t('Close')} />
+          <div className="w-72 max-w-[85vw] bg-white">{sidebar}</div>
         </div>
       )}
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-          <button aria-label="Open menu" className="rounded-lg p-1.5 hover:bg-slate-100 lg:hidden" onClick={() => setMobileOpen(true)}>
-            <Menu className="h-5 w-5" />
-          </button>
-          <div className="flex-1" />
-          <div className="flex items-center gap-1">
-            <LanguageSelect />
-            <ThemeToggle />
-            <Link to="/dashboard/notifications" className={iconButton} aria-label={`Notifications, ${unread.notifications} unread`}>
-              <Bell className="h-5 w-5" />
-              {unread.notifications > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--card)] bg-[#c5322a]" />}
-            </Link>
-            <span className="ml-2 hidden max-w-40 truncate text-sm font-medium text-slate-900 sm:block">{user?.name}</span>
-            <Avatar user={user} className="ml-2" />
+        <header className="sticky top-0 z-30 flex h-14 items-center border-b border-slate-200 bg-white px-4 sm:px-6">
+          <Link to="/" className="lg:hidden" aria-label="StudyHub"><BrandLogo /></Link>
+          <div className="ml-auto flex items-center">
+            <span className="hidden lg:contents"><LanguageSelect /><ThemeToggle /></span>
+            <HeaderIcons />
+            <Link to={user?.role === 'admin' ? '/admin/settings' : '/dashboard/profile'} className="ml-2 flex items-center gap-2" aria-label={t('Profile')}><span className="hidden max-w-40 truncate font-semibold text-slate-900 sm:block">{user?.name}</span><Avatar user={user} /></Link>
           </div>
         </header>
-
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">{children}</main>
       </div>
+      <BottomNav {...(phoneItems && { items: phoneItems, onMenu: show })} />
     </div>
   )
 }

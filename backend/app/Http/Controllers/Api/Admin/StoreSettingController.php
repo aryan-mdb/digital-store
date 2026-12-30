@@ -9,7 +9,7 @@ use App\Services\StoreSettings;
 use Illuminate\Http\Request;
 
 /**
- * Admin toggles for payment methods (Razorpay / COD / Crypto) and the
+ * Admin toggles for payment methods (Razorpay / COD) and the
  * WhatsApp chat button.
  */
 class StoreSettingController extends Controller
@@ -31,7 +31,6 @@ class StoreSettingController extends Controller
             'payment_methods' => ['sometimes', 'array'],
             'payment_methods.razorpay' => ['sometimes', 'boolean'],
             'payment_methods.cod' => ['sometimes', 'boolean'],
-            'payment_methods.crypto' => ['sometimes', 'boolean'],
             'whatsapp_enabled' => ['sometimes', 'boolean'],
             'whatsapp_number' => ['sometimes', 'nullable', 'string', 'regex:/^[0-9+\-\s]{0,20}$/'],
             'whatsapp_message' => ['sometimes', 'nullable', 'string', 'max:500'],

@@ -1,8 +1,17 @@
 <?php
 
+use App\Jobs\RefreshBoard;
+use App\Jobs\SendMorningEmails;
+use App\Jobs\WriteDraft;
+use App\Models\AiDraft;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Slider;
+use App\Services\Ai\Claude;
+use App\Services\Ai\Writer;
+use App\Services\Study\OfficialUpdates;
+use App\Services\Study\Progress;
 use App\Support\ImageOptimizer;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -63,3 +72,33 @@ Artisan::command('store:repair-catalog {--dry-run}', function () {
 
     $this->info(($dry ? 'Would fix ' : 'Fixed ').$mistaken->count().' product(s).');
 })->purpose('Shrink stored images and turn image "download files" into physical products');
+
+/*
+ * Everything the site does by itself. scripts/start.sh runs this every 15 minutes while the
+ * server is awake; each job decides whether it is due, so running it more often does no harm.
+ */
+Artisan::command('study:tick', function (Claude $ai, Writer $writer) {
+    foreach (OfficialUpdates::boards() as $board) {
+        RefreshBoard::dispatch($board);
+    }
+
+    // Once a day: true only for the first call after the given hour in India.
+    $today = Progress::today()->toDateString();
+    $due = function (string $name, int $hour) use ($today) {
+        if (now(Progress::TZ)->hour < $hour || Setting::get("last_{$name}") === $today) {
+            return false;
+        }
+        Setting::set("last_{$name}", $today);
+
+        return true;
+    };
+
+    if ($due('morning_emails', 7)) {
+        SendMorningEmails::dispatch();
+    }
+
+    $mode = Setting::get('ai_daily', 'off');
+    if ($mode !== 'off' && $ai->ready() && $due('ai_questions', 4) && $input = $writer->mostNeeded()) {
+        WriteDraft::dispatch(AiDraft::create(['kind' => 'questions', 'status' => 'working', 'input' => $input])->id, $mode === 'publish');
+    }
+})->purpose('Check exam boards, send morning emails and write daily questions when due');

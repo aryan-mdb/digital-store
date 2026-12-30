@@ -14,9 +14,13 @@ use App\Observers\OrderObserver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -53,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
             'doubt' => Doubt::class, 'answer' => DoubtAnswer::class, 'post' => CommunityPost::class, 'comment' => Comment::class,
             'message' => Message::class, 'community' => Community::class, 'review' => ProductReview::class,
         ]);
+
+        // Email over HTTPS with a key saved in the admin panel (App\Services\Notify\Emailer).
+        Mail::extend('brevo', fn (array $config) => (new BrevoTransportFactory(client: HttpClient::create(['timeout' => 15])))->create(new Dsn('brevo+api', 'default', $config['key'])));
 
         Order::observe(OrderObserver::class);
 

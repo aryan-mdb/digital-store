@@ -123,8 +123,8 @@ class StudyShopTest extends TestCase
         Order::findOrFail($id)->update(['razorpay_order_id' => 'order_x']);
         $this->postJson("/api/payments/razorpay/{$id}/reconcile")->assertStatus(502);
 
-        config(['services.razorpay' => [], 'crypto.now_payments.api_key' => null]);
-        $this->getJson('/api/site-settings')->assertJsonPath('data.payment_methods.razorpay', false)->assertJsonPath('data.payment_methods.crypto', false);
+        config(['services.razorpay' => []]);
+        $this->getJson('/api/site-settings')->assertJsonPath('data.payment_methods.razorpay', false)->assertJsonMissingPath('data.payment_methods.crypto');
     }
 
     public function test_only_buyers_can_open_a_file_and_it_is_watermarked(): void

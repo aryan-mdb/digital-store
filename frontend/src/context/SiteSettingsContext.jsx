@@ -5,7 +5,7 @@ const SiteSettingsContext = createContext(null)
 
 const FALLBACK = {
   // Nothing is offered until the server says what is switched on.
-  payment_methods: { razorpay: false, cod: false, crypto: false },
+  payment_methods: { razorpay: false, cod: false },
   razorpay_key_id: null,
   whatsapp: { enabled: false, number: '', message: '' },
 }

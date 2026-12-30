@@ -26,7 +26,7 @@ class OrderService
         User $user,
         Product $product,
         bool $useWallet = false,
-        string $paymentMethod = Order::METHOD_CRYPTO,
+        string $paymentMethod = Order::METHOD_RAZORPAY,
         array $shipping = [],
     ): Order {
         return $this->createForProducts($user, collect([$product]), $useWallet, $paymentMethod, $shipping);
@@ -39,8 +39,7 @@ class OrderService
      * A coupon is applied first, then (if $useWallet) as much wallet balance
      * as possible. When nothing is left to pay, the order completes at once.
      *
-     * $paymentMethod is one of Order::METHOD_CRYPTO / METHOD_RAZORPAY /
-     * METHOD_COD; $shipping is the delivery address (required by the
+     * $paymentMethod is one of Order::METHOD_RAZORPAY / METHOD_COD; $shipping is the delivery address (required by the
      * controller for shipped products).
      *
      * @param  \Illuminate\Support\Collection<int, Product>  $products
@@ -49,7 +48,7 @@ class OrderService
         User $user,
         Collection $products,
         bool $useWallet = false,
-        string $paymentMethod = Order::METHOD_CRYPTO,
+        string $paymentMethod = Order::METHOD_RAZORPAY,
         array $shipping = [],
         ?string $couponCode = null,
     ): Order {
@@ -128,7 +127,7 @@ class OrderService
 
     /**
      * Full refund: card/UPI money goes back through Razorpay, wallet money to
-     * the wallet, and access to the products ends. COD and crypto payments
+     * the wallet, and access to the products ends. COD payments
      * must be returned by hand, so only the record is made for those.
      */
     public function refund(Order $order, string $reason): Order

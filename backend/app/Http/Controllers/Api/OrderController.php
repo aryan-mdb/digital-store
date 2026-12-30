@@ -29,7 +29,7 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->orders()
-            ->with('items.product', 'cryptoPayment')
+            ->with('items.product')
             ->latest()
             ->paginate(min(100, max(1, $request->integer('per_page', 10))));
 
@@ -40,7 +40,7 @@ class OrderController extends Controller
     {
         $this->authorize('view', $order);
 
-        $order->load('items.product', 'cryptoPayment', 'user', 'trackingEvents');
+        $order->load('items.product', 'user', 'trackingEvents');
 
         return $this->success(new OrderResource($order), 'OK');
     }
@@ -57,7 +57,7 @@ class OrderController extends Controller
         ]);
 
         $products = Product::findOrFail($request->input('product_ids') ?? [$request->integer('product_id')]);
-        $method = $request->string('payment_method', Order::METHOD_CRYPTO)->toString();
+        $method = $request->string('payment_method', Order::METHOD_RAZORPAY)->toString();
         $isPhysical = $products->contains(fn ($p) => $p->isPhysical());
         $isFree = $products->sum(fn ($p) => (float) $p->price) <= 0;
 
@@ -102,8 +102,7 @@ class OrderController extends Controller
             $order->payment_method === Order::METHOD_FREE => 'Added to your library.',
             $order->isPaid() => 'Order placed and paid using your wallet balance.',
             $method === Order::METHOD_COD => 'Order placed! Pay in cash when it is delivered.',
-            $method === Order::METHOD_RAZORPAY => 'Order created. Complete the payment with Razorpay.',
-            default => 'Order created successfully. Proceed to crypto payment.',
+            default => 'Order created. Complete the payment with Razorpay.',
         };
 
         return $this->success(new OrderResource($order), $message, 201);

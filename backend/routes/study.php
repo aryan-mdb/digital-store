@@ -2,6 +2,8 @@
 
 /* StudyHub routes. Loaded by api.php, so everything here is under /api. */
 
+use App\Http\Controllers\Api\Admin\AiController;
+use App\Http\Controllers\Api\Admin\ConnectionController;
 use App\Http\Controllers\Api\Admin\StudyAdminController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\Study\AccountController;
@@ -11,6 +13,8 @@ use App\Http\Controllers\Api\Study\CommunityController;
 use App\Http\Controllers\Api\Study\DoubtController;
 use App\Http\Controllers\Api\Study\ExamController;
 use App\Http\Controllers\Api\Study\LibraryController;
+use App\Http\Controllers\Api\Study\NewsController;
+use App\Http\Controllers\Api\Study\PushController;
 use App\Http\Controllers\Api\Study\ReportController;
 use App\Http\Controllers\Api\Study\ShopController;
 use App\Http\Controllers\Api\Study\StaffExamController;
@@ -19,6 +23,13 @@ use Illuminate\Support\Facades\Route;
 // Public
 Route::get('/products/{product}/reviews', [ShopController::class, 'reviews'])->whereNumber('product');
 Route::get('/products/{product}/preview', [ShopController::class, 'preview'])->whereNumber('product')->middleware('throttle:20,1,products-preview:');
+Route::get('/updates', [NewsController::class, 'updates']);
+Route::get('/lessons', [NewsController::class, 'lessons']);
+Route::get('/lessons/{lesson:slug}', [NewsController::class, 'lesson']);
+Route::get('/lessons/{lesson:slug}/pdf', [NewsController::class, 'pdf'])->middleware('throttle:10,1,lessons-pdf:');
+Route::get('/push/key', [PushController::class, 'key']);
+Route::post('/push/subscribe', [PushController::class, 'subscribe'])->middleware('throttle:20,1,push-subscribe:'); // visitors may follow exam news too
+Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1,push-unsubscribe:');
 Route::get('/offers', [ClassroomController::class, 'offers']);
 Route::get('/classes', [ClassroomController::class, 'classes']);
 Route::get('/classes/{class}', [ClassroomController::class, 'show'])->whereNumber('class');
@@ -53,6 +64,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::delete('/study/tasks/{task}', [AccountController::class, 'deleteTask']);
     Route::get('/notifications', [AccountController::class, 'notifications']);
     Route::post('/notifications/read', [AccountController::class, 'readNotifications']);
+
+    Route::post('/push/test', [PushController::class, 'test'])->middleware('throttle:5,1,push-test:');
 
     Route::get('/library', [LibraryController::class, 'index']);
     Route::get('/library/{product}', [LibraryController::class, 'show'])->whereNumber('product');
@@ -144,6 +157,19 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active'])->group(function (
     });
     Route::middleware('role:admin')->group(function () {
         Route::post('/categories/{category}/pattern-mock', [StaffExamController::class, 'patternMock'])->whereNumber('category')->middleware('throttle:10,1,pattern-mock:');
+        Route::get('/ai', [AiController::class, 'index']);
+        Route::post('/ai/questions', [AiController::class, 'questions'])->middleware('throttle:20,60,ai-write:');
+        Route::post('/ai/lessons', [AiController::class, 'lesson'])->middleware('throttle:20,60,ai-write:');
+        Route::put('/ai/daily', [AiController::class, 'daily']);
+        Route::get('/ai/drafts/{draft}', [AiController::class, 'draft']);
+        Route::post('/ai/drafts/{draft}/publish', [AiController::class, 'publish']);
+        Route::delete('/ai/drafts/{draft}', [AiController::class, 'discard']);
+        Route::delete('/lessons/{lesson}', [AiController::class, 'deleteLesson'])->whereNumber('lesson');
+        Route::get('/connections', [ConnectionController::class, 'show']);
+        Route::put('/connections/ai', [ConnectionController::class, 'ai'])->middleware('throttle:10,1,connections:');
+        Route::put('/connections/mail', [ConnectionController::class, 'mail'])->middleware('throttle:10,1,connections:');
+        Route::delete('/connections/{name}', [ConnectionController::class, 'remove'])->whereIn('name', ['ai', 'mail']);
+
         Route::get('/coupons', [StudyAdminController::class, 'coupons']);
         Route::post('/coupons', [StudyAdminController::class, 'saveCoupon']);
         Route::put('/coupons/{coupon}', [StudyAdminController::class, 'saveCoupon']);

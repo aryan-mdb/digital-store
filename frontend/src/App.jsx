@@ -17,11 +17,9 @@ import RegisterPage from './pages/auth/RegisterPage'
 import UserDashboardHome from './pages/user/UserDashboardHome'
 import OrdersPage from './pages/user/OrdersPage'
 import OrderDetailsPage from './pages/user/OrderDetailsPage'
-import PaymentsPage from './pages/user/PaymentsPage'
 import ProfilePage from './pages/user/ProfilePage'
 import WalletPage from './pages/user/WalletPage'
 import ReferralPage from './pages/user/ReferralPage'
-import CryptoPaymentPage from './pages/user/CryptoPaymentPage'
 import CheckoutPage from './pages/user/CheckoutPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import { ContactPage, InfoPage } from './pages/public/InfoPages'
@@ -30,6 +28,7 @@ import AttemptPage from './pages/study/AttemptPage'
 import { DoubtPage, DoubtsPage } from './pages/study/DoubtsPages'
 import { CommunitiesPage, CommunityPage } from './pages/study/CommunityPages'
 import { LibraryPage, ReaderPage, WishlistPage } from './pages/study/LibraryPages'
+import UpdatesPage from './pages/study/UpdatesPage'
 import MessagesPage from './pages/study/MessagesPage'
 import CartPage from './pages/study/CartPage'
 import { NotificationsPage, PlannerPage } from './pages/study/AccountPages'
@@ -41,14 +40,14 @@ const LearnPage = learn('LearnPage')
 const CoursePage = learn('CoursePage')
 const LessonPage = learn('LessonPage')
 const CoursePrintPage = learn('CoursePrintPage')
+const AddedLessonPage = learn('AddedLessonPage')
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'))
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
-const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'))
-const AdminTransactionsPage = lazy(() => import('./pages/admin/AdminTransactionsPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+const AiStudioPage = lazy(() => import('./pages/admin/AiStudioPage'))
 const DailyDeskPage = lazy(() => import('./pages/admin/DailyDeskPage'))
 const ExamsAdminPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.ExamsAdminPage })))
 const QuestionsPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.QuestionsPage })))
@@ -78,6 +77,8 @@ function App() {
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/learn/:course" element={<CoursePage />} />
         <Route path="/learn/:course/:lesson" element={<LessonPage />} />
+        <Route path="/lessons/:slug" element={<AddedLessonPage />} />
+        <Route path="/updates" element={<UpdatesPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />
@@ -122,8 +123,6 @@ function App() {
             <Route path="/dashboard/wishlist" element={<WishlistPage />} />
             <Route path="/dashboard/orders" element={<OrdersPage />} />
             <Route path="/dashboard/orders/:orderId" element={<OrderDetailsPage />} />
-            <Route path="/dashboard/payments" element={<PaymentsPage />} />
-            <Route path="/dashboard/payments/:orderId" element={<CryptoPaymentPage />} />
             <Route path="/dashboard/wallet" element={<WalletPage />} />
             <Route path="/dashboard/refer-earn" element={<ReferralPage />} />
             <Route path="/dashboard/profile" element={<ProfilePage />} />
@@ -144,10 +143,9 @@ function App() {
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/ai" element={<AiStudioPage />} />
             <Route path="/admin/categories" element={<AdminCategoriesPage />} />
             <Route path="/admin/orders" element={<AdminOrdersPage />} />
-            <Route path="/admin/payments" element={<AdminPaymentsPage />} />
-            <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/coupons" element={<CouponsPage />} />
             <Route path="/admin/revenue" element={<RevenuePage />} />

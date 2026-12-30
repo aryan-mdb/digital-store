@@ -107,15 +107,6 @@ export default function OrderDetailsPage() {
         </div>
       </div>
 
-      {pending && order.payment_method === 'crypto' && (
-        <Card className="flex items-center justify-between p-4">
-          <p className="text-sm text-slate-600">This order is awaiting crypto payment.</p>
-          <Link to={`/dashboard/payments/${order.id}`}>
-            <Button size="sm">Pay Now</Button>
-          </Link>
-        </Card>
-      )}
-
       {pending && order.payment_method === 'razorpay' && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-sm text-slate-600">Payment for this order is not complete yet.</p>

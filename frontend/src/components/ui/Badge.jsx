@@ -35,7 +35,6 @@ const statusPalette = {
 export const PAYMENT_METHOD_LABELS = {
   razorpay: 'Razorpay',
   cod: 'Cash on Delivery',
-  crypto: 'Crypto',
   wallet: 'Wallet',
   free: 'Free',
 }

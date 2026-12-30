@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Banknote, Bitcoin, CheckCircle2, CreditCard, Lock, MapPin, ShieldCheck, WalletCards } from 'lucide-react'
+import { Banknote, CheckCircle2, CreditCard, Lock, MapPin, ShieldCheck, WalletCards } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -23,7 +23,6 @@ const ADDRESS_KEY = 'last_shipping_address'
 const METHODS = [
   { key: 'razorpay', title: 'Pay Online', desc: 'UPI, cards, netbanking & wallets via Razorpay', icon: CreditCard },
   { key: 'cod', title: 'Cash on Delivery', desc: 'Pay in cash when your order arrives', icon: Banknote, physicalOnly: true },
-  { key: 'crypto', title: 'Cryptocurrency', desc: 'Pay with USDT and other coins', icon: Bitcoin },
 ]
 
 function loadSavedAddress() {
@@ -87,7 +86,7 @@ export default function CheckoutPage() {
       const { data: order } = await orderService.create({
         productId: product.id,
         useWallet,
-        paymentMethod: method || 'crypto',
+        paymentMethod: method || 'razorpay',
         shipping: isPhysical ? shipping : undefined,
       })
 
@@ -97,7 +96,7 @@ export default function CheckoutPage() {
       } else if (order.payment_method === 'cod') {
         toast.success('Order placed! Pay in cash on delivery.')
         navigate(`/dashboard/orders/${order.id}`)
-      } else if (order.payment_method === 'razorpay') {
+      } else {
         try {
           const result = await payWithRazorpay(order.id)
           if (result.status === 'paid') toast.success('Payment successful!')
@@ -106,8 +105,6 @@ export default function CheckoutPage() {
           toast.error(err?.response ? apiErrorMessage(err) : err.message)
         }
         navigate(`/dashboard/orders/${order.id}`)
-      } else {
-        navigate(`/dashboard/payments/${order.id}`)
       }
     } catch (error) {
       toast.error(apiErrorMessage(error))

@@ -3,18 +3,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { LinkButton, LoadError, page, PageTitle, Skeletons } from '../../components/study/bits'
 import LessonPlayer from '../../components/study/LessonPlayer'
+import LanguageButtons from '../../components/ui/LanguageButtons'
 import { COURSES } from '../../data/learn'
+import useLoad from '../../hooks/useLoad'
 import usePageMeta from '../../hooks/usePageMeta'
 import { InLanguage, useI18n } from '../../i18n'
+import { lessonPdf, studyApi } from '../../services/studyService'
 
-const LANGS = [['en', 'English'], ['hi', 'हिंदी'], ['pa', 'ਪੰਜਾਬੀ']]
 const LEVELS = { 1: 'Basic', 2: 'Medium', 3: 'Advanced' }
 const DONE = 'studyhub_lessons_done'
 const readDone = () => { try { return JSON.parse(localStorage.getItem(DONE)) ?? [] } catch { return [] } }
 const markDone = (key) => { const all = readDone(); if (!all.includes(key)) localStorage.setItem(DONE, JSON.stringify([...all, key])) }
 
 /** Picks the reader's language from [English, Hindi, Punjabi]. A plain string is the same in all three. */
-function usePick() {
+export function usePick() {
   const { lang } = useI18n()
   return useCallback((x) => (typeof x === 'string' ? x : x[{ en: 0, hi: 1, pa: 2 }[lang] ?? 0]), [lang])
 }
@@ -29,15 +31,6 @@ function useCourse(id) {
     return () => { live = false }
   }, [id])
   return state.id === id ? state : {}
-}
-
-export function LanguageButtons() {
-  const { lang, setLang, t } = useI18n()
-  return (
-    <div role="group" aria-label={t('Language')} className="inline-flex rounded-[10px] border border-slate-300 bg-white p-1">
-      {LANGS.map(([code, name]) => <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)} className={`rounded-lg px-3 py-1.5 font-semibold ${lang === code ? 'bg-brand-500 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{name}</button>)}
-    </div>
-  )
 }
 
 export function CourseGrid() {
@@ -66,7 +59,48 @@ export function LearnPage() {
     <div className={page}>
       <PageTitle title={t('Learn from basic to exam level')} lead={t('Watch, read, then test yourself. Every lesson is free.')} action={<LanguageButtons />} />
       <CourseGrid />
+      <AddedLessons />
     </div>
+  )
+}
+
+/** Lessons that staff made in the AI studio, newest first. */
+function AddedLessons() {
+  const { t } = useI18n()
+  const pick = usePick()
+  const { data } = useLoad(() => studyApi.get('/lessons'), [])
+  const done = readDone()
+  if (!data?.length) return null
+  return (
+    <section className="mt-8">
+      <h2 className="mb-3 text-2xl font-bold text-slate-900">{t('New lessons')}</h2>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {data.map((l) => <li key={l.id}><Link to={`/lessons/${l.slug}`} className="neon-card flex items-center gap-4 p-4"><span className="min-w-0 flex-1"><b className="block font-display text-lg leading-snug text-slate-900">{pick(l.title)}</b><span className="text-slate-500">{t(l.subject)} · {t(LEVELS[l.level])}</span></span>{done.includes(`new/${l.slug}`) ? <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" aria-label={t('Done')} /> : <ArrowRight className="h-5 w-5 shrink-0 text-brand-600" />}</Link></li>)}
+      </ul>
+    </section>
+  )
+}
+
+export function AddedLessonPage() {
+  const { slug } = useParams()
+  const { t, lang } = useI18n()
+  const pick = usePick()
+  const { data: lesson, error, status, reload } = useLoad(() => studyApi.get(`/lessons/${slug}`), [slug])
+  usePageMeta(lesson && pick(lesson.title))
+  const finish = useCallback(() => markDone(`new/${slug}`), [slug])
+  if (error) return <div className={page}><LoadError message={status === 404 ? t('This lesson does not exist.') : error} onRetry={reload} /></div>
+  if (!lesson) return <div className={page}><Skeletons count={1} className="h-96" grid="" /></div>
+  return (
+    <article className={`${page} max-w-4xl`}>
+      <Link to="/learn" className="mb-3 inline-flex items-center gap-1 font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" /> {t('All courses')}</Link>
+      <PageTitle title={pick(lesson.title)} lead={`${t(lesson.subject)} · ${t(LEVELS[lesson.level])}`} action={<LanguageButtons />} />
+      <LessonPlayer key={`${lesson.id}-${lang}`} lesson={lesson} color="#1f3dbb" pick={pick} onEnd={finish} />
+      <a href={lessonPdf(lesson.slug, lang)} className="btn-ghost-neon mt-5"><Download className="h-4 w-4" /> {t('Download notes (PDF)')}</a>
+      <h2 className="mb-3 mt-8 text-2xl font-bold text-slate-900">{t('Read the notes')}</h2>
+      <div className="space-y-4"><Notes lesson={lesson} /></div>
+      <Quiz key={lesson.id} quiz={lesson.quiz} onDone={finish} />
+      <p className="mt-6 text-sm text-slate-500">{t('Written with AI and checked by our team. Found a mistake? Tell us on the contact page.')}</p>
+    </article>
   )
 }
 
@@ -100,14 +134,14 @@ export function CoursePage() {
 }
 
 /** The written notes of one lesson, on the page and in the PDF. */
-function Notes({ lesson }) {
+export function Notes({ lesson }) {
   const { t } = useI18n()
   const pick = usePick()
   return lesson.slides.map((s, i) => (
     <section key={i} className="lesson-note rounded-[14px] border border-slate-200 bg-white p-4 sm:p-6">
       <h3 className="flex items-center gap-3 text-xl font-bold text-slate-900"><span className="text-3xl" aria-hidden>{s.a}</span> {pick(s.h)}</h3>
       <div className="mt-3 space-y-2.5 text-lg leading-relaxed text-slate-700">{s.l.map((l, j) => <p key={j}>{pick(l)}</p>)}</div>
-      {s.x && <div className="mt-4 rounded-lg bg-slate-100 p-4"><b className="mb-1 block text-sm text-slate-600">{t('Example')}</b>{s.x.map((x) => <p key={x} className="font-display text-lg font-semibold text-slate-900">{x}</p>)}</div>}
+      {s.x?.length > 0 && <div className="mt-4 rounded-lg bg-slate-100 p-4"><b className="mb-1 block text-sm text-slate-600">{t('Example')}</b>{s.x.map((x, j) => <p key={j} className="font-display text-lg font-semibold text-slate-900">{pick(x)}</p>)}</div>}
       {s.k && <p className="mt-4 flex gap-2.5 rounded-lg bg-[#ffe14d] p-4 font-semibold text-[#141a32]"><Lightbulb className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> <span><span className="sr-only">{t('Remember')}: </span>{pick(s.k)}</span></p>}
     </section>
   ))

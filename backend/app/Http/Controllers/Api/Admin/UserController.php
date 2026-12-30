@@ -49,7 +49,7 @@ class UserController extends Controller
 
     public function orders(Request $request, User $user)
     {
-        $orders = $user->orders()->with('items.product', 'cryptoPayment')->latest()
+        $orders = $user->orders()->with('items.product')->latest()
             ->paginate($request->integer('per_page', 10));
 
         return $this->success($orders->through(fn ($o) => new OrderResource($o)), 'OK');

@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, FileQuestion, Flag, FolderTree, Inbox, LayoutDashboard, ListChecks, MessageCircle, Package, Percent, Receipt, ScrollText, Settings, ShoppingBag, TrendingUp, Users, Wallet } from 'lucide-react'
+import { Bell, CalendarCheck, FileQuestion, Flag, FolderTree, Inbox, LayoutDashboard, ListChecks, MessageCircle, Package, Percent, ScrollText, Settings, ShoppingBag, Sparkles, TrendingUp, Users } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
 import DashboardShell from '../components/layout/DashboardShell'
 import { useAuth } from '../context/AuthContext'
@@ -9,6 +9,7 @@ const sections = [
   {
     title: 'Content',
     items: [
+      { to: '/admin/ai', label: 'AI studio', icon: Sparkles, needs: admin },
       { to: '/admin/daily', label: 'Daily desk', icon: CalendarCheck, needs: 'exams.manage' },
       { to: '/admin/products', label: 'Products', icon: Package, needs: 'products.manage' },
       { to: '/admin/categories', label: 'Exam categories', icon: FolderTree, needs: admin },
@@ -21,8 +22,6 @@ const sections = [
     items: [
       { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, needs: admin },
       { to: '/admin/coupons', label: 'Coupons', icon: Percent, needs: admin },
-      { to: '/admin/payments', label: 'Crypto payments', icon: Wallet, needs: admin },
-      { to: '/admin/transactions', label: 'Transactions', icon: Receipt, needs: admin },
     ],
   },
   {
@@ -31,22 +30,26 @@ const sections = [
       { to: '/admin/users', label: 'Users and roles', icon: Users, needs: admin },
       { to: '/admin/reports', label: 'Reports', icon: Flag, needs: 'moderation.manage' },
       { to: '/admin/inbox', label: 'Contact inbox', icon: Inbox, needs: admin },
-      { to: '/dashboard/messages', label: 'Messages', icon: MessageCircle },
+      { to: '/dashboard/messages', label: 'Messages', icon: MessageCircle, badge: 'chats' },
       { to: '/dashboard/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
     ],
   },
   { title: 'System', items: [{ to: '/admin/audit', label: 'Audit log', icon: ScrollText, needs: admin }, { to: '/admin/settings', label: 'Settings', icon: Settings, needs: admin }] },
 ]
 
+const PHONE = [['/admin', 'Dashboard', LayoutDashboard, null, admin], ['/admin/ai', 'AI studio', Sparkles, null, admin], ['/admin/daily', 'Daily desk', CalendarCheck, null, 'exams.manage'], ['/admin/products', 'Products', Package, null, 'products.manage'], ['/admin/reports', 'Reports', Flag, null, 'moderation.manage']]
+const CHAT = ['/dashboard/messages', 'Chat', MessageCircle, 'chats']
+
 export const can = (user, need) => !need || user?.role === 'admin' || (need !== admin && user?.permissions?.includes(need))
 
 export default function AdminLayout() {
   const { user } = useAuth()
   const visible = sections.map((s) => ({ ...s, items: s.items.filter((i) => can(user, i.needs)) })).filter((s) => s.items.length)
+  const phone = [...PHONE.filter((i) => can(user, i[4])).slice(0, 3), CHAT]
   const back = user?.role === 'admin' ? [] : [{ items: [{ to: '/dashboard', label: 'My study', icon: LayoutDashboard, end: true }] }]
 
   return (
-    <DashboardShell sections={[...visible, ...back]} brandLabel={user?.role === 'admin' ? 'Admin panel' : 'Staff panel'}>
+    <DashboardShell phoneItems={phone} sections={[...visible, ...back]} brandLabel={user?.role === 'admin' ? 'Admin panel' : 'Staff panel'}>
       <Outlet />
     </DashboardShell>
   )

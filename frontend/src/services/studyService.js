@@ -22,6 +22,9 @@ export const studyApi = {
   },
 }
 
+/** A lesson made in the admin panel, as a PDF in the reader's language. */
+export const lessonPdf = (slug, lang) => `${api.defaults.baseURL}/lessons/${slug}/pdf?lang=${lang}`
+
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

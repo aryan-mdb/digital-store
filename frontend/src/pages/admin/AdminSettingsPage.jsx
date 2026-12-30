@@ -1,7 +1,8 @@
 import clsx from 'clsx'
-import { AlertTriangle, Banknote, Bitcoin, CheckCircle2, CreditCard, Gift, MessageCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CreditCard, Gift, MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import Connections from '../../components/admin/Connections'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -106,6 +107,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
+      <Connections />
 
       <Card className="p-6">
         <h2 className="mb-1 flex items-center gap-2 font-semibold text-slate-900">
@@ -132,22 +134,6 @@ export default function AdminSettingsPage() {
                 }}
               />
             </MethodRow>
-            <MethodRow
-              icon={Banknote}
-              title="Cash on Delivery"
-              desc="Customer pays in cash when the order is delivered"
-              checked={store.payment_methods.cod}
-              disabled={savingStore}
-              onChange={(v) => saveStore({ payment_methods: { cod: v } })}
-            />
-            <MethodRow
-              icon={Bitcoin}
-              title="Cryptocurrency"
-              desc="USDT and other coins via NOWPayments"
-              checked={store.payment_methods.crypto}
-              disabled={savingStore}
-              onChange={(v) => saveStore({ payment_methods: { crypto: v } })}
-            />
           </div>
         )}
       </Card>

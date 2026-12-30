@@ -51,7 +51,6 @@ class OrderResource extends JsonResource
                 ])),
             ] : null,
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
-            'crypto_payment' => new CryptoPaymentResource($this->whenLoaded('cryptoPayment')),
             'created_at' => $this->created_at,
         ];
     }
