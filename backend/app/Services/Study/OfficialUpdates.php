@@ -3,6 +3,7 @@
 namespace App\Services\Study;
 
 use App\Models\Setting;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
@@ -69,10 +70,11 @@ class OfficialUpdates
         return array_reverse(array_values($found));
     }
 
-    public function latest(int $limit = 40): array
+    public function latest(int $limit = 15): array
     {
         return [
-            'items' => DB::table('official_updates')->orderByDesc('id')->limit($limit)->get(['id', 'board', 'title', 'url', 'found_at']),
+            'items' => DB::table('official_updates')->orderByDesc('id')->limit($limit)->get(['id', 'board', 'title', 'url', 'found_at'])
+                ->map(fn ($u) => [...(array) $u, 'found_at' => Carbon::parse($u->found_at, 'UTC')->toIso8601String()]), // with its time zone, or browsers read it as local time
             'boards' => collect(self::BOARDS)->map(fn ($home, $name) => ['name' => $name, 'url' => $home, 'checked_at' => Setting::get("official_updates_ok_{$name}")])->values(),
         ];
     }

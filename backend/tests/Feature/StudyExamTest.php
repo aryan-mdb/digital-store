@@ -269,6 +269,7 @@ class StudyExamTest extends TestCase
         $this->postJson("/api/admin/categories/{$punjab->id}/pattern-mock")->assertStatus(403);
         $desk = $this->actingAs($this->admin)->getJson('/api/admin/daily-desk')->assertOk()->json('data');
         $this->assertSame(['Syllabus for the post of Clerk 2027'], array_column($desk['updates']['items'], 'title'));
+        $this->assertStringEndsWith('+00:00', $desk['updates']['items'][0]['found_at']);
         $row = collect($desk['exams'])->firstWhere('id', $punjab->id);
         $this->assertSame(10, $row['quiz']['questions_count']);
         $this->assertGreaterThan(0, $row['days_left']);
