@@ -4,10 +4,13 @@ namespace App\Services\Study;
 
 use App\Models\Question;
 use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Writes new reasoning and maths questions with random numbers, in three languages.
  * Every answer is calculated here, so none of them needs an answer key.
+ * Knowledge questions come from the list of facts in resources/study/facts.php, each asked once.
  */
 class QuestionMaker
 {
@@ -24,25 +27,92 @@ class QuestionMaker
         return isset(self::RECIPES[$subject]);
     }
 
+    /** @return list<string> every subject this class can write for, without end or from facts */
+    public static function subjects(): array
+    {
+        return [...array_keys(self::RECIPES), ...array_values(array_unique(array_column(self::facts(), 0)))];
+    }
+
+    private static function facts(): array
+    {
+        static $facts;
+
+        return $facts ??= require resource_path('study/facts.php');
+    }
+
     /** @return int[] ids of the new questions, spread across the kinds this subject has */
     public function create(string $subject, int $count, ?int $categoryId): array
     {
-        $ids = [];
         $author = User::where('role', User::ROLE_ADMIN)->orderBy('id')->value('id');
-        for ($tries = 0; count($ids) < $count && $tries < $count * 20; $tries++) {
+
+        return array_map(fn ($q) => Question::create([...$q, 'category_id' => $categoryId, 'created_by' => $author])->id, $this->fresh($subject, $count, $categoryId));
+    }
+
+    /** New questions that this exam does not have yet. Nothing is saved. Fewer come back when the facts run out. */
+    public function fresh(string $subject, int $count, ?int $categoryId): array
+    {
+        if (! self::canMake($subject)) {
+            return $this->unusedFacts($subject, $categoryId)->shuffle()->take($count)->map(fn ($f) => $this->shape($subject, $this->fact(...$f)))->values()->all();
+        }
+        $new = [];
+        for ($tries = 0; count($new) < $count && $tries < $count * 20; $tries++) {
             $queue = ($queue ?? []) ?: collect(self::RECIPES[$subject])->shuffle()->all();
             $made = $this->make($subject, array_pop($queue));
-            if (! Question::where('body', $made['body'])->where('category_id', $categoryId)->exists()) {
-                $ids[] = Question::create([...$made, 'category_id' => $categoryId, 'created_by' => $author])->id;
+            if (! isset($new[$made['body']]) && ! Question::where('body', $made['body'])->where('category_id', $categoryId)->exists()) {
+                $new[$made['body']] = $made;
             }
         }
 
-        return $ids;
+        return array_values($new);
+    }
+
+    /** How many facts this exam has not asked yet. */
+    public function factsLeft(string $subject, ?int $categoryId): int
+    {
+        return $this->unusedFacts($subject, $categoryId)->count();
+    }
+
+    /** @return Collection<int, array{array, int, bool}> table, row, and whether it is asked the other way round */
+    private function unusedFacts(string $subject, ?int $categoryId): Collection
+    {
+        $all = collect(self::facts())->where(0, $subject)->flatMap(fn ($table) => collect($table[5])->keys()->crossJoin([false, true])->map(fn ($c) => [$table, ...$c]));
+        if ($all->isEmpty()) {
+            return $all;
+        }
+        $asked = Question::where('category_id', $categoryId)->where('subject', $subject)->pluck('body')->flip();
+
+        return $all->reject(fn ($f) => $asked->has($this->fact(...$f)[3]['en'][0]))->values();
+    }
+
+    private function fact(array $table, int $row, bool $reverse): array
+    {
+        [, $topic, $level, $ask, $askBack, $pairs] = $table;
+        $three = function (string $text) {
+            $parts = explode('|', $text);
+
+            return count($parts) === 3 ? $parts : [$text, $text, $text];
+        };
+        [$given, $answer] = $reverse ? [1, 0] : [0, 1];
+        $x = $three($pairs[$row][$given]);
+        $right = $three($pairs[$row][$answer]);
+        $wrong = collect($pairs)->except($row)->shuffle()->take(3)->map(fn ($p) => $three($p[$answer]));
+        $question = $three($reverse ? $askBack : $ask);
+        $text = [];
+        foreach (['en', 'hi', 'pa'] as $n => $lang) {
+            $text[$lang] = [Str::ucfirst(str_replace('{x}', $x[$n], $question[$n])), Str::ucfirst("{$x[$n]}: {$right[$n]}.")];
+        }
+
+        return [$topic, $level, [$right, ...$wrong->values()], $text];
     }
 
     public function make(string $subject, string $recipe): array
     {
-        [$topic, $level, $options, $text] = $this->$recipe();
+        return $this->shape($subject, $this->$recipe());
+    }
+
+    private function shape(string $subject, array $made): array
+    {
+        [$topic, $level, $options, $text] = $made;
         // $options: the right one first, each a string or [en, hi, pa]
         $options = collect($options)->map(fn ($o) => is_array($o) ? $o : [(string) $o, null, null])->unique(fn ($o) => $o[0])->take(4);
         $right = $options->first()[0];

@@ -188,7 +188,7 @@ export function LessonPage() {
   const at = course?.lessons.findIndex((l) => l.id === lessonId) ?? -1
   const lesson = course?.lessons[at]
   usePageMeta(lesson && `${pick(lesson.title)}, ${pick(course.title)}`)
-  useEffect(() => window.scrollTo({ top: 0 }), [lessonId])
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [lessonId]) // braces: new browsers return a promise here
   const finish = useCallback(() => markDone(`${id}/${lessonId}`), [id, lessonId])
   if (error || (course && !lesson)) return <div className={page}><LoadError message={t('This lesson does not exist.')} /></div>
   if (!course) return <div className={page}><Skeletons count={1} className="h-96" grid="" /></div>

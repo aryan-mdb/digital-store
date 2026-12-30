@@ -8,10 +8,15 @@ use App\Models\Lesson;
 use App\Models\Question;
 use App\Services\Study\PaperBuilder;
 use App\Services\Study\QuestionMaker;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Writes exam questions and lessons in English, Hindi and Punjabi. */
+/**
+ * Questions and lessons in English, Hindi and Punjabi. Three ways, and only the last needs a key:
+ * make() uses the site's own question maker, chatRequest() and fromChat() go through a chat app the admin
+ * already uses (copy the request, paste the answer), and run() asks Claude directly.
+ */
 class Writer
 {
     public const SOURCE = 'Written with AI';
@@ -23,7 +28,7 @@ class Writer
         Write your own questions and explanations. Do not copy from books, coaching sites or past papers, and do not claim that something was asked in a past exam.
         TXT;
 
-    public function __construct(private readonly Claude $claude, private readonly PaperBuilder $papers)
+    public function __construct(private readonly Claude $claude, private readonly PaperBuilder $papers, private readonly QuestionMaker $maker)
     {
     }
 
@@ -47,36 +52,93 @@ class Writer
         return ['type' => 'array', 'items' => $items, 'description' => $about];
     }
 
-    /** @return array{questions: list<array>, dropped: int} */
-    private function questions(array $in): array
+    /** Questions the site makes by itself, as a draft to look through. */
+    public function make(array $in): array
+    {
+        $rows = collect($this->maker->fresh($in['subject'], (int) $in['count'], $in['category_id'] ?? null))->map(function ($q) {
+            $in3 = fn (string $en, callable $from) => ['en' => $en, 'hi' => $from('hi') ?? $en, 'pa' => $from('pa') ?? $en];
+            $tr = $q['translations'];
+
+            return [
+                'topic' => $q['topic'], 'difficulty' => $q['difficulty'], 'question' => $in3($q['body'], fn ($l) => $tr[$l]['body'] ?? null), 'explanation' => $in3($q['explanation'], fn ($l) => $tr[$l]['explanation'] ?? null),
+                'options' => array_map(fn ($o) => $in3($o['text'], fn ($l) => $tr[$l]['options'][$o['key']] ?? null), $q['options']), 'answer' => ord($q['correct'][0]) - 65,
+            ];
+        });
+        if ($rows->isEmpty()) {
+            throw new AiProblem('All the ready questions of this subject are already in the question bank.');
+        }
+
+        return ['questions' => $rows->all(), 'dropped' => 0];
+    }
+
+    /** The whole request as one message for any chat app. */
+    public function chatRequest(string $kind, array $in): string
+    {
+        $w = ['en' => 'English text', 'hi' => 'हिन्दी', 'pa' => 'ਪੰਜਾਬੀ'];
+        $shape = $kind === 'lesson'
+            ? ['title' => $w, 'slides' => [['emoji' => '📘', 'heading' => $w, 'lines' => [$w, $w], 'examples' => [$w], 'remember' => $w]], 'quiz' => [['question' => $w, 'options' => [$w, $w, $w, $w], 'answer' => 2, 'why' => $w]]]
+            : ['questions' => [['topic' => 'Short topic name in English', 'question' => $w, 'options' => [$w, $w, $w, $w], 'answer' => 2, 'explanation' => $w]]];
+
+        return self::SYSTEM."\n\n".($kind === 'lesson' ? $this->lessonPrompt($in, '5 or 6') : $this->questionsPrompt($in))
+            ."\n\nBefore you reply, solve every question again yourself and fix or replace any that is wrong or unclear.\n\nReply with one JSON code block and nothing else. \"answer\" is the position of the right option: 0 for the first, 3 for the last. Use exactly these names, and repeat the items in the lists as often as needed:\n".json_encode($shape, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    }
+
+    /** Reads what the chat app answered. It is only text from outside, so its shape is checked like any other input. */
+    public function fromChat(string $kind, array $in, string $answer): array
+    {
+        $from = strpos($answer, '{');
+        $to = strrpos($answer, '}');
+        $data = $from !== false && $to > $from ? json_decode(substr($answer, $from, $to - $from + 1), true) : null;
+        if (! is_array($data)) {
+            throw new AiProblem('This answer is not complete. Copy the whole answer with the copy button of the chat app. If it was cut off, ask for fewer questions.');
+        }
+        try {
+            return $kind === 'lesson' ? $this->readLesson($data) : ['questions' => ($rows = $this->readQuestions($data, (int) $in['count']))->all(), 'dropped' => max(0, count($data['questions']) - $rows->count())];
+        } catch (\ErrorException|\TypeError) { // a part is missing or is not text
+            throw new AiProblem('Something is missing in this answer. Ask the chat app to write it again in exactly the same format.');
+        }
+    }
+
+    private function questionsPrompt(array $in): string
     {
         $count = (int) $in['count'];
         $exam = $in['category_id'] ? Category::find($in['category_id'])?->name : null;
         $known = Question::where('subject', $in['subject'])->when($in['topic'] ?? null, fn ($q, $t) => $q->where('topic', $t))->latest('id')->limit(60)->pluck('body')->map(fn ($b) => '- '.Str::limit($b, 140))->implode("\n");
         $level = ['easy' => 'easy: one fact or one step', 'medium' => 'medium: the usual level of a clerk or constable exam', 'hard' => 'hard: two or three steps, or close options'][$in['difficulty']];
 
-        $made = $this->claude->json(self::SYSTEM, "Write {$count} multiple-choice questions.\nSubject: {$in['subject']}\n".(($in['topic'] ?? null) ? "Topic: {$in['topic']}\n" : "Cover different topics of the subject.\n").($exam ? "Exam: {$exam}\n" : '')."Level: {$level}\n\n"
+        return "Write {$count} multiple-choice questions.\nSubject: {$in['subject']}\n".(($in['topic'] ?? null) ? "Topic: {$in['topic']}\n" : "Cover different topics of the subject.\n").($exam ? "Exam: {$exam}\n" : '')."Level: {$level}\n\n"
             .'Each question has exactly 4 different options and one that is clearly right. Wrong options should be believable mistakes. The options are shuffled later, so never refer to an option by its letter or position and do not use "all of these" or "none of these". The explanation says in one to three short sentences why the answer is right, with the working or a memory trick where that helps.'
-            .($known ? "\n\nThese questions already exist. Ask about other facts:\n<existing_questions>\n{$known}\n</existing_questions>" : ''),
-            self::object(['questions' => self::list(self::object([
-                'topic' => ['type' => 'string', 'description' => 'Short topic name in English'],
-                'question' => self::words(), 'options' => self::list(self::words(), 'Exactly 4 options'),
-                'answer' => ['type' => 'integer', 'description' => 'Position of the right option, 0 to 3'], 'explanation' => self::words(),
-            ]), "Exactly {$count} questions")]));
+            .($known ? "\n\nThese questions already exist. Ask about other facts:\n<existing_questions>\n{$known}\n</existing_questions>" : '');
+    }
 
+    /** Usable questions only, with the options shuffled. */
+    private function readQuestions(array $made, int $count): Collection
+    {
         $rows = collect($made['questions'] ?? [])->take($count)->filter(fn ($q) => count($q['options'] ?? []) === 4 && ($q['options'][$q['answer']] ?? null)
             && $this->filled([$q['question'], $q['explanation'], ...$q['options']])
             && count(array_unique(array_map(fn ($o) => mb_strtolower(trim($o['en'])), $q['options']))) === 4)
             ->map(function ($q) {
                 $right = $q['options'][$q['answer']];
                 shuffle($q['options']);
-                $q['answer'] = array_search($right, $q['options'], true);
 
-                return $q;
+                return ['topic' => mb_substr(trim($q['topic'] ?? ''), 0, 160), 'question' => $q['question'], 'options' => $q['options'], 'answer' => array_search($right, $q['options'], true), 'explanation' => $q['explanation']];
             })->values();
-        if ($rows->isEmpty()) {
-            throw new AiProblem('The AI did not give usable questions. Please try again.');
-        }
+
+        return $rows->isNotEmpty() ? $rows : throw new AiProblem('The AI did not give usable questions. Please try again.');
+    }
+
+    /** @return array{questions: list<array>, dropped: int} */
+    private function questions(array $in): array
+    {
+        $count = (int) $in['count'];
+        $made = $this->claude->json(self::SYSTEM, $this->questionsPrompt($in),
+            self::object(['questions' => self::list(self::object([
+                'topic' => ['type' => 'string', 'description' => 'Short topic name in English'],
+                'question' => self::words(), 'options' => self::list(self::words(), 'Exactly 4 options'),
+                'answer' => ['type' => 'integer', 'description' => 'Position of the right option, 0 to 3'], 'explanation' => self::words(),
+            ]), "Exactly {$count} questions")]));
+
+        $rows = $this->readQuestions($made, $count);
 
         // A second reading that sees no answers. Where the two disagree, the question is thrown away.
         $sheet = $rows->map(fn ($q, $i) => ($i + 1).'. '.$q['question']['en']."\n".collect($q['options'])->map(fn ($o, $j) => "   {$j}) {$o['en']}")->implode("\n"))->implode("\n\n");
@@ -91,11 +153,16 @@ class Writer
         return ['questions' => $good->all(), 'dropped' => $count - $good->count()];
     }
 
-    private function lesson(array $in): array
+    private function lessonPrompt(array $in, string $slides): string
     {
         $level = [1 => 'Basic: start from zero, as if the student has never heard of the topic', 2 => 'Medium: the student knows the basics', 3 => 'Advanced: exam level, with the details that decide marks'][$in['level']];
-        $made = $this->claude->json(self::SYSTEM, "Write one lesson that is read aloud slide by slide and also printed as notes.\nTopic: {$in['topic']}\nSubject: {$in['subject']}\nLevel: {$level}\n\n"
-            .'Use 6 to 10 slides. Each slide has a short heading, 2 to 4 short lines of one or two sentences, 1 or 2 examples from daily life in Punjab or worked examples, and one line to remember (a trick, a rhyme or the key fact). Go from easy to difficult and explain every new word when it first appears. Finish with 5 quiz questions about what the slides taught, each with 4 options.',
+        return "Write one lesson that is read aloud slide by slide and also printed as notes.\nTopic: {$in['topic']}\nSubject: {$in['subject']}\nLevel: {$level}\n\n"
+            ."Use {$slides} slides. ".'Each slide has a short heading, 2 to 4 short lines of one or two sentences, 1 or 2 examples from daily life in Punjab or worked examples, and one line to remember (a trick, a rhyme or the key fact). Go from easy to difficult and explain every new word when it first appears. Finish with 5 quiz questions about what the slides taught, each with 4 options.';
+    }
+
+    private function lesson(array $in): array
+    {
+        return $this->readLesson($this->claude->json(self::SYSTEM, $this->lessonPrompt($in, '6 to 10'),
             self::object([
                 'title' => self::words('Short lesson title'),
                 'slides' => self::list(self::object([
@@ -103,7 +170,11 @@ class Writer
                     'examples' => self::list(self::words(), '1 or 2 examples'), 'remember' => self::words(),
                 ]), '6 to 10 slides'),
                 'quiz' => self::list(self::object(['question' => self::words(), 'options' => self::list(self::words(), 'Exactly 4 options'), 'answer' => ['type' => 'integer', 'description' => '0 to 3'], 'why' => self::words()]), '5 questions'),
-            ]));
+            ])));
+    }
+
+    private function readLesson(array $made): array
+    {
 
         $three = fn (array $w) => [$w['en'], $w['hi'], $w['pa']];
         $slides = collect($made['slides'] ?? [])->filter(fn ($s) => ! empty($s['lines']) && $this->filled([$s['heading'], ...$s['lines']]))->take(12)
@@ -149,7 +220,7 @@ class Writer
                 $keyed = fn (string $lang) => collect($q['options'])->mapWithKeys(fn ($o, $i) => [chr(65 + $i) => $o[$lang]])->all();
                 Question::create([
                     'type' => 'single', 'category_id' => $draft->input['category_id'] ?? null, 'subject' => $draft->input['subject'], 'topic' => mb_substr($draft->input['topic'] ?? null ?: $q['topic'], 0, 160),
-                    'difficulty' => $draft->input['difficulty'], 'source' => self::SOURCE, 'body' => $q['question']['en'], 'explanation' => $q['explanation']['en'],
+                    'difficulty' => $q['difficulty'] ?? $draft->input['difficulty'] ?? 'medium', 'source' => ($draft->input['by'] ?? '') === 'site' ? 'StudyHub practice' : self::SOURCE, 'body' => $q['question']['en'], 'explanation' => $q['explanation']['en'],
                     'options' => collect($keyed('en'))->map(fn ($text, $key) => ['key' => $key, 'text' => $text])->values()->all(), 'correct' => [chr(65 + $q['answer'])],
                     'translations' => collect(Question::LANGUAGES)->mapWithKeys(fn ($l) => [$l => ['body' => $q['question'][$l], 'options' => $keyed($l), 'explanation' => $q['explanation'][$l]]])->all(),
                     'in_daily_pool' => true, 'created_by' => $draft->created_by,

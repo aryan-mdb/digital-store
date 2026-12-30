@@ -28,7 +28,18 @@ People get an email about a message or an answer when they have been away for 10
 
 ## AI
 
-**Admin → AI studio.** You need an API key from [platform.claude.com](https://platform.claude.com/settings/keys) with credit on it. The AI writes with Claude Opus 5.6: $4 for a million tokens (pieces of words) read, $20 for a million written.
+**Admin → AI studio.** It works without any key.
+
+- **Questions in one press:** the site makes them itself. Reasoning and maths never run out. General Knowledge, Punjab History and Culture, and Computer come from a list of 203 settled facts, which gives 406 questions for each exam. The daily quiz also takes from this list when the question bank runs low.
+- **Questions on any topic, and lessons with a PDF:** press **Next**, copy the request, send it in the free ChatGPT or Gemini app, then paste the whole answer back. Ask for at most 10 questions at a time, because free apps cut long answers off.
+
+Everything becomes a draft first. Read AI answers before you publish: they can be wrong, and the site cannot check facts that come from a chat app.
+
+To add facts, edit `backend/resources/study/facts.php`.
+
+### With a paid key (optional)
+
+You need an API key from [platform.claude.com](https://platform.claude.com/settings/keys) with credit on it. The AI writes with Claude Opus 5.6: $4 for a million tokens (pieces of words) read, $20 for a million written.
 
 - **New questions:** 3 to 20 at a time. A second pass answers them without seeing the key, and removes any where the two answers differ.
 - **New lesson and PDF:** a lesson that plays, notes, a quiz and a PDF, in three languages.

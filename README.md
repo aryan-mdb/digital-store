@@ -45,7 +45,7 @@ cd frontend && npm run build && npm run lint
 | `DB_*` | Always |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin. Reset to these values on every seed. |
 | `MAIL_*` | Email. A Brevo key in the admin settings works too, and is needed on Render's free plan. |
-| `ANTHROPIC_API_KEY` | AI studio. Can be entered in the admin panel instead ([guide](docs/UPDATES_NOTIFICATIONS_AI.md)). |
+| `ANTHROPIC_API_KEY` | Optional: lets the AI studio write by itself. Can be entered in the admin panel instead ([guide](docs/UPDATES_NOTIFICATIONS_AI.md)). |
 | `GOOGLE_CLIENT_ID` | "Continue with Google" ([setup](docs/GOOGLE_LOGIN.md)) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Card and UPI payments. Hidden at checkout until set. |
 | `DEMO_USER_*`, `DEMO_TEACHER_*` | Demo logins, testing servers only |

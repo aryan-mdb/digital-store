@@ -42,7 +42,7 @@ class PaperBuilder
         foreach (self::split($category->pattern['subjects'], $count) as $subject => $need) {
             $bank = Question::where('category_id', $category->id)->where('subject', $subject)->when($daily, fn ($q) => $q->where('in_daily_pool', true))->pluck('id');
             $chosen = $bank->diff($used)->shuffle()->take($need);
-            if ($chosen->count() < $need && QuestionMaker::canMake($subject)) {
+            if ($chosen->count() < $need) { // makes nothing for a subject it does not know
                 $chosen = $chosen->concat($this->maker->create($subject, $need - $chosen->count(), $category->id));
             }
             if ($chosen->count() < $need) {

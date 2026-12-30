@@ -151,4 +151,63 @@ class StudyAiTest extends TestCase
         $this->assertStringNotContainsString('sk-ant', $res->getContent());
         $this->assertSame('sk-ant-right', Setting::secret('ai_key'));
     }
+
+    public function test_without_a_key_the_site_makes_questions_and_reads_a_chat_answer(): void
+    {
+        Setting::where('key', 'ai_key')->delete();
+        $exam = Category::factory()->create();
+        $this->actingAs(User::factory()->create())->postJson('/api/admin/ai/make', ['subject' => 'General Knowledge', 'count' => 3])->assertStatus(403);
+        $this->actingAs($this->admin)->getJson('/api/admin/ai')->assertJsonPath('data.ready', false)->assertJsonCount(5, 'data.makes');
+
+        foreach (['General Knowledge', 'Numerical Ability'] as $subject) {
+            $id = $this->postJson('/api/admin/ai/make', ['category_id' => $exam->id, 'subject' => $subject, 'count' => 5])->assertStatus(201)->json('data.id');
+            $this->assertSame(0, Question::where('category_id', $exam->id)->where('subject', $subject)->count());
+            $this->postJson("/api/admin/ai/drafts/{$id}/publish")->assertOk()->assertJsonPath('data.saved', 5);
+            $this->assertSame(['StudyHub practice'], Question::where('category_id', $exam->id)->where('subject', $subject)->distinct()->pluck('source')->all());
+        }
+
+        $ask = ['kind' => 'questions', 'subject' => 'Geography', 'topic' => 'Rivers', 'difficulty' => 'easy', 'count' => 3];
+        $text = $this->postJson('/api/admin/ai/chat-request', $ask)->assertOk()->json('data.text');
+        $this->assertStringContainsString('Topic: Rivers', $text);
+        $send = fn (string $answer, array $in = []) => $this->postJson('/api/admin/ai/chat-answer', [...$ask, ...$in, 'answer' => $answer]);
+        $json = json_encode(['questions' => [self::question('Q1', 0), self::question('Q2', 2), ['options' => []] + self::question('Q3', 1)]]);
+        $send('Sorry, I cannot.')->assertStatus(422);
+        $send(substr($json, 0, -40))->assertStatus(422);
+        $send('{"questions":[{"options":["a","b","c","d"],"answer":1}]}')->assertStatus(422);
+        $send('{"questions":"none"}')->assertStatus(422);
+        $id = $send("Here you go:\n```json\n{$json}\n```\nAnything else?")->assertStatus(201)->json('data.id');
+        $this->getJson("/api/admin/ai/drafts/{$id}")->assertJsonCount(2, 'data.output.questions')->assertJsonPath('data.output.dropped', 1);
+        $this->postJson("/api/admin/ai/drafts/{$id}/publish")->assertOk();
+        $q = Question::where('body', 'Q2')->sole();
+        $this->assertSame('Q2 C', collect($q->options)->firstWhere('key', $q->correct[0])['text']);
+
+        $slide = ['emoji' => '🌊', 'heading' => self::w('Five rivers'), 'lines' => [self::w('Water.')], 'examples' => [self::w('Satluj')], 'remember' => self::w('Five')];
+        $lesson = ['title' => self::w('Rivers'), 'slides' => [$slide, $slide, $slide], 'quiz' => [['question' => self::w('How many?'), 'options' => array_map(self::w(...), ['3', '4', '5', '6']), 'answer' => 2, 'why' => self::w('Five')]]];
+        $about = ['kind' => 'lesson', 'topic' => 'Rivers', 'level' => 1];
+        $this->postJson('/api/admin/ai/chat-request', [...$ask, ...$about])->assertOk();
+        $send(json_encode(['title' => 'x'] + $lesson), $about)->assertStatus(422);
+        $id = $send(json_encode($lesson), $about)->assertStatus(201)->json('data.id');
+        $slug = $this->postJson("/api/admin/ai/drafts/{$id}/publish")->assertOk()->json('data.lesson');
+        $this->getJson("/api/lessons/{$slug}")->assertOk()->assertJsonPath('data.quiz.0.2', 2);
+    }
+
+    public function test_every_fact_makes_a_sound_question_once(): void
+    {
+        $maker = new \App\Services\Study\QuestionMaker();
+        foreach (['General Knowledge' => 228, 'Punjab History and Culture' => 104, 'Computer (ICT)' => 74] as $subject => $total) {
+            $all = $maker->fresh($subject, 999, null);
+            $this->assertCount($total, $all);
+            $this->assertCount($total, array_unique(array_column($all, 'body')));
+            foreach ($all as $q) {
+                $this->assertCount(4, array_unique(array_column($q['options'], 'text')), $q['body']);
+                $this->assertStringNotContainsString('{x}', $q['body']);
+                foreach (['hi', 'pa'] as $lang) {
+                    $this->assertCount(4, array_unique($q['translations'][$lang]['options']), $q['body']);
+                }
+            }
+        }
+        $maker->create('Computer (ICT)', 70, null);
+        $this->assertSame(4, $maker->factsLeft('Computer (ICT)', null));
+        $this->assertCount(4, $maker->fresh('Computer (ICT)', 10, null));
+    }
 }

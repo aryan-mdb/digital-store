@@ -47,7 +47,7 @@ export default function Connections({ only, onChange }) {
   return (
     <div className="space-y-4">
       {only !== 'mail' && (
-        <Row icon={Sparkles} title="AI writer (Claude)" on={data.ai.connected} state={data.ai.connected ? 'Connected' : 'Key needed'}>
+        <Row icon={Sparkles} title="AI writer (Claude)" on={data.ai.connected} state={data.ai.connected ? 'Connected' : 'Optional'}>
           {data.ai.connected ? (
             data.ai.from_server ? <p className="text-slate-600">The key comes from the server settings.</p> : <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => remove('ai')}>Remove key</Button>
           ) : (

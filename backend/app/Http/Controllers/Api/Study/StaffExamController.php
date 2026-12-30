@@ -164,20 +164,21 @@ class StaffExamController extends Controller
     }
 
     /** What needs attention today: quizzes, how long the questions will last, and news from exam boards. */
-    public function desk(Request $request, ExamEngine $engine, OfficialUpdates $updates, PaperBuilder $papers)
+    public function desk(Request $request, ExamEngine $engine, OfficialUpdates $updates, PaperBuilder $papers, QuestionMaker $maker)
     {
         if ($request->boolean('refresh')) {
             foreach (OfficialUpdates::boards() as $board) {
                 RefreshBoard::dispatch($board, true);
             }
         }
-        $exams = Category::where('status', 'active')->orderBy('name')->get()->map(function ($c) use ($engine, $papers) {
+        $exams = Category::where('status', 'active')->orderBy('name')->get()->map(function ($c) use ($engine, $papers, $maker) {
             $bank = Question::where('category_id', $c->id)->where('in_daily_pool', true)->get(['id', 'subject']);
             $quiz = $bank->count() >= ExamEngine::DAILY_QUESTIONS ? $engine->dailyQuiz($c) : null;
             $fresh = $bank->whereNotIn('id', $papers->used($c->id, true));
             $daily = $c->pattern ? PaperBuilder::split($c->pattern['subjects'], ExamEngine::PATTERN_QUESTIONS) : null;
+            $unused = fn ($s) => $fresh->where('subject', $s)->count() + $maker->factsLeft($s, $c->id); // facts become questions when needed
             $subjects = $daily
-                ? collect($daily)->map(fn ($need, $s) => ['subject' => $s, 'a_day' => $need, 'unused' => $fresh->where('subject', $s)->count(), 'automatic' => QuestionMaker::canMake($s), 'days_left' => QuestionMaker::canMake($s) ? null : intdiv($fresh->where('subject', $s)->count(), $need)])->values()
+                ? collect($daily)->map(fn ($need, $s) => ['subject' => $s, 'a_day' => $need, 'unused' => $n = $unused($s), 'automatic' => QuestionMaker::canMake($s), 'days_left' => QuestionMaker::canMake($s) ? null : intdiv($n, $need)])->values()
                 : collect();
 
             return [

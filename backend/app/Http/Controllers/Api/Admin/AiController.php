@@ -12,9 +12,11 @@ use App\Models\Setting;
 use App\Services\Ai\AiProblem;
 use App\Services\Ai\Claude;
 use App\Services\Ai\Writer;
+use App\Services\Study\QuestionMaker;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
-/** The admin asks for questions or a lesson, reads what the AI wrote, and adds it to the site. */
+/** The admin asks for questions or a lesson, reads what was written, and adds it to the site. Works with or without an AI key. */
 class AiController extends Controller
 {
     use ApiResponse;
@@ -29,6 +31,7 @@ class AiController extends Controller
 
         return $this->success([
             'ready' => $this->ai->ready(), 'daily' => Setting::get('ai_daily', 'off'),
+            'makes' => QuestionMaker::subjects(),
             'drafts' => AiDraft::latest('id')->limit(20)->get(['id', 'kind', 'status', 'input', 'error', 'created_at']),
             'lessons' => Lesson::latest('id')->limit(100)->get(['id', 'slug', 'title', 'subject', 'level', 'created_at']),
         ]);
@@ -36,17 +39,58 @@ class AiController extends Controller
 
     public function questions(Request $request)
     {
-        $data = $request->validate([
-            'category_id' => 'nullable|integer|exists:categories,id', 'subject' => 'required|string|max:120', 'topic' => 'nullable|string|max:160',
-            'difficulty' => 'required|in:easy,medium,hard', 'count' => 'required|integer|min:3|max:20',
-        ]);
-
-        return $this->start($request, 'questions', ['category_id' => null, 'topic' => null, ...$data]);
+        return $this->start($request, 'questions', $this->input($request, 'questions'));
     }
 
     public function lesson(Request $request)
     {
-        return $this->start($request, 'lesson', $request->validate(['topic' => 'required|string|min:3|max:200', 'subject' => 'required|string|max:120', 'level' => 'required|integer|in:1,2,3']));
+        return $this->start($request, 'lesson', $this->input($request, 'lesson'));
+    }
+
+    private function input(Request $request, string $kind): array
+    {
+        return $kind === 'lesson'
+            ? $request->validate(['topic' => 'required|string|min:3|max:200', 'subject' => 'required|string|max:120', 'level' => 'required|integer|in:1,2,3'])
+            : ['category_id' => null, 'topic' => null, ...$request->validate([
+                'category_id' => 'nullable|integer|exists:categories,id', 'subject' => 'required|string|max:120', 'topic' => 'nullable|string|max:160',
+                'difficulty' => 'required|in:easy,medium,hard', 'count' => 'required|integer|min:3|max:20',
+            ])];
+    }
+
+    /** Questions the site makes by itself. */
+    public function make(Request $request, Writer $writer)
+    {
+        $in = $request->validate(['category_id' => 'nullable|integer|exists:categories,id', 'subject' => ['required', Rule::in(QuestionMaker::subjects())], 'count' => 'required|integer|min:3|max:20']);
+
+        return $this->ready($request, 'questions', ['category_id' => null, 'topic' => null, 'by' => 'site', ...$in], fn ($in) => $writer->make($in));
+    }
+
+    /** The message to copy into a free chat app. */
+    public function chatRequest(Request $request, Writer $writer)
+    {
+        $kind = $request->validate(['kind' => 'required|in:questions,lesson'])['kind'];
+
+        return $this->success(['text' => $writer->chatRequest($kind, $this->input($request, $kind))]);
+    }
+
+    /** The answer copied back from the chat app. */
+    public function chatAnswer(Request $request, Writer $writer)
+    {
+        ['kind' => $kind, 'answer' => $answer] = $request->validate(['kind' => 'required|in:questions,lesson', 'answer' => 'required|string|max:300000']);
+
+        return $this->ready($request, $kind, ['by' => 'chat', ...$this->input($request, $kind)], fn ($in) => $writer->fromChat($kind, $in, $answer));
+    }
+
+    private function ready(Request $request, string $kind, array $input, callable $write)
+    {
+        try {
+            $output = $write($input);
+        } catch (AiProblem $e) {
+            return $this->error($e->getMessage());
+        }
+        $draft = AiDraft::create(['kind' => $kind, 'status' => 'ready', 'input' => $input, 'output' => $output, 'created_by' => $request->user()->id]);
+
+        return $this->success($draft->only('id', 'kind', 'status'), 'Ready to check', 201);
     }
 
     private function start(Request $request, string $kind, array $input)
