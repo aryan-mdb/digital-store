@@ -277,7 +277,7 @@ class Writer
                 $keyed = fn (string $lang) => collect($q['options'])->mapWithKeys(fn ($o, $i) => [chr(65 + $i) => $o[$lang]])->all();
                 Question::create([
                     'type' => 'single', 'category_id' => $draft->input['category_id'] ?? null, 'subject' => $draft->input['subject'], 'topic' => mb_substr($draft->input['topic'] ?? null ?: $q['topic'], 0, 160),
-                    'difficulty' => $q['difficulty'] ?? $draft->input['difficulty'] ?? 'medium', 'source' => ($draft->input['by'] ?? '') === 'site' ? 'StudyHub practice' : self::SOURCE, 'body' => $q['question']['en'], 'explanation' => $q['explanation']['en'],
+                    'difficulty' => $q['difficulty'] ?? $draft->input['difficulty'] ?? 'medium', 'source' => ($draft->input['by'] ?? '') === 'site' ? 'AB Study Hub practice' : self::SOURCE, 'body' => $q['question']['en'], 'explanation' => $q['explanation']['en'],
                     'options' => collect($keyed('en'))->map(fn ($text, $key) => ['key' => $key, 'text' => $text])->values()->all(), 'correct' => [chr(65 + $q['answer'])],
                     'translations' => collect(Question::LANGUAGES)->mapWithKeys(fn ($l) => [$l => ['body' => $q['question'][$l], 'options' => $keyed($l), 'explanation' => $q['explanation'][$l]]])->all(),
                     'in_daily_pool' => true, 'created_by' => $draft->created_by,

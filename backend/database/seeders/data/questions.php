@@ -1,7 +1,7 @@
 <?php
 
 // [exam, type, subject, topic, difficulty, question, options, correct, explanation]
-// Choice questions list options in A, B, C, D order. Written for StudyHub.
+// Choice questions list options in A, B, C, D order. Written for AB Study Hub.
 $ar = ['Both A and R are true, and R explains A', 'Both A and R are true, but R does not explain A', 'A is true but R is false', 'A is false but R is true'];
 
 return [

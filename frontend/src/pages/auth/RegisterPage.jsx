@@ -12,7 +12,7 @@ import { apiErrorMessage } from '../../services/api'
 import { afterLogin, AuthPage } from './LoginPage'
 
 export default function RegisterPage() {
-  usePageMeta('Sign up', 'Create your free StudyHub account.')
+  usePageMeta('Sign up', 'Create your free AB Study Hub account.')
   const { register } = useAuth()
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const field = (key) => ({ value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
   const done = (user) => {
-    toast.success(t('Welcome to StudyHub'))
+    toast.success(t('Welcome to AB Study Hub'))
     navigate(afterLogin(location, user), { replace: true })
   }
 

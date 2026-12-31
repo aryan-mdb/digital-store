@@ -54,7 +54,7 @@ export async function turnOnPush(hello, onAllowed) {
   onAllowed?.()
   localStorage.setItem(WANTED, 'wait')
   const worker = await register()
-  await worker.showNotification('StudyHub', { body: hello, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'hello', data: { link: '/updates' } })
+  await worker.showNotification('AB Study Hub', { body: hello, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'hello', data: { link: '/updates' } })
   return 'on'
 }
 

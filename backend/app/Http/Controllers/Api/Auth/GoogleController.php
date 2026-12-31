@@ -47,7 +47,7 @@ class GoogleController extends Controller
                 }
                 if (! $user->email_verified_at && empty($data['replace_password'])) {
                     if (empty($data['password'])) {
-                        return $this->error('This email already has a StudyHub password.', ['link' => ['Enter it once to connect Google.']], 409);
+                        return $this->error('This email already has a AB Study Hub password.', ['link' => ['Enter it once to connect Google.']], 409);
                     }
                     if (! Hash::check($data['password'], $user->password)) {
                         throw ValidationException::withMessages(['password' => 'That password is not right.']);

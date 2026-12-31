@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the default admin, the StudyHub starter content and (on a fresh
+     * Seed the default admin, the AB Study Hub starter content and (on a fresh
      * database) 5 demo basic users.
      */
     public function run(): void

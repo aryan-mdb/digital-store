@@ -14,8 +14,8 @@ let installPrompt = null
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; window.dispatchEvent(new Event('studyhub:install')) })
 
 const BLOCKED = 'Notifications are blocked. Tap the lock next to the web address, open Permissions and allow Notifications.'
-const NONE = 'This browser cannot show notifications. If you opened StudyHub from WhatsApp, Instagram or Facebook, open it in Chrome instead.'
-const INSTALL = 'On iPhone: tap Share, then “Add to Home Screen”. Open StudyHub from the new icon and turn notifications on.'
+const NONE = 'This browser cannot show notifications. If you opened AB Study Hub from WhatsApp, Instagram or Facebook, open it in Chrome instead.'
+const INSTALL = 'On iPhone: tap Share, then “Add to Home Screen”. Open AB Study Hub from the new icon and turn notifications on.'
 const ASKING = 'Tap Allow in the box your browser shows. No box? Tap the bell or lock next to the web address and allow Notifications.'
 const CONNECTING = 'Connecting. This can take up to a minute. Keep this page open.'
 

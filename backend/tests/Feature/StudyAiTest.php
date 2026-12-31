@@ -163,7 +163,7 @@ class StudyAiTest extends TestCase
             $id = $this->postJson('/api/admin/ai/make', ['category_id' => $exam->id, 'subject' => $subject, 'count' => 5])->assertStatus(201)->json('data.id');
             $this->assertSame(0, Question::where('category_id', $exam->id)->where('subject', $subject)->count());
             $this->postJson("/api/admin/ai/drafts/{$id}/publish")->assertOk()->assertJsonPath('data.saved', 5);
-            $this->assertSame(['StudyHub practice'], Question::where('category_id', $exam->id)->where('subject', $subject)->distinct()->pluck('source')->all());
+            $this->assertSame(['AB Study Hub practice'], Question::where('category_id', $exam->id)->where('subject', $subject)->distinct()->pluck('source')->all());
         }
 
         $ask = ['kind' => 'questions', 'subject' => 'Geography', 'topic' => 'Rivers', 'difficulty' => 'easy', 'count' => 3];

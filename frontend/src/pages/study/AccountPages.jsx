@@ -64,7 +64,7 @@ export function PlannerPage() {
 
 const PREFS = { message: 'Messages', community: 'Community announcements and requests', doubt: 'Answers to doubts', exam: 'Tests and quizzes', updates: 'Answer keys, results and exam dates', email: 'Email me when I am away and someone writes to me', email_updates: 'Email me new exam updates every morning' }
 
-/** The StudyHub half of the profile page; name, email and password live in ProfilePage. */
+/** The AB Study Hub half of the profile page; name, email and password live in ProfilePage. */
 export function StudyProfile() {
   const { user, refreshUser, logout } = useAuth()
   const { setLang } = useI18n()

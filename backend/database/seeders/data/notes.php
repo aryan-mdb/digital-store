@@ -1,6 +1,6 @@
 <?php
 
-// Original StudyHub notes, turned into PDFs by StudyHubSeeder. slug => pages of [heading, lines].
+// Original AB Study Hub notes, turned into PDFs by StudyHubSeeder. slug => pages of [heading, lines].
 // Plain Latin text only: the PDF core fonts have no rupee sign or Indian scripts.
 return [
     'ssc-quant-quick-notes' => [

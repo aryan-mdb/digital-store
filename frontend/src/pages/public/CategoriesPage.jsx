@@ -10,7 +10,7 @@ export default function CategoriesPage() {
 
   return (
     <div className={page}>
-      <PageTitle title="Pick your exam" lead="Everything on StudyHub, grouped by the exam you are preparing for." />
+      <PageTitle title="Pick your exam" lead="Everything on AB Study Hub, grouped by the exam you are preparing for." />
       {error ? <LoadError message={error} onRetry={reload} /> : !data ? <Skeletons /> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.data.map((c) => (

@@ -19,7 +19,7 @@ To check boards even when nobody visits, make a free job at [cron-job.org](https
 
 A popup asks each person when they open the site, and again two days after **Later**. They can also press **Turn on** on the home page or under Notifications. It is needed once on each device. It works in Chrome, Edge, Firefox and Safari.
 
-On an iPhone: Share → **Add to Home Screen**, open StudyHub from the new icon, then press **Turn on**. Apple allows it only this way.
+On an iPhone: Share → **Add to Home Screen**, open AB Study Hub from the new icon, then press **Turn on**. Apple allows it only this way.
 
 ## Email
 

@@ -63,7 +63,7 @@ export default function GoogleSignIn({ referralCode, onSuccess }) {
     return (
       <form onSubmit={(e) => { e.preventDefault(); send.current({ credential, password }) }} className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="text-lg font-bold text-slate-900">{t('You already have an account')}</h2>
-        <p className="text-slate-600">{t('Enter your StudyHub password once. After that, Google alone will log you in.')}</p>
+        <p className="text-slate-600">{t('Enter your AB Study Hub password once. After that, Google alone will log you in.')}</p>
         <PasswordInput label={t('Password')} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p role="alert" className="text-red-700">{error}</p>}
         <Button type="submit" className="w-full" loading={busy}>{t('Connect Google')}</Button>

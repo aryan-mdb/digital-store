@@ -11,8 +11,8 @@ import { studyApi } from '../../services/studyService'
 
 // Starting text for the business to review. The legal pages need a lawyer's check before launch.
 const PAGES = {
-  about: ['About StudyHub', 'A place to prepare for competitive exams, alone and together.', [
-    ['What we do', 'StudyHub brings notes, timed mock tests, doubt solving and study groups into one account, so you do not have to jump between apps while you prepare.'],
+  about: ['About Aryan Bishnoi Study Hub', 'A place to prepare for competitive exams, alone and together.', [
+    ['What we do', 'AB Study Hub brings notes, timed mock tests, doubt solving and study groups into one account, so you do not have to jump between apps while you prepare.'],
     ['Who it is for', 'Students preparing for SSC, Banking, UPSC, Punjab state exams, JEE and NEET. Teachers can publish their own notes and tests.'],
     ['What we sell', 'Only original or licensed material. If you believe something here copies your work, tell us through the contact page and we will look into it.'],
   ]],
@@ -32,13 +32,13 @@ const PAGES = {
     ['AI', 'Staff use an AI service to write some lessons and questions. We do not send your details, messages or results to it.'],
     ['Payments', 'Razorpay handles card and UPI details. We never see or store them.'],
     ['Your choices', 'In your profile you can hide yourself from the leaderboard, stop message requests, sign out other devices and delete your account. Deleting removes your personal details; order records stay, without your name, for accounting.'],
-    ['Students under 18', 'Please use StudyHub with a parent’s or guardian’s permission. Never share your phone number, address or school in a group or chat.'],
+    ['Students under 18', 'Please use AB Study Hub with a parent’s or guardian’s permission. Never share your phone number, address or school in a group or chat.'],
   ]],
-  terms: ['Terms and conditions', 'The rules for using StudyHub.', [
+  terms: ['Terms and conditions', 'The rules for using AB Study Hub.', [
     ['Your account', 'One account is for one person. We may pause accounts that are shared.'],
     ['What you buy', 'A purchase lets you use the material for your own study. You may not copy, resell or upload it anywhere.'],
     ['What you post', 'Post only what you wrote or may share. No abuse, spam, leaked papers or personal details. Moderators may remove posts and block accounts.'],
-    ['Results', 'Mock tests are for practice. Ranks compare StudyHub students only and do not predict your exam result.'],
+    ['Results', 'Mock tests are for practice. Ranks compare AB Study Hub students only and do not predict your exam result.'],
   ]],
   'refund-policy': ['Refund policy', null, [
     ['Asking for a refund', 'Write to us through the contact page with your order number and the reason. Tell us quickly if a file is broken, wrong or was charged twice.'],

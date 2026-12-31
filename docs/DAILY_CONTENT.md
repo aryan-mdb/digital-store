@@ -33,4 +33,4 @@ The real exam allows 150 minutes for Part A (50 Punjabi qualifying questions) an
 
 ## Copyright
 
-PSSSB publishes answer keys and syllabuses, not question papers. Its [copyright policy](https://sssb.punjab.gov.in/copyrights/) asks for written permission before its material is republished. The questions here are written by StudyHub and are not from past papers. Do not upload papers or PDFs from coaching websites.
+PSSSB publishes answer keys and syllabuses, not question papers. Its [copyright policy](https://sssb.punjab.gov.in/copyrights/) asks for written permission before its material is republished. The questions here are written by AB Study Hub and are not from past papers. Do not upload papers or PDFs from coaching websites.

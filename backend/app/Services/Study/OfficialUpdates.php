@@ -156,7 +156,7 @@ class OfficialUpdates
     private function download(string $url): string
     {
         return Process::timeout(30)->env(['OPENSSL_CONF' => resource_path('openssl/legacy-server.cnf')])
-            ->run(['curl', '-sSfL', '--compressed', '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '8', '--max-time', '25', '--max-filesize', '5000000', '-A', 'Mozilla/5.0 (compatible; StudyHub)', $url])
+            ->run(['curl', '-sSfL', '--compressed', '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '8', '--max-time', '25', '--max-filesize', '5000000', '-A', 'Mozilla/5.0 (compatible; ExamReader)', $url])
             ->throw()->output();
     }
 

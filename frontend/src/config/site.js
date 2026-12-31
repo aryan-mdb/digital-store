@@ -1,4 +1,4 @@
-export const SITE = { name: 'StudyHub' }
+export const SITE = { name: 'Aryan Bishnoi Study Hub', short: 'AB Study Hub', words: ['Aryan Bishnoi', 'Study Hub'] }
 
 export const PRODUCT_TYPES = {
   pdf_notes: 'PDF notes',

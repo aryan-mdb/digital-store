@@ -82,7 +82,7 @@ class NcertBooks
                 $status = 0;
                 $failure = null;
                 try {
-                    $status = Http::timeout(max(5, (int) ($deadline - microtime(true))))->connectTimeout(10)->withUserAgent('Mozilla/5.0 (compatible; StudyHub)')
+                    $status = Http::timeout(max(5, (int) ($deadline - microtime(true))))->connectTimeout(10)->withUserAgent('Mozilla/5.0 (compatible; ExamReader)')
                         ->withHeaders($have ? ['Range' => "bytes={$have}-"] : [])
                         ->withOptions([
                             'sink' => $chunk, 'verify' => $this->trusted(), 'allow_redirects' => false,

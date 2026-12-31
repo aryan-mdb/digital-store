@@ -18,7 +18,7 @@ class PdfStamper
     /** First $pages pages, or null when the PDF cannot be split — never the full file. */
     public function preview(string $bytes, int $pages): ?string
     {
-        return $this->rewrite($bytes, 'StudyHub free preview', $pages);
+        return $this->rewrite($bytes, 'AB Study Hub free preview', $pages);
     }
 
     private function rewrite(string $bytes, string $label, ?int $limit = null): ?string

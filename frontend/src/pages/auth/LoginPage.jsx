@@ -27,7 +27,7 @@ export const afterLogin = (location, user) => {
 }
 
 export default function LoginPage() {
-  usePageMeta('Log in', 'Log in to your StudyHub account.')
+  usePageMeta('Log in', 'Log in to your AB Study Hub account.')
   const { login } = useAuth()
   const { t } = useI18n()
   const navigate = useNavigate()

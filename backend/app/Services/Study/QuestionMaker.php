@@ -120,7 +120,7 @@ class QuestionMaker
         $letter = fn ($i) => chr(65 + $i);
 
         return [
-            'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',
+            'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'AB Study Hub practice',
             'body' => $text['en'][0], 'explanation' => $text['en'][1],
             'options' => $options->map(fn ($o, $i) => ['key' => $letter($i), 'text' => $o[0]])->all(),
             'correct' => [$letter($options->search(fn ($o) => $o[0] === $right))],

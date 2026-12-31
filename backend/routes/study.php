@@ -1,6 +1,6 @@
 <?php
 
-/* StudyHub routes. Loaded by api.php, so everything here is under /api. */
+/* AB Study Hub routes. Loaded by api.php, so everything here is under /api. */
 
 use App\Http\Controllers\Api\Admin\AiController;
 use App\Http\Controllers\Api\Admin\ConnectionController;

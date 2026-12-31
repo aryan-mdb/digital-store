@@ -32,7 +32,7 @@ if (! $boards) {
 }
 $failed = 0;
 foreach ($boards as $board) {
-    [$code, $page, $error] = $curl(['-f', '--compressed', '--max-filesize', '5000000', '-A', 'Mozilla/5.0 (compatible; StudyHub)', $board['page']]);
+    [$code, $page, $error] = $curl(['-f', '--compressed', '--max-filesize', '5000000', '-A', 'Mozilla/5.0 (compatible; ExamReader)', $board['page']]);
     if ($code !== 0) {
         echo "{$board['name']}: {$error}\n";
         $failed++;

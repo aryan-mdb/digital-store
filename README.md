@@ -1,4 +1,4 @@
-# StudyHub
+# AB Study Hub
 
 Exam preparation site: notes marketplace, reader, timed mock tests, doubts, study groups and chat.
 It lives on the `studyhub` branch. `main` is a separate ghee store; never merge one into the other.
@@ -12,7 +12,7 @@ It lives on the `studyhub` branch. `main` is a separate ghee store; never merge 
 
 ## Run it locally
 
-Use a **new, empty database**. If you also work on the ghee store, do not point StudyHub at its database.
+Use a **new, empty database**. If you also work on the ghee store, do not point AB Study Hub at its database.
 
 ```bash
 cd backend

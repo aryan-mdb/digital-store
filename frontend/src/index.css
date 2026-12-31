@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------
-   StudyHub: white paper, black buttons, big type. One picture, a Punjab
+   AB Study Hub: white paper, black buttons, big type. One picture, a Punjab
    mustard field (components/study/Scene.jsx), gives the few colours:
    leaf green for links, mustard for the one thing to do today. The rest
    is quiet. The OMR answer bubble is the recurring mark. Components use
@@ -179,7 +179,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: none;
 }
 
-/* --- StudyHub pieces ------------------------------------------------ */
+/* --- AB Study Hub pieces ------------------------------------------------ */
 
 /* Highlighter stroke behind a few words. */
 .marker {

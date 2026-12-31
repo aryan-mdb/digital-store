@@ -70,7 +70,7 @@ export default function DashboardShell({ sections, brandLabel, phoneItems, child
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center border-b border-slate-200 bg-white px-4 sm:px-6">
-          <Link to="/" className="lg:hidden" aria-label="StudyHub"><BrandLogo /></Link>
+          <Link to="/" className="lg:hidden" aria-label="AB Study Hub"><BrandLogo /></Link>
           <div className="ml-auto flex items-center">
             <span className="hidden lg:contents"><LanguageSelect /><ThemeToggle /></span>
             <HeaderIcons />

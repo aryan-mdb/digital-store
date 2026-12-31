@@ -2,8 +2,8 @@
 
 The code is ready. Google needs one free Client ID that belongs to you. It is not a secret and there is no charge.
 
-1. Open <https://console.cloud.google.com/> with the Google account that should own the login, and create a project called `StudyHub`.
-2. Open **Google Auth Platform**, press **Get started**, and fill in the app name (`StudyHub`), your support email, **External** audience and a contact email.
+1. Open <https://console.cloud.google.com/> with the Google account that should own the login, and create a project called `AB Study Hub`.
+2. Open **Google Auth Platform**, press **Get started**, and fill in the app name (`AB Study Hub`), your support email, **External** audience and a contact email.
 3. Open **Clients**, then **Create client**. Choose **Web application**.
 4. Under **Authorised JavaScript origins** add `https://studyhub-mdb.onrender.com`. No slash at the end. Leave the redirect addresses empty.
 5. Press **Create** and copy the **Client ID**. It ends in `.apps.googleusercontent.com`.

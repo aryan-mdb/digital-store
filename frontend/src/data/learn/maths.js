@@ -1,4 +1,4 @@
-// Original StudyHub lessons. Text is [English, Hindi, Punjabi]; plain strings are the same in all three.
+// Original AB Study Hub lessons. Text is [English, Hindi, Punjabi]; plain strings are the same in all three.
 // Slide: a = picture, h = heading, l = lines, x = worked example, k = trick to remember. Quiz: [question, options, answer index, why].
 export default {
   id: 'maths-tricks', icon: '🧮', color: '#0b6b5b',

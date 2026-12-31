@@ -18,9 +18,9 @@ export default function PublicNavbar() {
   return (
     <header className="sticky top-0 z-40 bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6 lg:h-16">
-        <Link to="/" aria-label="StudyHub" className="mr-2 shrink-0"><BrandLogo /></Link>
+        <Link to="/" aria-label="AB Study Hub" className="mr-2 shrink-0"><BrandLogo /></Link>
         <nav className="hidden flex-1 items-center lg:flex">
-          {links.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-1.5 font-semibold transition-colors ${isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>{t(label)}</NavLink>)}
+          {links.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-full px-2 py-1.5 xl:px-3 font-semibold transition-colors ${isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>{t(label)}</NavLink>)}
         </nav>
         <div className="ml-auto flex shrink-0 items-center">
           <span className="hidden lg:contents"><LanguageSelect /><ThemeToggle /></span>
@@ -29,7 +29,7 @@ export default function PublicNavbar() {
             {user ? (
               <>
                 <Button size="sm" onClick={() => navigate(isAdmin ? '/admin' : '/dashboard')}>{t(isAdmin ? 'Staff panel' : 'My study')}</Button>
-                <button type="button" className={iconButton} onClick={() => logout().then(() => navigate('/'))} aria-label={t('Log out')}><LogOut className="h-5 w-5" /></button>
+                <button type="button" className={`${iconButton} max-xl:hidden`} onClick={() => logout().then(() => navigate('/'))} aria-label={t('Log out')}><LogOut className="h-5 w-5" /></button>
               </>
             ) : <Button size="sm" onClick={() => navigate('/login')}>{t('Log in')}</Button>}
           </div>

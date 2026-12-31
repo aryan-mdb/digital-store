@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Starter content for StudyHub: exam categories, original notes, a question
+ * Starter content for AB Study Hub: exam categories, original notes, a question
  * bank, mock tests and three communities.
  *
  * Content is created once (guarded by a settings flag), so admin edits survive
@@ -128,7 +128,7 @@ class StudyHubSeeder extends Seeder
         if (! $admin) {
             return;
         }
-        $rules = "Questions are written by StudyHub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.";
+        $rules = "Questions are written by AB Study Hub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.";
         [$maths, $reasoning] = [QuestionMaker::MATHS, QuestionMaker::REASONING];
         // The official papers give one total for general awareness. The split inside it is ours.
         $exams = [
@@ -182,7 +182,7 @@ class StudyHubSeeder extends Seeder
                 Product::firstOrCreate(['slug' => "{$slug}-notes-{$lang}"], [
                     'category_id' => $category->id, 'type' => 'free_resource', 'name' => "{$pattern['title']} Full Notes ({$language})", 'subject' => 'All subjects', 'price' => 0, 'currency' => 'INR',
                     'short_description' => "The {$name} syllabus in {$language}, topic by topic, with examples and questions.", 'description' => "The {$name} syllabus in {$language}: easy notes, examples, points to remember and questions with answers. Current affairs are not included, because they change every day.",
-                    'author_name' => 'StudyHub Team', 'language' => $lang, 'preview_pages' => 0, 'downloadable' => true, 'featured' => $lang === 'pa' || $slug === 'railway-ntpc' && $lang === 'hi', 'status' => 'active', 'created_by' => $admin->id,
+                    'author_name' => 'AB Study Hub Team', 'language' => $lang, 'preview_pages' => 0, 'downloadable' => true, 'featured' => $lang === 'pa' || $slug === 'railway-ntpc' && $lang === 'hi', 'status' => 'active', 'created_by' => $admin->id,
                     'product_file' => $this->path("{$slug}-notes-{$lang}"), 'tags' => [$name, 'Syllabus'],
                 ]);
             }
@@ -213,7 +213,7 @@ class StudyHubSeeder extends Seeder
         $category->update(['pattern' => [
             'title' => 'PSSSB Clerk Pattern', 'source_url' => 'https://sssb.punjab.gov.in/wp-content/themes/ssbtheme/Downloads/2024/Clerk.pdf',
             'minutes' => 100, 'right' => 1, 'wrong' => 0.25,
-            'instructions' => "Follows Part B of the PSSSB Clerk paper: 100 questions, 1 mark each, 0.25 off for a wrong answer.\nQuestions are written by StudyHub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.",
+            'instructions' => "Follows Part B of the PSSSB Clerk paper: 100 questions, 1 mark each, 0.25 off for a wrong answer.\nQuestions are written by AB Study Hub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.",
             'subjects' => ['General Knowledge' => 25, 'Punjab History and Culture' => 17, QuestionMaker::REASONING => 17, QuestionMaker::MATHS => 8, 'Punjabi' => 13, 'English' => 12, 'Computer (ICT)' => 8],
         ]]);
         $this->addQuestions('punjab_questions', $category->id, $admin->id);
@@ -233,7 +233,7 @@ class StudyHubSeeder extends Seeder
         foreach ($rows as $row) {
             [$subject, $topic, $level, $correct, [$body, $options, $why]] = $row;
             $ids[$row[0]][] = Question::create([
-                'category_id' => $categoryId, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',
+                'category_id' => $categoryId, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'AB Study Hub practice',
                 'body' => $body, 'explanation' => $why, 'correct' => [$correct], 'created_by' => $adminId,
                 'options' => collect($options)->map(fn ($text, $i) => ['key' => chr(65 + $i), 'text' => $text])->all(),
                 'translations' => isset($row[5]) ? collect(['hi' => $row[5], 'pa' => $row[6]])->map(fn ($t) => array_filter([
@@ -308,7 +308,7 @@ class StudyHubSeeder extends Seeder
         ] as [$slug, $exam, $type, $name, $subject, $price, $was, $preview, $downloadable, $featured, $summary]) {
             $products[$slug] = Product::firstOrCreate(['slug' => $slug], [
                 'category_id' => $categories[$exam], 'type' => $type, 'name' => $name, 'subject' => $subject, 'price' => $price, 'original_price' => $was,
-                'currency' => 'INR', 'short_description' => $summary, 'description' => $summary, 'author_name' => 'StudyHub Team', 'language' => 'en',
+                'currency' => 'INR', 'short_description' => $summary, 'description' => $summary, 'author_name' => 'AB Study Hub Team', 'language' => 'en',
                 'preview_pages' => $preview, 'downloadable' => $downloadable, 'featured' => $featured, 'status' => 'active', 'created_by' => $admin->id,
                 'product_file' => in_array($type, ['test_series', 'bundle'], true) ? null : $this->path($slug), 'tags' => [$exam, $subject],
                 'access_days' => $type === 'test_series' ? 365 : null,
@@ -376,7 +376,7 @@ class StudyHubSeeder extends Seeder
             $pdf->AddPage();
             $pdf->SetTextColor(36, 71, 214);
             $pdf->SetFont('Helvetica', 'B', 10);
-            $pdf->Cell(0, 6, "StudyHub  /  {$title}", 0, 1);
+            $pdf->Cell(0, 6, "AB Study Hub  /  {$title}", 0, 1);
             $pdf->Ln(8);
             $pdf->SetTextColor(20, 26, 50);
             $pdf->SetFont('Helvetica', 'B', 24);

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
+import { SITE } from '../config/site'
 
-const SITE_NAME = 'StudyHub'
+const SITE_NAME = SITE.short
 
 function setMeta(name, content, attr = 'name') {
   if (!content) return

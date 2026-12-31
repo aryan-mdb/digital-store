@@ -14,7 +14,7 @@ Limits of the free plan: the API sleeps when idle, so the first visit is slow. T
 
 ## Migrations
 
-The container runs `migrate --force` and `db:seed --force` at every start. Both are safe to repeat: starter content is created once, and later admin edits are kept. StudyHub migrations only add tables and columns. Back up before migrating a database that has real data.
+The container runs `migrate --force` and `db:seed --force` at every start. Both are safe to repeat: starter content is created once, and later admin edits are kept. AB Study Hub migrations only add tables and columns. Back up before migrating a database that has real data.
 
 ## Production
 

@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    // Shown in emails, PDFs and payments. APP_NAME also names the cache and session, so the brand has its own.
+    'name' => env('BRAND_NAME', 'AB Study Hub'),
 
     /*
     |--------------------------------------------------------------------------

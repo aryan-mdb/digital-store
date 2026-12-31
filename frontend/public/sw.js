@@ -13,7 +13,7 @@ self.addEventListener('push', (event) => {
     // Not needed only when that very chat or page is open in front of the person.
     const path = new URL(note.link || '/', self.location.origin).pathname
     if (open.some((page) => page.focused && new URL(page.url).pathname === path) && note.tag !== 'test') return
-    await self.registration.showNotification(note.title || 'StudyHub', {
+    await self.registration.showNotification(note.title || 'AB Study Hub', {
       body: note.body || '', tag: note.tag || undefined, renotify: !!note.tag, icon: '/icon-192.png', badge: '/badge-96.png', data: { link: note.link || '/' },
     })
   })())

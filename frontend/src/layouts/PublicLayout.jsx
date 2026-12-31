@@ -10,7 +10,7 @@ import { whatsappLink } from '../utils/whatsapp'
 const columns = [
   ['Learn', [['/learn', 'Learn'], ['/classes', 'Classes 1 to 12'], ['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/updates', 'Exam updates'], ['/products?free=1', 'Free resources']]],
   ['Together', [['/doubts', 'Doubts'], ['/communities', 'Communities'], ['/leaderboard', 'Leaderboard']]],
-  ['StudyHub', [['/about', 'About us'], ['/faq', 'FAQs'], ['/contact', 'Contact us']]],
+  ['AB Study Hub', [['/about', 'About us'], ['/faq', 'FAQs'], ['/contact', 'Contact us']]],
   ['Policies', [['/privacy', 'Privacy policy'], ['/terms', 'Terms and conditions'], ['/refund-policy', 'Refund policy']]],
 ]
 
@@ -38,7 +38,7 @@ export default function PublicLayout() {
             </div>
           ))}
         </div>
-        <p className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-4 text-sm text-slate-500 sm:px-6">© {new Date().getFullYear()} StudyHub</p>
+        <p className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-4 text-sm text-slate-500 sm:px-6">© {new Date().getFullYear()} Aryan Bishnoi Study Hub</p>
       </footer>
       <BottomNav />
     </div>

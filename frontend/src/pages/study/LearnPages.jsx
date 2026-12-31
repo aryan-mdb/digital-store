@@ -238,7 +238,7 @@ export function Book({ course, children }) {
         <h1 className="mt-6 text-5xl font-extrabold leading-tight">{pick(course.title)}</h1>
         <p className="mt-4 text-2xl">{pick(course.about)}</p>
         <ol className={`list-decimal pl-6 ${course.lessons.length > 20 ? 'mt-6 columns-2 gap-10 text-sm leading-5' : 'mt-10 space-y-1.5 text-xl'}`}>{course.lessons.map((l, i) => <li key={`${i}-${l.id}`}>{pick(l.title)}</li>)}</ol>
-        <p className="mt-5 text-lg">StudyHub</p>
+        <p className="mt-5 text-lg font-bold">Aryan Bishnoi Study Hub</p>
       </header>
       {children}
       {course.lessons.map((l, i) => (

@@ -1,4 +1,4 @@
-// Original StudyHub revision notes. Class -> subject -> [chapter, key points].
+// Original AB Study Hub revision notes. Class -> subject -> [chapter, key points].
 export const NOTES = {
   10: {
     Science: [

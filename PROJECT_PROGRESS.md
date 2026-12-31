@@ -1,4 +1,4 @@
-# StudyHub progress
+# AB Study Hub progress
 
 Updated 29 December 2026. Branch: `studyhub`. Status: live on the testing server (https://studyhub-mdb.onrender.com), **not ready for production**.
 

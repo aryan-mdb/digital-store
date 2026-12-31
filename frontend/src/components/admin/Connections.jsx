@@ -24,7 +24,7 @@ function Row({ icon: Icon, title, on, state, children }) {
 export default function Connections({ only, onChange }) {
   const { data, error, reload, setData } = useLoad(() => studyApi.get('/admin/connections'), [])
   const [ai, setAi] = useState('')
-  const [mail, setMail] = useState({ key: '', from: '', name: 'StudyHub' })
+  const [mail, setMail] = useState({ key: '', from: '', name: 'AB Study Hub' })
   const [busy, setBusy] = useState('')
   if (error) return <LoadError message={error} onRetry={reload} />
   if (!data) return <Skeletons count={only ? 1 : 3} grid="grid gap-4" />
