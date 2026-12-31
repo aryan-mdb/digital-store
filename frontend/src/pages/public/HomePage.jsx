@@ -6,6 +6,7 @@ import { pickFeatures } from '../../components/layout/menu'
 import ProductCard from '../../components/ProductCard'
 import { LoadError, Skeletons } from '../../components/study/bits'
 import ExamGrid from '../../components/study/ExamGrid'
+import JobSlides from '../../components/study/JobSlides'
 import NotifyCard from '../../components/study/NotifyCard'
 import { CheckedAt, ExamDates, KindChips, UpdateList, useUpdates } from '../../components/study/Updates'
 import LanguageButtons from '../../components/ui/LanguageButtons'
@@ -64,7 +65,8 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="pb-5 pt-6 sm:pb-7 sm:pt-12">
+      <div className={`${wrap} pt-4 sm:pt-6`}><JobSlides /></div>
+      <section className="pb-5 pt-6 sm:pb-7 sm:pt-9">
         <div className={wrap}>
           <h1 className="max-w-[22ch] text-[clamp(1.75rem,5vw,3rem)] font-bold leading-[1.15] text-slate-900">{user ? t('Hello, {name}. What will you study today?', { name: user.name.split(' ')[0] }) : t('Study for school and government exams, free')}</h1>
           <form className="mt-4 flex max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); navigate(`/products${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ''}`) }}>

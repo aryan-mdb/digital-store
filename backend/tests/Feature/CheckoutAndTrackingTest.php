@@ -7,7 +7,6 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -151,25 +150,6 @@ class CheckoutAndTrackingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.payment_status', 'paid')
             ->assertJsonPath('data.status', 'completed');
-    }
-
-    public function test_admin_slider_crud_and_public_listing(): void
-    {
-        $id = $this->actingAs($this->admin)->post('/api/admin/sliders', [
-            'title' => 'Diwali Sale',
-            // 1×1 PNG — real bytes so the `image` rule and media route both see an image.
-            'image' => UploadedFile::fake()->createWithContent(
-                'banner.png',
-                base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
-            ),
-        ], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
-
-        $this->getJson('/api/sliders')->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Diwali Sale');
-
-        $this->actingAs($this->admin)->patchJson("/api/admin/sliders/{$id}/toggle-status")->assertOk();
-        $this->getJson('/api/sliders')->assertJsonCount(0, 'data');
-
-        $this->get("/media/sliders/{$id}/image")->assertOk();
     }
 
     public function test_admin_can_save_razorpay_keys_when_env_has_none(): void

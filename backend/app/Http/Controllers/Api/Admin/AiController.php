@@ -81,6 +81,26 @@ class AiController extends Controller
         return $this->ready($request, $kind, ['by' => 'chat', ...$this->input($request, $kind)], fn ($in) => $writer->fromChat($kind, $in, $answer));
     }
 
+    /** Job news becomes a filled banner form: at once with a key, else as a message for a chat app. */
+    public function banner(Request $request, Writer $writer)
+    {
+        $about = $request->validate(['about' => 'required|string|min:5|max:20000'])['about'];
+        try {
+            return $this->success($this->ai->ready() ? ['banner' => $writer->banner($about)] : ['text' => $writer->bannerRequest($about)]);
+        } catch (AiProblem $e) {
+            return $this->error($e->getMessage());
+        }
+    }
+
+    public function bannerAnswer(Request $request, Writer $writer)
+    {
+        try {
+            return $this->success(['banner' => $writer->bannerFromChat($request->validate(['answer' => 'required|string|max:100000'])['answer'])]);
+        } catch (AiProblem $e) {
+            return $this->error($e->getMessage());
+        }
+    }
+
     private function ready(Request $request, string $kind, array $input, callable $write)
     {
         try {

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Question;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Models\Slider;
 use App\Models\User;
 use App\Support\Permissions;
 use App\Services\Study\PaperBuilder;
@@ -34,6 +35,7 @@ class StudyHubSeeder extends Seeder
     private const FLAG = 'studyhub_content_v1';
     private const CLASS_TEN = 'studyhub_class_ten_v1';
     private const PUNJAB = 'studyhub_punjab_pattern_v1';
+    private const JOBS = 'studyhub_job_banners_v1';
     private const SYLLABUS = 'studyhub_police_railway_v1';
     private const TRANSLATED = 'studyhub_question_translations_v1';
 
@@ -83,6 +85,15 @@ class StudyHubSeeder extends Seeder
             DB::transaction(function () {
                 $this->syllabusExams();
                 Setting::set(self::SYLLABUS, now()->toDateTimeString());
+            });
+        }
+
+        if (! Setting::get(self::JOBS)) {
+            DB::transaction(function () {
+                foreach (require __DIR__.'/data/job_banners.php' as $banner) {
+                    Slider::create($banner);
+                }
+                Setting::set(self::JOBS, now()->toDateTimeString());
             });
         }
 

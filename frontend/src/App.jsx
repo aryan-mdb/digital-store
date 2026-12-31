@@ -52,6 +52,7 @@ const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'))
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 const AiStudioPage = lazy(() => import('./pages/admin/AiStudioPage'))
+const JobBannersPage = lazy(() => import('./pages/admin/JobBannersPage'))
 const DailyDeskPage = lazy(() => import('./pages/admin/DailyDeskPage'))
 const ExamsAdminPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.ExamsAdminPage })))
 const QuestionsPage = lazy(() => import('./pages/admin/ExamAdminPages').then((m) => ({ default: m.QuestionsPage })))
@@ -151,6 +152,7 @@ function App() {
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/ai" element={<AiStudioPage />} />
+            <Route path="/admin/banners" element={<JobBannersPage />} />
             <Route path="/admin/categories" element={<AdminCategoriesPage />} />
             <Route path="/admin/orders" element={<AdminOrdersPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />

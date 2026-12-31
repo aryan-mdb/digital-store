@@ -56,3 +56,13 @@ Anthropic keeps what is sent to this model for 30 days. Student details are neve
 - Sending boards from India: `php backend/scripts/send-boards.php path/to/boards.key https://studyhub-mdb-api.onrender.com/api` with PHP 8 and curl. It sends only the boards the site has not read lately. The site checks each page against the public key in `config/services.php` (or `BOARDS_PUBLIC_KEY`). Never put the private key in the repository.
 - Boards: `app/Services/Study/OfficialUpdates.php`. When a board changes its page, its "checked" time stops moving under **Exam updates → Official websites**.
 - Keys typed in the admin panel are stored encrypted with `APP_KEY`. Changing `APP_KEY` means entering them again.
+
+## Job banners
+
+The slides at the top of the home page are made in Admin, Job banners.
+
+- Paste the job news and press "Fill the banner". With an AI key the form is filled at once. Without one, the page gives a request for ChatGPT or Gemini and reads the answer you paste back. Nothing is shown to students until you check the form and save it.
+- A banner is shown until its last date to apply, by the date in India, or until the day you choose when there is no last date yet. The date is checked on every visit, so no timer is needed. Old banners stay in the admin list.
+- "Expected" is shown until you say that the official notice is out.
+- Slides are in the `sliders` table. The first three are in `backend/database/seeders/data/job_banners.php` and are added once.
+- The Punjab Police figure of about 5,500 posts is from one news site (28 December 2026) that calls it unconfirmed. Change the banner when the notice comes out.

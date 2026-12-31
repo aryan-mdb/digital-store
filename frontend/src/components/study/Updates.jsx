@@ -8,7 +8,7 @@ export const KINDS = [['', 'All'], ['answer_key', 'Answer key'], ['result', 'Res
 const NAMES = { ...Object.fromEntries(KINDS), schedule: 'Exam date' }
 const LOCALE = { en: 'en-IN', hi: 'hi-IN' }
 const local = (day) => new Date(`${day}T00:00:00`)
-const daysTo = (day) => Math.round((local(day) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000)
+export const daysTo = (day) => Math.round((local(day) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000)
 
 // Chrome has no Punjabi dates of its own, so they are written here.
 const PA_MONTHS = ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ']

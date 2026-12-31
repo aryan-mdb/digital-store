@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, FileQuestion, Flag, FolderTree, Inbox, LayoutDashboard, ListChecks, MessageCircle, Package, Percent, ScrollText, Settings, ShoppingBag, Sparkles, TrendingUp, Users } from 'lucide-react'
+import { Bell, CalendarCheck, FileQuestion, Flag, FolderTree, GalleryHorizontal, Inbox, LayoutDashboard, ListChecks, MessageCircle, Package, Percent, ScrollText, Settings, ShoppingBag, Sparkles, TrendingUp, Users } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
 import DashboardShell from '../components/layout/DashboardShell'
 import { useAuth } from '../context/AuthContext'
@@ -10,6 +10,7 @@ const sections = [
     title: 'Content',
     items: [
       { to: '/admin/ai', label: 'AI studio', icon: Sparkles, needs: admin },
+      { to: '/admin/banners', label: 'Job banners', icon: GalleryHorizontal, needs: admin },
       { to: '/admin/daily', label: 'Daily desk', icon: CalendarCheck, needs: 'exams.manage' },
       { to: '/admin/products', label: 'Products', icon: Package, needs: 'products.manage' },
       { to: '/admin/categories', label: 'Exam categories', icon: FolderTree, needs: admin },

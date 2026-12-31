@@ -1,11 +1,12 @@
-import { AlertTriangle, BookOpen, Check, Copy, Download, ExternalLink, FileQuestion, Loader2, Trash2, Zap } from 'lucide-react'
+import { AlertTriangle, BookOpen, Check, Download, FileQuestion, Loader2, Trash2, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
+import ChatPanel from '../../components/admin/ChatPanel'
 import Connections from '../../components/admin/Connections'
 import { ago, LoadError, PageTitle, Skeletons } from '../../components/study/bits'
 import Button from '../../components/ui/Button'
-import { Input, Select, Textarea } from '../../components/ui/Input'
+import { Input, Select } from '../../components/ui/Input'
 import LanguageButtons from '../../components/ui/LanguageButtons'
 import useLoad from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
@@ -19,7 +20,6 @@ const SUBJECTS = ['General Knowledge', 'Punjab History and Culture', 'Logical Re
 const LEVELS = { 1: 'Basic', 2: 'Medium', 3: 'Advanced' }
 const DAILY = { off: 'Off', draft: 'Write and wait for my check', publish: 'Write and publish by itself' }
 
-const CHATS = [['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app']]
 const useExams = () => useLoad(() => studyApi.get('/categories', { per_page: 50 }), []).data?.data ?? []
 const ExamSelect = ({ exams, ...props }) => <Select label="Exam" {...props}><option value="">Any exam</option>{exams.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
 
@@ -44,44 +44,6 @@ function Maker({ subjects, exams, onReady }) {
       </div>
       <Button type="submit" loading={busy}>Make questions</Button>
     </form>
-  )
-}
-
-/** Copy the request, paste it in a free chat app, bring the answer back. */
-function Chat({ kind, input, text, onReady, onClose }) {
-  const [answer, setAnswer] = useState('')
-  const [busy, setBusy] = useState(false)
-  const request = useRef(null)
-  const panel = useRef(null)
-  useEffect(() => { panel.current.scrollIntoView() }, [])
-  const copy = () => navigator.clipboard.writeText(text).then(() => toast.success('Copied. Now paste it in the chat app.'), () => { request.current.select(); toast('Press and hold the text, then choose Copy.') })
-  const check = async (e) => {
-    e.preventDefault()
-    setBusy(true)
-    try {
-      onReady((await studyApi.post('/admin/ai/chat-answer', { ...input, kind, answer })).id)
-    } catch (err) {
-      toast.error(apiErrorMessage(err), { duration: 8000 })
-      setBusy(false)
-    }
-  }
-  return (
-    <section ref={panel} className={`${box} scroll-mt-20 space-y-5`}>
-      <div>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">1. Copy this request</h2>
-        <textarea ref={request} readOnly rows={3} aria-label="Request" value={text} className="mb-2 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-600" />
-        <Button onClick={copy}><Copy className="h-4 w-4" /> Copy request</Button>
-      </div>
-      <div>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">2. Paste it in a free chat app and send it</h2>
-        <div className="flex flex-wrap gap-2">{CHATS.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100">Open {name} <ExternalLink className="h-4 w-4" /></a>)}</div>
-      </div>
-      <form onSubmit={check} className="space-y-2">
-        <h2 className="text-lg font-bold text-slate-900">3. Copy its whole answer and paste it here</h2>
-        <Textarea aria-label="Answer from the chat app" required rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} />
-        <div className="flex flex-wrap gap-2"><Button type="submit" loading={busy}>Check the answer</Button><Button variant="secondary" onClick={onClose}>Close</Button></div>
-      </form>
-    </section>
   )
 }
 
@@ -132,7 +94,7 @@ function Forms({ ready, exams, onStart, onReady }) {
           <Button type="submit" loading={busy === 'lesson'}>{ready ? 'Write lesson' : 'Next'}</Button>
         </form>
       </div>
-      {chat && <Chat key={chat.text} {...chat} onReady={(id) => { setChat(null); onReady(id) }} onClose={() => setChat(null)} />}
+      {chat && <ChatPanel key={chat.text} text={chat.text} send={async (answer) => { const { id } = await studyApi.post('/admin/ai/chat-answer', { ...chat.input, kind: chat.kind, answer }); setChat(null); onReady(id) }} onClose={() => setChat(null)} />}
     </>
   )
 }

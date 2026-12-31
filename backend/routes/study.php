@@ -165,6 +165,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active'])->group(function (
         Route::post('/ai/make', [AiController::class, 'make'])->middleware('throttle:60,60,ai-make:');
         Route::post('/ai/chat-request', [AiController::class, 'chatRequest'])->middleware('throttle:60,60,ai-chat:');
         Route::post('/ai/chat-answer', [AiController::class, 'chatAnswer'])->middleware('throttle:60,60,ai-chat:');
+        Route::post('/ai/banner', [AiController::class, 'banner'])->middleware('throttle:30,60,ai-banner:');
+        Route::post('/ai/banner-answer', [AiController::class, 'bannerAnswer'])->middleware('throttle:60,60,ai-chat:');
         Route::put('/ai/daily', [AiController::class, 'daily']);
         Route::get('/ai/drafts/{draft}', [AiController::class, 'draft']);
         Route::post('/ai/drafts/{draft}/publish', [AiController::class, 'publish']);
