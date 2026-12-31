@@ -34,6 +34,7 @@ class StudyHubSeeder extends Seeder
     private const FLAG = 'studyhub_content_v1';
     private const CLASS_TEN = 'studyhub_class_ten_v1';
     private const PUNJAB = 'studyhub_punjab_pattern_v1';
+    private const SYLLABUS = 'studyhub_police_railway_v1';
     private const TRANSLATED = 'studyhub_question_translations_v1';
 
     public function run(): void
@@ -78,18 +79,115 @@ class StudyHubSeeder extends Seeder
             });
         }
 
+        if (! Setting::get(self::SYLLABUS)) {
+            DB::transaction(function () {
+                $this->syllabusExams();
+                Setting::set(self::SYLLABUS, now()->toDateTimeString());
+            });
+        }
+
+        foreach (glob(resource_path('notes/*-notes-??.pdf')) as $book) {
+            $this->storeBook(basename($book, '.pdf'), $book);
+        }
+
         foreach (require __DIR__.'/data/notes.php' as $slug => $pages) {
             // Full three-language notes, made from the Learn courses by frontend/scripts/make-notes-pdf.mjs.
             $book = resource_path("notes/{$slug}.pdf");
             if (is_file($book)) {
-                if (! Storage::disk('local')->exists($this->path($slug)) || Storage::disk('local')->size($this->path($slug)) !== filesize($book)) {
-                    Storage::disk('local')->put($this->path($slug), file_get_contents($book));
-                }
+                $this->storeBook($slug, $book);
             } elseif (! Storage::disk('local')->exists($this->path($slug))) {
                 $name = Product::withTrashed()->where('slug', $slug)->value('name');
                 $name && Storage::disk('local')->put($this->path($slug), $this->pdf($name, $pages));
             }
         }
+    }
+
+    private function storeBook(string $slug, string $book): void
+    {
+        $disk = Storage::disk('local');
+        if (! $disk->exists($this->path($slug)) || $disk->size($this->path($slug)) !== filesize($book)) {
+            $disk->put($this->path($slug), file_get_contents($book));
+        }
+    }
+
+    /** Punjab Police Constable and Railway NTPC: pattern, question bank, mocks, subject tests and free books. */
+    private function syllabusExams(): void
+    {
+        $admin = User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
+        if (! $admin) {
+            return;
+        }
+        $rules = "Questions are written by StudyHub. This is not an official paper.\nAnswers save as you go. When the time ends, the test submits itself.";
+        [$maths, $reasoning] = [QuestionMaker::MATHS, QuestionMaker::REASONING];
+        // The official papers give one total for general awareness. The split inside it is ours.
+        $exams = [
+            'punjab-police' => ['Punjab Police', 'Constable written exam: Paper 1 and the qualifying Punjabi paper.', [
+                'title' => 'Punjab Police Constable', 'source_url' => 'https://cdn.digialm.com/per/g01/pub/726/EForms/image/ImageDocUpload/11/1115809946637605227831.pdf',
+                'minutes' => 120, 'right' => 1, 'wrong' => 0, 'instructions' => "Follows Paper 1 of the Constable exam: 100 questions, 1 mark each, no negative marking.\n{$rules}",
+                'subjects' => ['General Knowledge' => 20, 'Punjab History and Culture' => 15, $maths => 20, $reasoning => 20, 'English' => 10, 'Punjabi' => 10, 'Computer (ICT)' => 5],
+            ], ['General Knowledge', 'Punjab History and Culture', 'English', 'Punjabi', 'Computer (ICT)']],
+            'railway-ntpc' => ['Railway NTPC', 'CBT 1 and CBT 2 for Graduate and Undergraduate posts.', [
+                'title' => 'Railway NTPC CBT 1', 'source_url' => 'https://rrb.indianrailways.gov.in',
+                'minutes' => 90, 'right' => 1, 'wrong' => 0.33, 'instructions' => "Follows CBT 1: 100 questions, 1 mark each, one third off for a wrong answer.\n{$rules}",
+                'subjects' => [$maths => 30, $reasoning => 30, 'General Knowledge' => 34, 'Computer (ICT)' => 6],
+            ], ['General Knowledge', 'Computer (ICT)']],
+        ];
+        $bank = json_decode(file_get_contents(__DIR__.'/data/syllabus.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        foreach ($exams as $slug => [$name, $description, $pattern, $shared]) {
+            $category = Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'description' => $description, 'status' => 'active']);
+            $category->update(['pattern' => $pattern]);
+            $rows = [];
+            foreach ($bank['exams'][$slug] as $subject => $keys) {
+                foreach ($keys as $key) {
+                    foreach ($bank['lessons'][$key]['quiz'] as $quiz) {
+                        $rows[] = $this->quizRow($subject, $bank['lessons'][$key], $quiz);
+                    }
+                }
+            }
+            $written = $this->addRows($rows, $category->id, $admin->id);
+            $more = $this->addRows(array_filter(require __DIR__.'/data/punjab_questions.php', fn ($row) => in_array($row[0], $shared, true)), $category->id, $admin->id);
+
+            for ($n = 1; $n <= 3; $n++) {
+                app(PaperBuilder::class)->mock($category, $admin, null, true);
+            }
+            $perQuestion = $pattern['minutes'] / array_sum($pattern['subjects']);
+            $test = function (string $title, string $subject, array $ids, float $minutes) use ($category, $admin, $pattern, $rules) {
+                $exam = Exam::create([
+                    'title' => $title, 'slug' => Str::slug($title), 'category_id' => $category->id, 'kind' => 'subject', 'subject' => $subject, 'difficulty' => 'medium',
+                    'duration_minutes' => (int) ceil($minutes), 'marks_correct' => 1, 'marks_wrong' => $pattern['wrong'], 'is_published' => true, 'created_by' => $admin->id, 'instructions' => $rules,
+                ]);
+                $exam->questions()->attach(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
+            };
+            foreach ($written as $subject => $ids) {
+                foreach (collect($ids)->split(max(1, (int) round(count($ids) / 22))) as $n => $part) {
+                    $test("{$name} {$subject} Test ".($n + 1), $subject, $part->values()->all(), $part->count() * $perQuestion);
+                }
+            }
+            if ($slug === 'punjab-police') {
+                $test('Punjab Police Paper 2 Punjabi (qualifying) Test 1', 'Punjabi', array_slice([...$written['Punjabi'], ...$more['Punjabi']], 0, 50), 60);
+            }
+            foreach (['en' => 'English', 'hi' => 'Hindi', 'pa' => 'Punjabi'] as $lang => $language) {
+                Product::firstOrCreate(['slug' => "{$slug}-notes-{$lang}"], [
+                    'category_id' => $category->id, 'type' => 'free_resource', 'name' => "{$pattern['title']} Full Notes ({$language})", 'subject' => 'All subjects', 'price' => 0, 'currency' => 'INR',
+                    'short_description' => "The {$name} syllabus in {$language}, topic by topic, with examples and questions.", 'description' => "The {$name} syllabus in {$language}: easy notes, examples, points to remember and questions with answers. Current affairs are not included, because they change every day.",
+                    'author_name' => 'StudyHub Team', 'language' => $lang, 'preview_pages' => 0, 'downloadable' => true, 'featured' => $lang === 'pa' || $slug === 'railway-ntpc' && $lang === 'hi', 'status' => 'active', 'created_by' => $admin->id,
+                    'product_file' => $this->path("{$slug}-notes-{$lang}"), 'tags' => [$name, 'Syllabus'],
+                ]);
+            }
+        }
+    }
+
+    /** One lesson quiz question in the shape addRows() reads. A text is a string (the same in every language) or [en, hi, pa]. */
+    private function quizRow(string $subject, array $lesson, array $quiz): array
+    {
+        [$body, $options, $correct, $why] = $quiz;
+        $in = fn ($text, int $n) => is_array($text) ? $text[$n] : $text;
+        // A language paper is asked in its own language. Only the explanation comes in all three.
+        $own = in_array($subject, ['English', 'Punjabi'], true);
+        $versions = array_map(fn ($n) => $own && $n > 0 ? [null, null, $in($why, $n)] : [$in($body, $n), array_map(fn ($o) => $in($o, $n), $options), $in($why, $n)], [0, 1, 2]);
+
+        return [$subject, $lesson['topic'], $lesson['level'], chr(65 + $correct), ...$versions];
     }
 
     /** The PSSSB Clerk pattern, questions written for it, and the first full mock. */
@@ -114,8 +212,14 @@ class StudyHubSeeder extends Seeder
     /** @return array<string, int[]> ids of the new questions by subject */
     private function addQuestions(string $file, int $categoryId, int $adminId): array
     {
+        return $this->addRows(require __DIR__."/data/{$file}.php", $categoryId, $adminId);
+    }
+
+    /** @return array<string, int[]> ids of the new questions by subject */
+    private function addRows(array $rows, int $categoryId, int $adminId): array
+    {
         $ids = [];
-        foreach (require __DIR__."/data/{$file}.php" as $row) {
+        foreach ($rows as $row) {
             [$subject, $topic, $level, $correct, [$body, $options, $why]] = $row;
             $ids[$row[0]][] = Question::create([
                 'category_id' => $categoryId, 'type' => 'single', 'subject' => $subject, 'topic' => $topic, 'difficulty' => $level, 'source' => 'StudyHub practice',

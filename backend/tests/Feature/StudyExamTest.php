@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Order;
 use App\Models\Question;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Study\ExamEngine;
@@ -173,7 +174,9 @@ class StudyExamTest extends TestCase
                 isset($t['options']) && $this->assertSame(array_column($q->options, 'key'), array_keys($t['options']), $q->body);
             }
         }
-        $this->assertSame(0, Question::whereIn('subject', ['English', 'Punjabi'])->whereNotNull('translations')->count());
+        foreach (Question::whereIn('subject', ['English', 'Punjabi'])->whereNotNull('translations')->get() as $q) {
+            $this->assertSame([['explanation'], ['explanation']], array_values(array_map('array_keys', $q->translations)), 'a language paper stays in its own language: '.$q->body);
+        }
     }
 
     public function test_paper_carries_languages_without_leaking_answers(): void
@@ -256,6 +259,38 @@ class StudyExamTest extends TestCase
                 }
             }
         }
+    }
+
+    public function test_punjab_police_and_railway_follow_the_official_syllabus(): void
+    {
+        $this->seed(StudyHubSeeder::class); // a second deploy adds nothing
+        foreach ([
+            'punjab-police' => [120, '0.00', ['General Knowledge' => 20, 'Punjab History and Culture' => 15, 'Numerical Ability' => 20, 'Logical Reasoning' => 20, 'English' => 10, 'Punjabi' => 10, 'Computer (ICT)' => 5]],
+            'railway-ntpc' => [90, '0.33', ['Numerical Ability' => 30, 'Logical Reasoning' => 30, 'General Knowledge' => 34, 'Computer (ICT)' => 6]],
+        ] as $slug => [$minutes, $wrong, $subjects]) {
+            $category = Category::where('slug', $slug)->first();
+            $mocks = Exam::where('category_id', $category->id)->where('kind', 'full')->get();
+            $this->assertCount(3, $mocks);
+            foreach ($mocks as $mock) {
+                $this->assertSame([$minutes, $wrong, true], [$mock->duration_minutes, number_format($mock->marks_wrong, 2), $mock->is_published]);
+                $this->assertEquals($subjects, $mock->questions->countBy('subject')->all());
+                $this->assertCount(100, $mock->questions->unique('id'));
+            }
+            $tests = $this->getJson("/api/exams?category_id={$category->id}&kind=subject")->assertOk()->json('data');
+            $this->assertLessThanOrEqual(12, $tests['total'], 'the syllabus page shows one page of subject tests');
+            $this->assertEqualsCanonicalizing(array_keys($subjects), array_values(array_unique(array_column($tests['data'], 'subject'))));
+            $this->assertSame(10, $this->getJson("/api/daily-quiz?category_id={$category->id}")->assertOk()->json('data.questions_count'));
+            $this->assertSame(3, Product::where('category_id', $category->id)->where('price', 0)->count());
+            foreach (Question::where('category_id', $category->id)->get() as $q) {
+                $texts = array_column($q->options, 'text');
+                $this->assertCount(4, array_unique($texts), $q->body);
+                $this->assertContains($q->correct[0], array_column($q->options, 'key'));
+                foreach (['hi', 'pa'] as $lang) {
+                    isset($q->translations[$lang]['options']) && $this->assertCount(4, array_unique($q->translations[$lang]['options']), "{$lang}: {$q->body}");
+                }
+            }
+        }
+        $this->assertSame(50, Exam::where('slug', 'punjab-police-paper-2-punjabi-qualifying-test-1')->first()->questions()->count());
     }
 
     public function test_pattern_mock_and_daily_desk(): void

@@ -246,8 +246,8 @@ class StudyShopTest extends TestCase
     {
         $this->product('punjab-gk-notes')->update(['status' => 'inactive']);
         $this->getJson('/api/products/punjab-gk-notes')->assertStatus(404);
-        $this->getJson('/api/products?search=PUNJAB')->assertJsonPath('data.total', 0);
-        $this->getJson('/api/products?free=1')->assertJsonPath('data.total', 1);
+        $this->getJson('/api/products?search=PUNJAB+GK')->assertJsonPath('data.total', 0);
+        $this->getJson('/api/products?free=1')->assertJsonPath('data.total', 7);
         $this->getJson('/api/products?type=test_series')->assertJsonPath('data.data.0.slug', 'ssc-mock-series');
         $this->getJson('/api/products?sort=popular')->assertOk();
         $this->getJson('/api/products?sort=rating')->assertOk();
@@ -264,7 +264,7 @@ class StudyShopTest extends TestCase
     {
         $this->buy($this->student, 'punjab-gk-notes');
         $this->seed(StudyHubSeeder::class);
-        $this->assertSame(9, Product::count());
+        $this->assertSame(15, Product::count());
         $this->actingAs($this->admin);
         $this->getJson('/api/admin/dashboard')->assertOk()->assertJsonPath('data.cards.total_revenue', 99);
         $this->getJson('/api/admin/revenue')->assertOk()->assertJsonPath('data.net', 99);

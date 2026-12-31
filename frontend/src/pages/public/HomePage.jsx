@@ -5,6 +5,7 @@ import FeatureTiles from '../../components/layout/FeatureTiles'
 import { pickFeatures } from '../../components/layout/menu'
 import ProductCard from '../../components/ProductCard'
 import { LoadError, Skeletons } from '../../components/study/bits'
+import ExamGrid from '../../components/study/ExamGrid'
 import NotifyCard from '../../components/study/NotifyCard'
 import { CheckedAt, ExamDates, KindChips, UpdateList, useUpdates } from '../../components/study/Updates'
 import LanguageButtons from '../../components/ui/LanguageButtons'
@@ -80,6 +81,7 @@ export default function HomePage() {
 
       <Section title="Live exam updates" to="/updates"><LiveUpdates /></Section>
       <div className={`${wrap} space-y-4 py-2`}><NotifyCard /><DailyQuizCard /></div>
+      <Section title="Study by exam syllabus"><ExamGrid /></Section>
       <Section title="Learn from basic to exam level" to="/learn"><div className="mb-3"><LanguageButtons /></div><CourseGrid /></Section>
       <Section title="Choose your class"><ClassGrid /></Section>
 

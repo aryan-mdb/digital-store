@@ -41,6 +41,9 @@ const LearnPage = learn('LearnPage')
 const CoursePage = learn('CoursePage')
 const LessonPage = learn('LessonPage')
 const CoursePrintPage = learn('CoursePrintPage')
+const syllabus = (name) => lazy(() => import('./pages/study/SyllabusPages').then((m) => ({ default: m[name] })))
+const SyllabusPage = syllabus('SyllabusPage')
+const SyllabusPrintPage = syllabus('SyllabusPrintPage')
 const AddedLessonPage = learn('AddedLessonPage')
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
@@ -75,10 +78,12 @@ function App() {
     <NotifyPrompt />
     <Routes>
       <Route path="/learn/:course/print" element={<CoursePrintPage />} />
+      <Route path="/syllabus/:exam/print" element={<SyllabusPrintPage />} />
       <Route element={<PublicLayout />}>
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/learn/:course" element={<CoursePage />} />
         <Route path="/learn/:course/:lesson" element={<LessonPage />} />
+        <Route path="/syllabus/:exam" element={<SyllabusPage />} />
         <Route path="/lessons/:slug" element={<AddedLessonPage />} />
         <Route path="/updates" element={<UpdatesPage />} />
         <Route path="/" element={<HomePage />} />

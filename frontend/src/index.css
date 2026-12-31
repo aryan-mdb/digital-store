@@ -407,10 +407,13 @@ button.omr-option:hover:not(:disabled) { border-color: var(--brand-text); }
 @keyframes lesson-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
 
 /* Course notes printed to PDF */
+body:has(.print-book) { background: #fff; }
 .print-book { background: #fff; padding: 0; }
 .print-cover { min-height: 262mm; padding: 26mm 18mm; color: #1f2937; background: #f0f6ff; border-radius: 6mm; break-after: page; -webkit-print-color-adjust: exact; }
 .print-cover h1 { color: #1f2937; }
 .print-lesson { margin-top: 10mm; }
+.print-lesson:has(> .print-part) { break-before: page; margin-top: 0; }
+.print-part { background: #f0f6ff; -webkit-print-color-adjust: exact; }
 .print-lesson h2 { break-after: avoid; }
 .print-book .lesson-note { break-inside: avoid; -webkit-print-color-adjust: exact; }
 @page { size: A4; margin: 14mm; }

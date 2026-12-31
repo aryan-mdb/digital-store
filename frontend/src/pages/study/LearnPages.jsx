@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { LinkButton, LoadError, page, PageTitle, Skeletons } from '../../components/study/bits'
 import LessonPlayer from '../../components/study/LessonPlayer'
+import ExamGrid from '../../components/study/ExamGrid'
 import LanguageButtons from '../../components/ui/LanguageButtons'
 import { COURSES } from '../../data/learn'
 import useLoad from '../../hooks/useLoad'
@@ -12,7 +13,7 @@ import { lessonPdf, studyApi } from '../../services/studyService'
 
 const LEVELS = { 1: 'Basic', 2: 'Medium', 3: 'Advanced' }
 const DONE = 'studyhub_lessons_done'
-const readDone = () => { try { return JSON.parse(localStorage.getItem(DONE)) ?? [] } catch { return [] } }
+export const readDone = () => { try { return JSON.parse(localStorage.getItem(DONE)) ?? [] } catch { return [] } }
 const markDone = (key) => { const all = readDone(); if (!all.includes(key)) localStorage.setItem(DONE, JSON.stringify([...all, key])) }
 
 /** Picks the reader's language from [English, Hindi, Punjabi]. A plain string is the same in all three. */
@@ -58,6 +59,9 @@ export function LearnPage() {
   return (
     <div className={page}>
       <PageTitle title={t('Learn from basic to exam level')} lead={t('Watch, read, then test yourself. Every lesson is free.')} action={<LanguageButtons />} />
+      <h2 className="mb-3 text-2xl font-bold text-slate-900">{t('Study by exam syllabus')}</h2>
+      <ExamGrid />
+      <h2 className="mb-3 mt-8 text-2xl font-bold text-slate-900">{t('All courses')}</h2>
       <CourseGrid />
       <AddedLessons />
     </div>
@@ -220,20 +224,22 @@ export function CoursePrintPage() {
   return (wanted === 'all' ? ['pa', 'hi', 'en'] : [wanted]).map((lang) => <InLanguage key={lang} lang={lang}><Book course={course} /></InLanguage>)
 }
 
-function Book({ course }) {
+export function Book({ course, children }) {
   const { t } = useI18n()
   const pick = usePick()
   return (
     <div className="print-book">
-      <header className="print-cover">
+      <header className="print-cover" style={course.lessons.length > 20 ? { padding: '8mm 18mm' } : undefined}>
         <span className="text-8xl">{course.icon}</span>
         <h1 className="mt-6 text-5xl font-extrabold leading-tight">{pick(course.title)}</h1>
         <p className="mt-4 text-2xl">{pick(course.about)}</p>
-        <ol className="mt-10 list-decimal space-y-1.5 pl-6 text-xl">{course.lessons.map((l) => <li key={l.id}>{pick(l.title)}</li>)}</ol>
-        <p className="mt-10 text-lg">StudyHub</p>
+        <ol className={`list-decimal pl-6 ${course.lessons.length > 20 ? 'mt-6 columns-2 gap-10 text-sm leading-5' : 'mt-10 space-y-1.5 text-xl'}`}>{course.lessons.map((l, i) => <li key={`${i}-${l.id}`}>{pick(l.title)}</li>)}</ol>
+        <p className="mt-5 text-lg">StudyHub</p>
       </header>
+      {children}
       {course.lessons.map((l, i) => (
-        <section key={l.id} className="print-lesson">
+        <section key={`${i}-${l.id}`} className="print-lesson">
+          {l.part && <p className="print-part mb-6 rounded-xl p-4 text-2xl font-bold text-slate-900">{pick(l.part)}</p>}
           <h2 className="mb-4 text-3xl font-extrabold text-slate-900">{i + 1}. {pick(l.title)}</h2>
           <div className="space-y-3"><Notes lesson={l} /></div>
           <div className="lesson-note mt-4">
