@@ -46,7 +46,7 @@ class StudyHubSeeder extends Seeder
         }
 
         // Optional demo teacher, like DEMO_USER_* in DatabaseSeeder.
-        if (env('DEMO_TEACHER_EMAIL') && env('DEMO_TEACHER_PASSWORD')) {
+        if (env('DEMO_TEACHER_EMAIL') && env('DEMO_TEACHER_PASSWORD') && ! DatabaseSeeder::deleted((string) env('DEMO_TEACHER_EMAIL'))) {
             $teacher = User::updateOrCreate(['email' => (string) env('DEMO_TEACHER_EMAIL')], [
                 'name' => 'Demo Teacher', 'password' => Hash::make((string) env('DEMO_TEACHER_PASSWORD')),
                 'role' => User::ROLE_BASIC_USER, 'status' => User::STATUS_ACTIVE,
