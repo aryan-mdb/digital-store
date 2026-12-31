@@ -22,14 +22,16 @@ export function Price({ product, large = false }) {
   )
 }
 
-export function Cover({ product, className = '' }) {
+export function Cover({ product, className = '', small = false }) {
   const [failed, setFailed] = useState(false)
   const Icon = ICONS[product.type] || FileText
   if (product.thumbnail_url && !failed) return <img src={product.thumbnail_url} alt="" loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
+  const name = product.category?.name ?? product.subject ?? ''
+  const under = { en: 'English', hi: 'हिंदी', pa: 'ਪੰਜਾਬੀ' }[product.language] ?? product.subject
   return (
-    <div className={`flex flex-col justify-between bg-brand-50 p-4 text-slate-800 ${className}`} aria-hidden>
-      <Icon className="h-6 w-6 text-brand-600" />
-      <span className="font-display text-lg font-bold leading-tight">{product.subject || product.name}</span>
+    <div className={`flex flex-col ${small ? 'items-center justify-center' : 'justify-between p-4'} text-slate-900 ${className}`} style={{ background: `var(--tint-${((product.category?.id ?? product.id ?? 0) % 4) + 1})` }} aria-hidden>
+      <Icon className="h-5 w-5" />
+      {!small && <span><b className="block font-display text-2xl font-bold leading-none">{name}</b>{under !== name && <span className="text-sm">{under}</span>}</span>}
     </div>
   )
 }
@@ -50,7 +52,7 @@ export default function ProductCard({ product }) {
         <Rating value={product.rating} count={product.reviews_count} />
         <div className="mt-auto space-y-2.5 pt-2">
           <p className="flex flex-wrap items-baseline gap-x-2"><b className="font-display text-xl text-slate-900">{product.is_free ? t('Free') : formatCurrency(product.price, product.currency)}</b>{cut > 0 && <s className="text-slate-500">{formatCurrency(product.original_price, product.currency)}</s>}</p>
-          {product.is_purchased ? <Link to="/dashboard/library" className="relative z-10 block rounded-[10px] bg-emerald-50 py-2 text-center text-sm font-semibold text-emerald-700">{t('Open in library')}</Link>
+          {product.is_purchased ? <Link to="/dashboard/library" className="relative z-10 block rounded-full bg-emerald-50 py-2 text-center text-sm font-semibold text-emerald-700">{t('Open in library')}</Link>
             : <Button className="relative z-10 w-full" loading={busy === 'buy'} onClick={buy}>{t(product.is_free ? 'Get it free' : 'Buy now')}</Button>}
         </div>
       </div>

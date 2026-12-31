@@ -400,7 +400,7 @@ export default function AdminProductsPage() {
 function Check({ label, checked, onChange }) {
   return (
     <label className="flex items-center gap-2 text-slate-700">
-      <input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {label}
+      <input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {label}
     </label>
   )
 }

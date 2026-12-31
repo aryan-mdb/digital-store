@@ -19,7 +19,7 @@ const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 export function ClassGrid() {
   const { t } = useI18n()
   return (
-    <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+    <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 lg:grid-cols-12">
       {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
         <Link key={n} to={`/classes/${n}`} className="neon-card flex flex-col items-center justify-center py-4 text-center hover:border-[var(--brand-text)]">
           <span className="text-sm text-slate-500">{t('Class')}</span>

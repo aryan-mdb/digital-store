@@ -87,7 +87,7 @@ export function StudyProfile() {
     if (await attempt(() => studyApi.put('/study/profile', { ...body, interests: interests.split(',').map((x) => x.trim()).filter(Boolean) }), 'Saved')) setLang(data.language)
     setBusy(false)
   }
-  const check = (label, checked, onChange) => <label key={label} className="flex items-center gap-2.5 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {label}</label>
+  const check = (label, checked, onChange) => <label key={label} className="flex items-center gap-2.5 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {label}</label>
   const device = (name) => [/Edg/.test(name) ? 'Edge' : /Chrome/.test(name) ? 'Chrome' : /Firefox/.test(name) ? 'Firefox' : /Safari/.test(name) ? 'Safari' : name.slice(0, 40), /Android/.test(name) ? 'Android' : /iPhone|iPad/.test(name) ? 'iPhone or iPad' : /Windows/.test(name) ? 'Windows' : /Mac/.test(name) ? 'Mac' : ''].filter(Boolean).join(' on ')
 
   return (

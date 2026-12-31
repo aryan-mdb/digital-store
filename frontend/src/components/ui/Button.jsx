@@ -29,7 +29,7 @@ export default function Button({
     <button
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         sizes[size],

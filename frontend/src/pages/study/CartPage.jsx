@@ -96,7 +96,7 @@ export default function CartPage() {
         <ul className="divide-y divide-slate-100 self-start rounded-[14px] border border-slate-200 bg-white">
           {data.items.map((p) => (
             <li key={p.id} className="flex items-center gap-4 p-4">
-              <Cover product={{ ...p, subject: '', name: '' }} className="h-14 w-14 rounded-lg" />
+              <Cover small product={p} className="h-14 w-14 rounded-lg" />
               <span className="min-w-0 flex-1"><Link to={`/products/${p.slug}`} className="font-semibold text-slate-900 hover:underline">{p.name}</Link><span className="block text-slate-500">{p.category?.name}</span></span>
               <b className="text-slate-900">{money(p.price)}</b>
               <button type="button" aria-label={`Remove ${p.name}`} onClick={() => remove(p)} className="p-2 text-slate-500 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
@@ -105,7 +105,7 @@ export default function CartPage() {
         </ul>
         <section className="space-y-5 self-start rounded-[14px] border border-slate-200 bg-white p-5">
           <form onSubmit={apply} className="flex gap-2"><input required aria-label="Coupon code" placeholder="Coupon code" value={code} onChange={(e) => setCode(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 uppercase placeholder-slate-400 placeholder:normal-case" /><Button type="submit" variant="secondary" loading={busy === 'coupon'}>Apply</Button></form>
-          {balance > 0 && <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} /> Use wallet balance ({money(balance)})</label>}
+          {balance > 0 && <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} /> Use wallet balance ({money(balance)})</label>}
           <dl className="space-y-1.5 border-y border-slate-200 py-4 text-slate-600">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(data.subtotal)}</dd></div>
             {coupon && <div className="flex justify-between text-emerald-700"><dt>{coupon.code}</dt><dd>−{money(coupon.discount)}</dd></div>}

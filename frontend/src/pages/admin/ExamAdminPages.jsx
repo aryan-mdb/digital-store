@@ -153,7 +153,7 @@ function QuestionForm({ question: q, categories, onClose, onSaved }) {
         })}
         <div className="flex flex-wrap items-end gap-6">
           <Select label="Level" {...field('difficulty')}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</Select>
-          <label className="flex items-center gap-2 pb-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.in_daily_pool} onChange={(e) => set({ in_daily_pool: e.target.checked })} /> May appear in the daily quiz</label>
+          <label className="flex items-center gap-2 pb-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={form.in_daily_pool} onChange={(e) => set({ in_daily_pool: e.target.checked })} /> May appear in the daily quiz</label>
         </div>
       </form>
     </Modal>
@@ -210,7 +210,7 @@ function ExamForm({ exam: x, onClose, onSaved }) {
   const bank = useLoad(() => studyApi.get('/admin/questions', { search: term, category_id: form.category_id || undefined, page, per_page: 20 }), [term, form.category_id, page])
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
   const field = (key) => ({ value: form[key], onChange: (e) => set({ [key]: e.target.value }) })
-  const check = (key, label) => <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={!!form[key]} onChange={(e) => set({ [key]: e.target.checked })} /> {label}</label>
+  const check = (key, label) => <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={!!form[key]} onChange={(e) => set({ [key]: e.target.checked })} /> {label}</label>
   const available = bank.data?.data.filter((q) => !picked.some((p) => p.id === q.id)) ?? []
   const move = (i, by) => setPicked((list) => { const next = [...list]; const [q] = next.splice(i, 1); next.splice(i + by, 0, q); return next })
   const submit = async (e) => {

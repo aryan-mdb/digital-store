@@ -59,12 +59,12 @@ export function UpdateList({ items }) {
   const dates = useDates()
   if (!items.length) return <p className="rounded-2xl bg-white p-6 text-center text-slate-600">{t('Nothing of this kind has been published lately.')}</p>
   return (
-    <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <ul className="divide-y divide-slate-100 border-y border-slate-200">
       {items.map((u) => {
         const fresh = u.published_on ? daysTo(u.published_on) >= -2 : false
         return (
           <li key={u.id}>
-            <a href={u.url} target="_blank" rel="noreferrer" className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
+            <a href={u.url} target="_blank" rel="noreferrer" className="flex items-start gap-3 px-1 py-3.5 hover:bg-slate-50">
               <span className="min-w-0 flex-1">
                 <span className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{t(NAMES[u.kind] ?? 'Notice')}</span><b className="text-slate-700">{u.board}</b><span className="text-slate-500">{u.published_on ? dates.day(u.published_on) : dates.month(u.found_at)}</span>{fresh && <b className="text-brand-600">{t('New')}</b>}</span>
                 <span className="line-clamp-3 font-medium leading-snug text-slate-900 [overflow-wrap:anywhere]">{u.title}</span>
@@ -87,12 +87,12 @@ export function ExamDates({ exams, limit = 6 }) {
   const [all, setAll] = useState(false)
   if (!exams.length) return null
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="rounded-[20px] bg-slate-100 p-4 sm:p-5">
       <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900"><CalendarClock className="h-5 w-5 text-brand-600" /> {t('Upcoming papers')}</h3>
       <ol className="space-y-2.5">
         {exams.slice(0, all ? undefined : limit).map((e) => (
           <li key={e.id}><a href={e.url} target="_blank" rel="noreferrer" className="group flex items-start gap-3">
-            <span className="w-[5.5rem] shrink-0 rounded-lg bg-brand-50 px-2 py-1 text-center text-sm font-bold leading-tight text-brand-600">{dates.day(e.event_on)}</span>
+            <span className="w-[5.5rem] shrink-0 rounded-lg bg-white px-2 py-1 text-center text-sm font-bold leading-tight text-slate-900">{dates.day(e.event_on)}</span>
             <span className="min-w-0"><span className="line-clamp-2 font-medium leading-snug text-slate-900 group-hover:underline">{e.title}</span><span className="text-sm text-slate-500">{e.board} · {dates.inDays(e.event_on)}</span></span>
           </a></li>
         ))}

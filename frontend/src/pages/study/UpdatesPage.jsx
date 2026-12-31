@@ -26,7 +26,7 @@ function MorningEmail() {
       toast.error(apiErrorMessage(e))
     }
   }
-  return <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-4 text-slate-800"><Mail className="h-5 w-5 shrink-0 text-brand-600" /><span className="flex-1">{t('Email me new updates every morning')}</span><input type="checkbox" checked={on} onChange={change} className="h-5 w-5 accent-[#2447d6]" /></label>
+  return <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-4 text-slate-800"><Mail className="h-5 w-5 shrink-0 text-brand-600" /><span className="flex-1">{t('Email me new updates every morning')}</span><input type="checkbox" checked={on} onChange={change} className="h-5 w-5 accent-[#0b6b4c]" /></label>
 }
 
 export default function UpdatesPage() {

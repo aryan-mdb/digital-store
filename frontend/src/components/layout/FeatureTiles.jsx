@@ -12,7 +12,7 @@ export default function FeatureTiles({ items, onGo, className = 'grid-cols-4 lg:
       {items.map(({ to, label, icon: Icon, badge }) => (
         <li key={to}>
           <Link to={to} onClick={onGo} className="group flex flex-col items-center gap-1.5 text-center">
-            <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-transform group-hover:-translate-y-0.5 group-active:scale-95"><Icon className="h-6 w-6" aria-hidden /><CountBadge n={badge && alerts[badge]} /></span>
+            <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-900 transition-transform group-hover:-translate-y-0.5 group-active:scale-95"><Icon className="h-6 w-6" aria-hidden /><CountBadge n={badge && alerts[badge]} /></span>
             <span className="text-[0.8rem] font-semibold leading-tight text-slate-800 sm:text-sm">{t(label)}</span>
           </Link>
         </li>

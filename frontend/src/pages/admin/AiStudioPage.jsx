@@ -133,7 +133,7 @@ function Draft({ id, onDone, onClose }) {
         <ol className="space-y-3">
           {questions.map((q, i) => (
             <li key={i} className={`rounded-xl border border-slate-200 p-4 ${off.includes(i) ? 'opacity-50' : ''}`}>
-              <label className="flex cursor-pointer gap-3"><input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[#2447d6]" checked={!off.includes(i)} onChange={() => setOff(off.includes(i) ? off.filter((x) => x !== i) : [...off, i])} /><b className="text-slate-900">{i + 1}. {q.question[lang]}</b></label>
+              <label className="flex cursor-pointer gap-3"><input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[#0b6b4c]" checked={!off.includes(i)} onChange={() => setOff(off.includes(i) ? off.filter((x) => x !== i) : [...off, i])} /><b className="text-slate-900">{i + 1}. {q.question[lang]}</b></label>
               <ul className="mt-2 grid gap-1 pl-7 sm:grid-cols-2">{q.options.map((o, j) => <li key={j} className={j === q.answer ? 'flex items-center gap-1 font-semibold text-emerald-700' : 'text-slate-700'}>{String.fromCharCode(65 + j)}. {o[lang]}{j === q.answer && <Check className="h-4 w-4" aria-label="Right answer" />}</li>)}</ul>
               <p className="mt-2 pl-7 text-slate-600">{q.explanation[lang]}</p>
             </li>

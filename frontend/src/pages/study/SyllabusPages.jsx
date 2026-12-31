@@ -71,7 +71,7 @@ function Tests({ examId }) {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
           <span><b className="block text-lg text-slate-900">{t('Daily quiz')}</b><span className="text-slate-500">{t('{n} questions, {min} minutes. One attempt today.', { n: data.daily.questions_count, min: data.daily.duration_minutes })}</span></span>
           {data.daily.attempt?.status === 'submitted' ? <LinkButton to={`/attempts/${data.daily.attempt.id}`} variant="secondary">{t('See your answers')}</LinkButton>
-            : <button type="button" disabled={busy} onClick={() => start(data.daily.id)} className="rounded-[10px] bg-brand-500 px-5 py-2.5 font-semibold text-white disabled:opacity-60">{t('Start quiz')}</button>}
+            : <button type="button" disabled={busy} onClick={() => start(data.daily.id)} className="rounded-full bg-brand-500 px-5 py-2.5 font-semibold text-white disabled:opacity-60">{t('Start quiz')}</button>}
         </div>
       )}
       {[['full', 'Full mocks'], ['subject', 'By subject']].map(([kind, label]) => rows(kind).length > 0 && (
@@ -106,7 +106,7 @@ export function SyllabusPage() {
       <Link to="/learn" className="mb-3 inline-flex items-center gap-1 font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" /> {t('Learn')}</Link>
       <PageTitle title={`${exam.icon} ${pick(exam.title)}`} lead={pick(exam.about)} action={<LanguageButtons />} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a href={`/notes/${exam.id}-${lang}.pdf`} download className="inline-flex items-center gap-2 rounded-[10px] bg-brand-500 px-5 py-3 font-semibold text-white hover:bg-brand-600"><Download className="h-5 w-5" /> {t('Download the full book (PDF)')}</a>
+        <a href={`/notes/${exam.id}-${lang}.pdf`} download className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3 font-semibold text-white hover:bg-brand-600"><Download className="h-5 w-5" /> {t('Download the full book (PDF)')}</a>
         <a href="#tests" className="font-semibold text-brand-600 underline">{t('Go to quiz and mock tests')}</a>
         <span className="text-slate-600">{t('{a} of {b} lessons done', { a: all.filter((k) => done.includes(k)).length, b: all.length })}</span>
       </div>

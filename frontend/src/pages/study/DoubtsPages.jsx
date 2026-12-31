@@ -43,7 +43,7 @@ export function DoubtsPage() {
         action={<Button onClick={() => (user ? setAsking(true) : navigate('/login', { state: { from: location } }))}>{t('Ask a question')}</Button>} />
       <div className="mb-5 grid gap-3">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); update('search', search.trim()) }}>
-          <input aria-label="Search doubts" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions" className="min-w-0 flex-1 rounded-[10px] border border-slate-300 bg-white px-3 py-2 placeholder-slate-400" />
+          <input aria-label="Search doubts" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions" className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-3 py-2 placeholder-slate-400" />
           <Button type="submit" variant="secondary">{t('Search')}</Button>
         </form>
         <div className="flex flex-wrap items-center justify-between gap-3">

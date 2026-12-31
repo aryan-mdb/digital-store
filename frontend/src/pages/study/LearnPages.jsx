@@ -34,18 +34,22 @@ function useCourse(id) {
   return state.id === id ? state : {}
 }
 
-export function CourseGrid() {
+// What stands on each cover: a small piece of what the course teaches.
+const COVERS = { 'maths-tricks': '×11', 'indian-history': '1857', punjab: '5 ਆਬ', 'vitamins-science': 'Vit C', reasoning: 'A→Z', polity: 'Art 21', english: 'a / an', 'maths-syllabus': 'π', 'reasoning-syllabus': '2, 4, ?', 'general-awareness': 'GK', geography: '82½°', science: 'H₂O', 'punjabi-language': 'ੳ ਅ', 'english-exam': 'Aa', computer: 'Ctrl' }
+
+/** Courses as books: a row to slide on a phone, or all of them at once with full. */
+export function CourseGrid({ full = false }) {
   const { t } = useI18n()
   const pick = usePick()
   const done = readDone()
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {COURSES.map((c) => {
+    <div className={full ? 'grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-4' : 'shelf'}>
+      {(full ? COURSES : COURSES.slice(0, 10)).map((c, i) => {
         const finished = done.filter((k) => k.startsWith(`${c.id}/`)).length
         return (
-          <Link key={c.id} to={`/learn/${c.id}`} className="flex min-h-40 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 hover:border-slate-300">
-            <span className="text-4xl" aria-hidden>{c.icon}</span>
-            <span><b className="block font-display text-lg leading-tight sm:text-xl">{pick(c.title)}</b><span className="text-sm text-slate-500">{finished ? t('{a} of {b} done', { a: finished, b: c.count }) : t('{n} lessons', { n: c.count })}</span></span>
+          <Link key={c.id} to={`/learn/${c.id}`} className="block text-slate-900">
+            <span className="cover" style={{ background: `var(--tint-${(i % 4) + 1})` }} aria-hidden>{COVERS[c.id] ?? c.icon}</span>
+            <b className="mt-2.5 block font-display text-lg leading-tight">{pick(c.title)}</b><span className="text-sm text-slate-500">{finished ? t('{a} of {b} done', { a: finished, b: c.count }) : t('{n} lessons', { n: c.count })}</span>
           </Link>
         )
       })}
@@ -62,7 +66,7 @@ export function LearnPage() {
       <h2 className="mb-3 text-2xl font-bold text-slate-900">{t('Study by exam syllabus')}</h2>
       <ExamGrid />
       <h2 className="mb-3 mt-8 text-2xl font-bold text-slate-900">{t('All courses')}</h2>
-      <CourseGrid />
+      <CourseGrid full />
       <AddedLessons />
     </div>
   )
@@ -121,7 +125,7 @@ export function CoursePage() {
     <div className={`${page} max-w-4xl`}>
       <Link to="/learn" className="mb-3 inline-flex items-center gap-1 font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" /> {t('All courses')}</Link>
       <PageTitle title={`${course.icon} ${pick(course.title)}`} lead={pick(course.about)} action={<LanguageButtons />} />
-      <a href={`/notes/${course.id}-${lang}.pdf`} download className="btn-ghost-neon mb-5 inline-flex items-center gap-2 rounded-[10px] px-4 py-2.5"><Download className="h-4 w-4" /> {t('Download notes (PDF)')}</a>
+      <a href={`/notes/${course.id}-${lang}.pdf`} download className="btn-ghost-neon mb-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5"><Download className="h-4 w-4" /> {t('Download notes (PDF)')}</a>
       <ol className="space-y-2.5">
         {course.lessons.map((l, i) => (
           <li key={l.id}>
@@ -172,7 +176,7 @@ function Quiz({ quiz, onDone }) {
               {options.map((o, j) => {
                 const open = answers[i] === undefined
                 const look = open ? 'border-slate-300 hover:border-brand-500' : j === correct ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : j === answers[i] ? 'border-rose-500 bg-rose-50 text-rose-700' : 'border-slate-200 opacity-70'
-                return <button key={j} type="button" disabled={!open} onClick={() => answer(i, j)} className={`rounded-[10px] border-2 px-4 py-2.5 text-left font-medium text-slate-900 ${look}`}>{String.fromCharCode(65 + j)}. {pick(o)}</button>
+                return <button key={j} type="button" disabled={!open} onClick={() => answer(i, j)} className={`rounded-full border-2 px-4 py-2.5 text-left font-medium text-slate-900 ${look}`}>{String.fromCharCode(65 + j)}. {pick(o)}</button>
               })}
             </div>
             {answers[i] !== undefined && <p role="status" className="mt-3 text-slate-700"><b>{t(answers[i] === correct ? 'Correct.' : 'Not right.')}</b> {pick(why)}</p>}

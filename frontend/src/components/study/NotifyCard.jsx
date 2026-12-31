@@ -106,7 +106,7 @@ export default function NotifyCard({ full = false }) {
   }[state]
 
   return (
-    <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-brand-50 p-4">
+    <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] bg-slate-100 p-4">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-500 text-white">{state === 'install' ? <Share className="h-5 w-5" /> : <BellRing className="h-5 w-5" />}</span>
       <p className="min-w-48 flex-1 text-slate-700">{t(step || text)}</p>
       <span className="flex flex-wrap gap-2">

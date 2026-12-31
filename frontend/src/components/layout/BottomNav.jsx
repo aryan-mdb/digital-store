@@ -21,7 +21,7 @@ export default function BottomNav({ items = STUDENT, onMenu }) {
     <>
       <nav aria-label={t('Main')} className="bottom-nav fixed inset-x-0 bottom-0 z-40 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))` }}>
         {items.map(([to, label, Icon, badge]) => (
-          <NavLink key={to} to={to} end={to === '/' || to === '/admin'} className={({ isActive }) => `${cell} ${isActive ? 'is-active text-brand-600' : 'text-slate-600'}`}>
+          <NavLink key={to} to={to} end={to === '/' || to === '/admin'} className={({ isActive }) => `${cell} ${isActive ? 'is-active text-slate-900' : 'text-slate-600'}`}>
             <span className="pill relative grid h-7 w-14 place-items-center rounded-full"><Icon className="h-[1.35rem] w-[1.35rem]" /><CountBadge n={badge && alerts[badge]} className="right-1 -top-1" /></span> <span className="max-w-full truncate">{t(label)}</span>
           </NavLink>
         ))}

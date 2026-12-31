@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
               <legend className="mb-1.5 text-sm font-medium text-slate-700">Staff roles</legend>
               {roles.map((r) => (
                 <label key={r.id} className="flex items-center gap-2 py-1 text-slate-700">
-                  <input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.staff_roles.includes(r.name)} onChange={(e) => setForm({ ...form, staff_roles: e.target.checked ? [...form.staff_roles, r.name] : form.staff_roles.filter((x) => x !== r.name) })} /> {r.label}
+                  <input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={form.staff_roles.includes(r.name)} onChange={(e) => setForm({ ...form, staff_roles: e.target.checked ? [...form.staff_roles, r.name] : form.staff_roles.filter((x) => x !== r.name) })} /> {r.label}
                 </label>
               ))}
             </fieldset>

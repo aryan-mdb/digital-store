@@ -300,7 +300,7 @@ function Result({ attempt }) {
       <section className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold text-slate-900">{t('Solutions')}</h2><LanguageSwitch questions={questions} /></div>
-          <div className="flex flex-wrap gap-1">{[['all', 'All'], ['wrong', 'Wrong'], ['skipped', 'Skipped'], ['right', 'Right']].map(([k, v]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`rounded-lg px-3 py-1.5 font-medium ${filter === k ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{t(v)}</button>)}</div>
+          <div className="flex flex-wrap gap-1">{[['all', 'All'], ['wrong', 'Wrong'], ['skipped', 'Skipped'], ['right', 'Right']].map(([k, v]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`rounded-full px-4 py-1.5 font-medium ${filter === k ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{t(v)}</button>)}</div>
         </div>
         {shown.length === 0 && <p className="text-slate-500">{t('No questions in this group.')}</p>}
         <ol className="space-y-4">

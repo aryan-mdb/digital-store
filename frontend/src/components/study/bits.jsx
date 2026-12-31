@@ -35,7 +35,7 @@ export function Tabs({ value, onChange, items }) {
     <div className="scrollbar-thin -mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="tablist">
       {items.map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)}
-          className={clsx('shrink-0 rounded-lg px-3.5 py-1.5 text-[0.95rem] font-medium transition-colors', value === key ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-100')}>
+          className={clsx('shrink-0 rounded-full px-4 py-1.5 text-[0.95rem] font-medium transition-colors', value === key ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-100')}>
           {label}
         </button>
       ))}

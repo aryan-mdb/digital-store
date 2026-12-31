@@ -64,8 +64,8 @@ function CouponForm({ coupon: c, onClose, onSaved }) {
         <span />
         <Input label="Starts" type="date" {...field('starts_at')} />
         <Input label="Last day" type="date" {...field('expires_at')} />
-        <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active</label>
-        <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#2447d6]" checked={form.show_on_site} onChange={(e) => setForm({ ...form, show_on_site: e.target.checked })} /> Advertise at the top of the website</label>
+        <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active</label>
+        <label className="flex items-center gap-2 text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0b6b4c]" checked={form.show_on_site} onChange={(e) => setForm({ ...form, show_on_site: e.target.checked })} /> Advertise at the top of the website</label>
       </form>
     </Modal>
   )

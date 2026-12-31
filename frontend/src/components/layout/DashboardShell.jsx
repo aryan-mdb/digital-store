@@ -43,7 +43,7 @@ export default function DashboardShell({ sections, brandLabel, phoneItems, child
           <div key={i}>
             {section.title && <p className="mb-1 px-3 text-sm font-semibold text-slate-500">{t(section.title)}</p>}
             {section.items.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} onClick={close} className={({ isActive }) => clsx(row, isActive ? 'bg-brand-50 text-brand-700' : quiet)}>
+              <NavLink key={item.to} to={item.to} end={item.end} onClick={close} className={({ isActive }) => clsx(row, isActive ? 'bg-slate-100 text-slate-900' : quiet)}>
                 <item.icon className="h-[1.15rem] w-[1.15rem] shrink-0" /> {t(item.label)}
                 {item.badge && alerts[item.badge] > 0 && <span className="ml-auto rounded-full bg-[#c5322a] px-2 text-xs font-bold leading-5 text-white">{alerts[item.badge]}</span>}
               </NavLink>
