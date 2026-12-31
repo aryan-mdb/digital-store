@@ -26,7 +26,7 @@ export const EXAMS = [
         [['Local government institutions', 'स्थानीय सरकारी संस्थाएँ', 'ਸਥਾਨਕ ਸਰਕਾਰੀ ਸੰਸਥਾਵਾਂ'], 'polity/states'],
         [['Judicial institutions', 'न्यायिक संस्थाएँ', 'ਨਿਆਂਇਕ ਸੰਸਥਾਵਾਂ'], 'polity/courts'],
         [['Basics of science and technology', 'विज्ञान और प्रौद्योगिकी की बुनियाद', 'ਵਿਗਿਆਨ ਅਤੇ ਤਕਨਾਲੋਜੀ ਦੀ ਬੁਨਿਆਦ'], 'science/motion', 'science/light', 'science/chemistry', 'vitamins-science/vitamins', 'vitamins-science/diseases', 'vitamins-science/body', 'vitamins-science/cell', 'vitamins-science/daily-science', 'general-awareness/space'],
-        [['Current affairs', 'करंट अफेयर्स', 'ਕਰੰਟ ਅਫੇਅਰਜ਼'], '/updates'],
+        [['Current affairs', 'करंट अफेयर्स', 'ਕਰੰਟ ਅਫੇਅਰਜ਼'], '/current-affairs'],
       ] },
       { title: ['Punjab: history, geography, culture, economy', 'पंजाब: इतिहास, भूगोल, संस्कृति, अर्थव्यवस्था', 'ਪੰਜਾਬ: ਇਤਿਹਾਸ, ਭੂਗੋਲ, ਸੱਭਿਆਚਾਰ, ਅਰਥਚਾਰਾ'], subject: 'Punjab History and Culture', topics: [
         [['History of Punjab', 'पंजाब का इतिहास', 'ਪੰਜਾਬ ਦਾ ਇਤਿਹਾਸ'], 'punjab/gurus', 'punjab/empire', 'punjab/heroes'],

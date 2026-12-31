@@ -12,7 +12,7 @@ Open **Staff panel → Daily desk** once a day.
 ## What staff do
 
 - Add questions when the desk says they are running low: **Question bank → Add question** or **Import CSV**, or let the AI write them under **AI studio**. The sample CSV has columns for Hindi, Punjabi (`_pa`) and `source`.
-- Add current affairs by hand. They are never made automatically.
+- Current affairs headlines arrive by themselves (see [Updates, notifications and AI](UPDATES_NOTIFICATIONS_AI.md)). Quiz questions about them are still added by hand.
 - Press **Make a full mock** for a new 100-question draft, check it under **Tests**, then publish it.
 
 ## The Punjab pattern

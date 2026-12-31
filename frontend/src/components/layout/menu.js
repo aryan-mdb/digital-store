@@ -1,4 +1,4 @@
-import { Bell, BookOpen, CalendarCheck, Gift, GraduationCap, Heart, LayoutDashboard, LibraryBig, ListChecks, MessageCircle, MessageCircleQuestion, Newspaper, PlayCircle, ShoppingBag, ShoppingCart, Trophy, User, Users, WalletCards, Zap } from 'lucide-react'
+import { Bell, BookOpen, CalendarCheck, Gift, Globe, GraduationCap, Heart, LayoutDashboard, LibraryBig, ListChecks, MessageCircle, MessageCircleQuestion, Newspaper, PlayCircle, ShoppingBag, ShoppingCart, Trophy, User, Users, WalletCards, Zap } from 'lucide-react'
 
 /** Every feature a student has. Home, the phone menu and the dashboard use this one list. */
 export const FEATURES = {
@@ -6,6 +6,7 @@ export const FEATURES = {
   classes: { to: '/classes', label: 'Classes 1 to 12', icon: GraduationCap },
   tests: { to: '/tests', label: 'Mock tests', icon: ListChecks },
   updates: { to: '/updates', label: 'Exam updates', icon: Newspaper },
+  affairs: { to: '/current-affairs', label: 'Current affairs', icon: Globe },
   quiz: { to: '/tests#daily', label: 'Daily quiz', icon: Zap },
   material: { to: '/products', label: 'Study material', icon: BookOpen },
   doubts: { to: '/doubts', label: 'Doubts', icon: MessageCircleQuestion },

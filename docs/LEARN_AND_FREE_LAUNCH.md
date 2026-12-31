@@ -30,7 +30,7 @@ Add course or exam ids to print only those: `node scripts/make-notes-pdf.mjs htt
 - The Punjab Police pattern is from the official notice Advt. 02 of 2023. The 2026 notice was not found; coaching sites report the same pattern for it.
 - The Railway notices (CEN 06/2026 and 07/2026) could not be read by a program. The topic list is from two coaching sites that quote them and agree.
 - The official papers give one total for general awareness. The split between general knowledge, Punjab and computers is ours.
-- Current affairs are not in the books or tests.
+- Current affairs are not in the books or tests. They have their own page, `/current-affairs`.
 - Exams added in code later need a new marker in the seeder.
 
 JEE Mechanics and NEET Cell and Genetics still have the old short English notes.

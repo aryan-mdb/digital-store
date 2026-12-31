@@ -5,6 +5,7 @@ import FeatureTiles from '../../components/layout/FeatureTiles'
 import { pickFeatures } from '../../components/layout/menu'
 import ProductCard from '../../components/ProductCard'
 import { LoadError, Skeletons } from '../../components/study/bits'
+import { AffairList, AffairsChecked, useAffairs } from '../../components/study/Affairs'
 import ExamGrid from '../../components/study/ExamGrid'
 import FindBox from '../../components/study/FindBox'
 import JobSlides from '../../components/study/JobSlides'
@@ -22,7 +23,7 @@ import { CourseGrid, usePick } from '../study/LearnPages'
 import { DailyQuizCard } from '../study/TestsPages'
 
 const wrap = 'mx-auto max-w-6xl px-4 sm:px-6'
-const TILES = pickFeatures('learn', 'classes', 'tests', 'updates', 'doubts', 'chats', 'groups', 'material')
+const TILES = pickFeatures('learn', 'classes', 'tests', 'affairs', 'updates', 'doubts', 'chats', 'groups')
 
 function Section({ title, to, children }) {
   const { t } = useI18n()
@@ -56,6 +57,13 @@ function LiveUpdates() {
   )
 }
 
+function TodaysNews() {
+  const { data, error, reload } = useAffairs({ limit: 5 })
+  if (error) return <LoadError message={error} onRetry={reload} />
+  if (!data) return <Skeletons count={4} className="h-16" grid="grid gap-2" />
+  return <div className="max-w-4xl space-y-3"><AffairList items={data.items} /><AffairsChecked at={data.checked_at} /></div>
+}
+
 export default function HomePage() {
   usePageMeta('', 'Free lessons, NCERT books, mock tests and live exam updates in English, Hindi and Punjabi.')
   const { t } = useI18n()
@@ -80,6 +88,7 @@ export default function HomePage() {
 
       <div className={`${wrap} space-y-3 pb-4`}><DailyQuizCard /><NotifyCard /></div>
       <Section title="Study by exam syllabus"><ExamGrid /></Section>
+      <Section title="Current affairs" to="/current-affairs"><TodaysNews /></Section>
       <Section title="Live exam updates" to="/updates"><LiveUpdates /></Section>
       <Section title="Learn from basic to exam level" to="/learn"><div className="mb-4"><LanguageButtons /></div><CourseGrid /></Section>
       <Section title="Choose your class"><ClassGrid /></Section>

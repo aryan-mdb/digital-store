@@ -46,7 +46,7 @@ function Pattern({ exam }) {
         ))}
       </div>
       <p className="mt-3 font-medium text-slate-800">{pick(exam.marking)}</p>
-      <p className="mt-1 text-slate-600">{t('Current affairs change every day, so they are not in the book or the tests. Read a daily newspaper. Exam news is in Exam updates.')}</p>
+      <p className="mt-1 text-slate-600">{t('Current affairs change every day, so they are not in the book or the tests. Read them on the Current affairs page.')} <Link to="/current-affairs" className="font-medium text-brand-600 underline">{t('Current affairs')}</Link></p>
       <p className="mt-1 text-slate-500">{pick(exam.note)} <a href={exam.source} target="_blank" rel="noreferrer" className="font-medium text-brand-600 underline">{t('Official website')}</a></p>
     </>
   )

@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import AdminLayout from './AdminLayout'
 
 const sections = [
-  { items: pickFeatures('home', 'learn', 'updates', 'library', 'myTests', 'planner') },
+  { items: pickFeatures('home', 'learn', 'affairs', 'updates', 'library', 'myTests', 'planner') },
   { title: 'Talk to others', items: pickFeatures('chats', 'doubts', 'groups', 'bell') },
   { title: 'Your account', items: pickFeatures('cart', 'wishlist', 'orders', 'wallet', 'refer', 'profile') },
 ]

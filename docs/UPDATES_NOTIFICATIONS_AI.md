@@ -9,6 +9,18 @@
 - Railway notices are read from the RRB Chandigarh page. The exam days of NTPC are inside PDFs, so they are copied by hand into `DAYS_IN_PDF` in `OfficialUpdates.php`. Add new exams there. They disappear by themselves when Railway publishes a newer exam schedule.
 - Only titles, dates and links are kept. The PDFs stay on the board's website.
 
+## Current affairs
+
+The page `/current-affairs` keeps the last 366 days. While the server is awake:
+
+- **PIB** (Government of India press releases) is read every 15 minutes in English and Hindi. The site shows the headline and a link.
+- **Wikipedia** is read every 3 hours: its list of the year in India and its page for each day. The text is English, shortened, and credited under CC BY-SA 4.0.
+- **Our own list** has the main events in English, Hindi and Punjabi. It does not grow by itself. Add a line to `backend/resources/study/affairs.php`.
+
+A filter in `backend/app/Services/Study/CurrentAffairs.php` leaves out crime, accidents and small news. It works by words, so it sometimes keeps or drops the wrong item. `affairs-year.json` holds the year before 31 December 2026, so a new database is full at once.
+
+Akashvani and newspapers are not used, because their terms do not allow their news to be published again.
+
 ## Keep the free server awake
 
 Render's free server sleeps after about 15 minutes without a visitor. Nothing is checked or sent while it sleeps. It catches up on the next visit.

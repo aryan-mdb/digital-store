@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Study;
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Services\Study\CurrentAffairs;
 use App\Services\Study\LessonPdf;
 use App\Services\Study\OfficialUpdates;
 use Illuminate\Http\Request;
@@ -23,6 +24,16 @@ class NewsController extends Controller
         ]);
 
         return $this->success($updates->latest((int) ($data['limit'] ?? 30), $data['kind'] ?? null, $data['board'] ?? null));
+    }
+
+    /** Current affairs: one month, or the newest. */
+    public function affairs(Request $request, CurrentAffairs $affairs)
+    {
+        $data = $request->validate([
+            'lang' => 'nullable|in:en,hi,pa', 'month' => ['nullable', 'regex:/^20\d\d-(0[1-9]|1[0-2])$/'], 'topic' => ['nullable', Rule::in(CurrentAffairs::TOPICS)], 'search' => 'nullable|string|max:80', 'limit' => 'nullable|integer|min:1|max:500', 'main' => 'nullable|boolean',
+        ]);
+
+        return $this->success($affairs->list($data['lang'] ?? 'en', $data['month'] ?? null, $data['topic'] ?? null, $data['search'] ?? null, (int) ($data['limit'] ?? 500), (bool) ($data['main'] ?? false)));
     }
 
     /** Boards that have not answered this server lately, for scripts/send-boards.php. */

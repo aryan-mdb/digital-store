@@ -7,7 +7,7 @@ import Button from '../ui/Button'
 import ThemeToggle, { iconButton, LanguageSelect } from '../ui/ThemeToggle'
 import HeaderIcons from './HeaderIcons'
 
-const links = [['/learn', 'Learn'], ['/classes', 'Classes'], ['/tests', 'Tests'], ['/updates', 'Exam updates'], ['/products', 'Notes'], ['/doubts', 'Doubts'], ['/communities', 'Groups']]
+const links = [['/learn', 'Learn'], ['/classes', 'Classes'], ['/tests', 'Tests'], ['/current-affairs', 'Current affairs'], ['/updates', 'Exam updates'], ['/products', 'Notes'], ['/doubts', 'Doubts'], ['/communities', 'Groups']]
 
 export default function PublicNavbar() {
   const { user, logout } = useAuth()
@@ -20,7 +20,7 @@ export default function PublicNavbar() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6 lg:h-16">
         <Link to="/" aria-label="AB Study Hub" className="mr-2 shrink-0"><BrandLogo /></Link>
         <nav className="hidden flex-1 items-center lg:flex">
-          {links.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-full px-2 py-1.5 xl:px-3 font-semibold transition-colors ${isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>{t(label)}</NavLink>)}
+          {links.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `${to === '/communities' ? 'max-xl:hidden' : ''} whitespace-nowrap rounded-full px-2 py-1.5 xl:px-3 font-semibold transition-colors ${isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>{t(label)}</NavLink>)}
         </nav>
         <div className="ml-auto flex shrink-0 items-center">
           <span className="hidden lg:contents"><LanguageSelect /><ThemeToggle /></span>

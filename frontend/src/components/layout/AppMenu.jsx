@@ -10,7 +10,7 @@ import FeatureTiles from './FeatureTiles'
 import { pickFeatures } from './menu'
 
 const GROUPS = [
-  ['Study', pickFeatures('learn', 'classes', 'tests', 'updates', 'quiz', 'material', 'library', 'planner')],
+  ['Study', pickFeatures('learn', 'classes', 'tests', 'affairs', 'updates', 'quiz', 'material', 'library', 'planner')],
   ['Talk to others', pickFeatures('chats', 'groups', 'doubts', 'leaders')],
   ['Your account', pickFeatures('home', 'bell', 'cart', 'wishlist', 'orders', 'wallet', 'refer', 'profile')],
 ]

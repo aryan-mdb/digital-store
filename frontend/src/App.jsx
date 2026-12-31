@@ -29,6 +29,7 @@ import AttemptPage from './pages/study/AttemptPage'
 import { DoubtPage, DoubtsPage } from './pages/study/DoubtsPages'
 import { CommunitiesPage, CommunityPage } from './pages/study/CommunityPages'
 import { LibraryPage, ReaderPage, WishlistPage } from './pages/study/LibraryPages'
+import AffairsPage from './pages/study/AffairsPage'
 import UpdatesPage from './pages/study/UpdatesPage'
 import MessagesPage from './pages/study/MessagesPage'
 import CartPage from './pages/study/CartPage'
@@ -87,6 +88,7 @@ function App() {
         <Route path="/syllabus/:exam" element={<SyllabusPage />} />
         <Route path="/lessons/:slug" element={<AddedLessonPage />} />
         <Route path="/updates" element={<UpdatesPage />} />
+        <Route path="/current-affairs" element={<AffairsPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />

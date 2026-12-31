@@ -8,7 +8,7 @@ import { useI18n } from '../i18n'
 import { whatsappLink } from '../utils/whatsapp'
 
 const columns = [
-  ['Learn', [['/learn', 'Learn'], ['/classes', 'Classes 1 to 12'], ['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/updates', 'Exam updates'], ['/products?free=1', 'Free resources']]],
+  ['Learn', [['/learn', 'Learn'], ['/classes', 'Classes 1 to 12'], ['/products', 'Study material'], ['/categories', 'Exams'], ['/tests', 'Mock tests'], ['/current-affairs', 'Current affairs'], ['/updates', 'Exam updates'], ['/products?free=1', 'Free resources']]],
   ['Together', [['/doubts', 'Doubts'], ['/communities', 'Communities'], ['/leaderboard', 'Leaderboard']]],
   ['AB Study Hub', [['/about', 'About us'], ['/faq', 'FAQs'], ['/contact', 'Contact us']]],
   ['Policies', [['/privacy', 'Privacy policy'], ['/terms', 'Terms and conditions'], ['/refund-policy', 'Refund policy']]],

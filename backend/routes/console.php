@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\RefreshAffairs;
 use App\Jobs\RefreshBoard;
 use App\Jobs\SendMorningEmails;
 use App\Jobs\WriteDraft;
@@ -81,6 +82,7 @@ Artisan::command('study:tick', function (Claude $ai, Writer $writer) {
     foreach (OfficialUpdates::boards() as $board) {
         RefreshBoard::dispatch($board);
     }
+    RefreshAffairs::dispatch();
 
     // Once a day: true only for the first call after the given hour in India.
     $today = Progress::today()->toDateString();
