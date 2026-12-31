@@ -20,7 +20,7 @@ const findVoice = (lang) => {
  * Plays a lesson like a video: each line appears as it is read aloud by the
  * device's own voice. Without a voice for the language, lines are timed instead.
  */
-export default function LessonPlayer({ lesson, color, pick, onEnd }) {
+export default function LessonPlayer({ lesson, pick, onEnd }) {
   const { t, lang } = useI18n()
   const steps = useMemo(() => lesson.slides.flatMap((s, slide) => [
     { slide, kind: 'h', text: pick(s.h) },
@@ -92,10 +92,10 @@ export default function LessonPlayer({ lesson, color, pick, onEnd }) {
     const run = { ' ': play, ArrowRight: () => jump(1), ArrowLeft: () => jump(-1) }[e.key]
     if (run) { e.preventDefault(); run() }
   }
-  const control = 'grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15 disabled:opacity-40'
+  const control = 'grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-40'
 
   return (
-    <div ref={box} tabIndex={0} onKeyDown={key} role="group" aria-label={`${t('Video lesson')}: ${pick(lesson.title)}`} className="lesson-stage relative flex flex-col overflow-hidden rounded-[14px] text-white" style={{ backgroundColor: color }}>
+    <div ref={box} tabIndex={0} onKeyDown={key} role="group" aria-label={`${t('Video lesson')}: ${pick(lesson.title)}`} className="lesson-stage relative flex flex-col overflow-hidden rounded-2xl text-slate-900">
       <div ref={screen} className="relative min-h-0 flex-1 overflow-y-auto p-5 sm:p-8 lg:px-12">
         <div className="flex items-start gap-4">
           <span key={current.slide} aria-hidden className="lesson-pop shrink-0 text-5xl sm:text-7xl lg:text-8xl">{slide.a}</span>
@@ -103,15 +103,15 @@ export default function LessonPlayer({ lesson, color, pick, onEnd }) {
         </div>
         <div className="mt-5 space-y-3">
           {visible.map((s, i) => (
-            <p key={`${s.kind}${i}`} className={`lesson-line text-lg leading-relaxed sm:text-2xl ${s.kind === 'x' ? 'w-fit max-w-full rounded-lg bg-white px-4 py-2 font-display font-bold text-[#141a32]' : s.kind === 'k' ? 'rounded-lg bg-[#ffe14d] px-4 py-2 font-semibold text-[#141a32]' : ''}`}>{s.text}</p>
+            <p key={`${s.kind}${i}`} className={`lesson-line text-lg leading-relaxed sm:text-2xl ${s.kind === 'x' ? 'w-fit max-w-full rounded-lg bg-brand-50 px-4 py-2 font-display font-bold text-slate-900' : s.kind === 'k' ? 'rounded-lg bg-amber-50 px-4 py-2 font-semibold text-slate-900' : ''}`}>{s.text}</p>
           ))}
         </div>
       </div>
       {!playing && !visible.length && at === 0 && (
-        <button type="button" onClick={play} className="absolute inset-x-0 bottom-16 mx-auto flex w-fit items-center gap-2 rounded-full bg-[#ffe14d] px-6 py-3 text-lg font-bold text-[#141a32] hover:bg-[#ffd21f]"><Play className="h-6 w-6 fill-current" /> {t('Watch the lesson')}</button>
+        <button type="button" onClick={play} className="absolute inset-x-0 bottom-16 mx-auto flex w-fit items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-lg font-bold text-white hover:bg-brand-600"><Play className="h-6 w-6 fill-current" /> {t('Watch the lesson')}</button>
       )}
-      <div className="bg-black/30 px-2 pb-1">
-        <div className="h-1 bg-white/25"><div className="h-full bg-[#ffe14d]" style={{ width: `${(at / Math.max(1, steps.length - 1)) * 100}%` }} /></div>
+      <div className="bg-slate-50 px-2 pb-1">
+        <div className="h-1 bg-slate-200"><div className="h-full bg-brand-500" style={{ width: `${(at / Math.max(1, steps.length - 1)) * 100}%` }} /></div>
         <div className="flex items-center gap-0.5 pt-1">
           <button type="button" className={control} onClick={play} aria-label={t(playing ? 'Pause' : 'Play')}>{playing ? <Pause className="h-5 w-5" /> : done ? <RotateCcw className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
           <button type="button" className={control} onClick={() => jump(-1)} disabled={current.slide === 0} aria-label={t('Previous')}><ChevronLeft className="h-5 w-5" /></button>
@@ -123,7 +123,7 @@ export default function LessonPlayer({ lesson, color, pick, onEnd }) {
           {document.fullscreenEnabled && <button type="button" className={control} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current.requestFullscreen())} aria-label={t('Full screen')}><Maximize className="h-5 w-5" /></button>}
         </div>
       </div>
-      {!voice && <p className="flex items-center gap-2 bg-black/45 px-4 py-2 text-sm"><Captions className="h-4 w-4 shrink-0" /> {t('This device has no voice for this language, so the lesson plays with text only.')}</p>}
+      {!voice && <p className="flex items-center gap-2 bg-slate-100 px-4 py-2 text-sm text-slate-700"><Captions className="h-4 w-4 shrink-0" /> {t('This device has no voice for this language, so the lesson plays with text only.')}</p>}
     </div>
   )
 }

@@ -31,14 +31,14 @@ export default function OrderTracking({ order }) {
 
   return (
     <Card className="overflow-hidden">
-      <div className="bg-forest-velvet flex items-center justify-between px-5 py-4 text-[#fdf3dc]">
+      <div className="bg-forest-velvet flex items-center justify-between px-5 py-4 text-slate-900">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-brand-200">Delivery status</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-600">Delivery status</p>
           <p className="font-display text-xl font-bold">
             {tracking.status ? TRACKING_LABELS[tracking.status] : 'Awaiting payment'}
           </p>
         </div>
-        <Truck className="h-8 w-8 text-brand-300" />
+        <Truck className="h-8 w-8 text-brand-600" />
       </div>
 
       {cancelled ? (

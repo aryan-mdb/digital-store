@@ -42,9 +42,9 @@ export function CourseGrid() {
       {COURSES.map((c) => {
         const finished = done.filter((k) => k.startsWith(`${c.id}/`)).length
         return (
-          <Link key={c.id} to={`/learn/${c.id}`} className="flex min-h-40 flex-col justify-between rounded-[14px] p-4 text-white transition-transform hover:-translate-y-0.5" style={{ backgroundColor: c.color }}>
+          <Link key={c.id} to={`/learn/${c.id}`} className="flex min-h-40 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 hover:border-slate-300">
             <span className="text-4xl" aria-hidden>{c.icon}</span>
-            <span><b className="block font-display text-lg leading-tight sm:text-xl">{pick(c.title)}</b><span className="text-sm text-white/90">{finished ? t('{a} of {b} done', { a: finished, b: c.count }) : t('{n} lessons', { n: c.count })}</span></span>
+            <span><b className="block font-display text-lg leading-tight sm:text-xl">{pick(c.title)}</b><span className="text-sm text-slate-500">{finished ? t('{a} of {b} done', { a: finished, b: c.count }) : t('{n} lessons', { n: c.count })}</span></span>
           </Link>
         )
       })}
@@ -94,7 +94,7 @@ export function AddedLessonPage() {
     <article className={`${page} max-w-4xl`}>
       <Link to="/learn" className="mb-3 inline-flex items-center gap-1 font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" /> {t('All courses')}</Link>
       <PageTitle title={pick(lesson.title)} lead={`${t(lesson.subject)} · ${t(LEVELS[lesson.level])}`} action={<LanguageButtons />} />
-      <LessonPlayer key={`${lesson.id}-${lang}`} lesson={lesson} color="#1f3dbb" pick={pick} onEnd={finish} />
+      <LessonPlayer key={`${lesson.id}-${lang}`} lesson={lesson} pick={pick} onEnd={finish} />
       <a href={lessonPdf(lesson.slug, lang)} className="btn-ghost-neon mt-5"><Download className="h-4 w-4" /> {t('Download notes (PDF)')}</a>
       <h2 className="mb-3 mt-8 text-2xl font-bold text-slate-900">{t('Read the notes')}</h2>
       <div className="space-y-4"><Notes lesson={lesson} /></div>
@@ -122,7 +122,7 @@ export function CoursePage() {
         {course.lessons.map((l, i) => (
           <li key={l.id}>
             <Link to={`/learn/${course.id}/${l.id}`} className="neon-card flex items-center gap-4 p-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl font-display text-lg font-bold text-white" style={{ backgroundColor: course.color }}>{i + 1}</span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl font-display text-lg font-bold bg-brand-50 text-brand-600">{i + 1}</span>
               <span className="min-w-0 flex-1"><b className="block font-display text-lg text-slate-900">{pick(l.title)}</b><span className="text-slate-500">{t(LEVELS[l.level])} · {t('{n} topics', { n: l.slides.length })}</span></span>
               {done.includes(`${course.id}/${l.id}`) ? <CheckCircle2 className="h-6 w-6 text-emerald-600" aria-label={t('Done')} /> : <ArrowRight className="h-5 w-5 text-brand-600" />}
             </Link>
@@ -142,7 +142,7 @@ export function Notes({ lesson }) {
       <h3 className="flex items-center gap-3 text-xl font-bold text-slate-900"><span className="text-3xl" aria-hidden>{s.a}</span> {pick(s.h)}</h3>
       <div className="mt-3 space-y-2.5 text-lg leading-relaxed text-slate-700">{s.l.map((l, j) => <p key={j}>{pick(l)}</p>)}</div>
       {s.x?.length > 0 && <div className="mt-4 rounded-lg bg-slate-100 p-4"><b className="mb-1 block text-sm text-slate-600">{t('Example')}</b>{s.x.map((x, j) => <p key={j} className="font-display text-lg font-semibold text-slate-900">{pick(x)}</p>)}</div>}
-      {s.k && <p className="mt-4 flex gap-2.5 rounded-lg bg-[#ffe14d] p-4 font-semibold text-[#141a32]"><Lightbulb className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> <span><span className="sr-only">{t('Remember')}: </span>{pick(s.k)}</span></p>}
+      {s.k && <p className="mt-4 flex gap-2.5 rounded-lg bg-amber-50 p-4 font-semibold text-slate-800"><Lightbulb className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> <span><span className="sr-only">{t('Remember')}: </span>{pick(s.k)}</span></p>}
     </section>
   ))
 }
@@ -199,7 +199,7 @@ export function LessonPage() {
     <article className={`${page} max-w-4xl`}>
       <Link to={`/learn/${course.id}`} className="mb-3 inline-flex items-center gap-1 font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" /> {pick(course.title)}</Link>
       <PageTitle title={`${at + 1}. ${pick(lesson.title)}`} action={<LanguageButtons />} />
-      <LessonPlayer key={`${lesson.id}-${lang}`} lesson={lesson} color={course.color} pick={pick} onEnd={finish} />
+      <LessonPlayer key={`${lesson.id}-${lang}`} lesson={lesson} pick={pick} onEnd={finish} />
       <h2 className="mb-3 mt-8 text-2xl font-bold text-slate-900">{t('Read the notes')}</h2>
       <div className="space-y-4"><Notes lesson={lesson} /></div>
       <Quiz key={lesson.id} quiz={lesson.quiz} onDone={finish} />
@@ -225,7 +225,7 @@ function Book({ course }) {
   const pick = usePick()
   return (
     <div className="print-book">
-      <header className="print-cover" style={{ backgroundColor: course.color }}>
+      <header className="print-cover">
         <span className="text-8xl">{course.icon}</span>
         <h1 className="mt-6 text-5xl font-extrabold leading-tight">{pick(course.title)}</h1>
         <p className="mt-4 text-2xl">{pick(course.about)}</p>

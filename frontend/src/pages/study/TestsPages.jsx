@@ -44,19 +44,19 @@ export function DailyQuizCard() {
   if (!data) return null
   const done = data.attempt?.status === 'submitted'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#ffe14d] p-5 text-[#141a32]">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-slate-800">
       <div>
         <div className="mb-1 flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-bold">{t('Daily quiz')}</h2>
-          <select aria-label={t('Pick your exam')} value={data.category_id ?? ''} onChange={(e) => choose(e.target.value)} className="rounded-lg border border-[#141a32]/40 bg-white px-2 py-1 font-semibold text-[#141a32]">
+          <select aria-label={t('Pick your exam')} value={data.category_id ?? ''} onChange={(e) => choose(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-800">
             {!data.category_id && <option value="">{t('All exams')}</option>}
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <p>{done ? t('You scored {score} out of {max}. A new quiz opens at midnight.', { score: data.attempt.score, max: data.attempt.max_score }) : t('{n} questions, {min} minutes. One attempt today.', { n: data.questions_count, min: data.duration_minutes })}</p>
       </div>
-      {done ? <Link to={`/attempts/${data.attempt.id}`} className="rounded-[10px] bg-[#141a32] px-5 py-2.5 font-semibold text-white">{t('See your answers')}</Link>
-        : <button type="button" disabled={busy} onClick={() => start(data.id)} className="rounded-[10px] bg-[#141a32] px-5 py-2.5 font-semibold text-white disabled:opacity-60">{t('Start quiz')}</button>}
+      {done ? <Link to={`/attempts/${data.attempt.id}`} className="rounded-[10px] bg-brand-500 px-5 py-2.5 font-semibold text-white">{t('See your answers')}</Link>
+        : <button type="button" disabled={busy} onClick={() => start(data.id)} className="rounded-[10px] bg-brand-500 px-5 py-2.5 font-semibold text-white disabled:opacity-60">{t('Start quiz')}</button>}
     </div>
   )
 }

@@ -63,20 +63,20 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="bg-[#1b2f8f] pb-16 pt-6 text-white sm:pb-20 sm:pt-12">
+      <section className="pb-5 pt-6 sm:pb-7 sm:pt-12">
         <div className={wrap}>
-          <h1 className="max-w-[22ch] text-[clamp(1.75rem,5vw,3rem)] font-extrabold leading-[1.15]">{user ? t('Hello, {name}. What will you study today?', { name: user.name.split(' ')[0] }) : t('Study for school and government exams, free')}</h1>
+          <h1 className="max-w-[22ch] text-[clamp(1.75rem,5vw,3rem)] font-bold leading-[1.15] text-slate-900">{user ? t('Hello, {name}. What will you study today?', { name: user.name.split(' ')[0] }) : t('Study for school and government exams, free')}</h1>
           <form className="mt-4 flex max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); navigate(`/products${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ''}`) }}>
             <span className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-              <input aria-label={t('Search notes and test series')} placeholder={t('Search notes and test series')} value={search} onChange={(e) => setSearch(e.target.value)} className="h-12 w-full rounded-xl border border-transparent bg-white pl-10 pr-3 placeholder-slate-400" />
+              <input aria-label={t('Search notes and test series')} placeholder={t('Search notes and test series')} value={search} onChange={(e) => setSearch(e.target.value)} className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 placeholder-slate-400" />
             </span>
-            <button type="submit" className="h-12 rounded-xl bg-[#ffe14d] px-5 font-bold text-[#141a32] hover:bg-[#ffd21f]">{t('Search')}</button>
+            <button type="submit" className="h-12 rounded-xl bg-brand-500 px-5 font-semibold text-white hover:bg-brand-600">{t('Search')}</button>
           </form>
         </div>
       </section>
 
-      <div className={`${wrap} -mt-11 sm:-mt-12`}><div className="rounded-3xl bg-white p-4 shadow-[var(--lift)] sm:p-6"><FeatureTiles items={tiles} /></div></div>
+      <div className={wrap}><div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"><FeatureTiles items={tiles} /></div></div>
 
       <Section title="Live exam updates" to="/updates"><LiveUpdates /></Section>
       <div className={`${wrap} space-y-4 py-2`}><NotifyCard /><DailyQuizCard /></div>

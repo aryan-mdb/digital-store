@@ -312,6 +312,7 @@ export const hi = {
   "Still nothing? Turn on notifications for the browser in your phone settings, under Apps. They never work in an incognito window.": "फिर भी नहीं चला? फ़ोन की सेटिंग में Apps के अंदर ब्राउज़र की सूचनाएँ चालू करें। Incognito विंडो में ये कभी नहीं चलतीं।",
   "Tap Allow in the box your browser shows. No box? Tap the bell or lock next to the web address and allow Notifications.": "ब्राउज़र के बॉक्स में Allow दबाएँ। बॉक्स नहीं दिखा? वेब पते के पास बनी घंटी या ताला दबाकर Notifications को Allow करें।",
   "This browser cannot show notifications. If you opened StudyHub from WhatsApp, Instagram or Facebook, open it in Chrome instead.": "यह ब्राउज़र सूचनाएँ नहीं दिखा सकता। अगर StudyHub को WhatsApp, Instagram या Facebook से खोला है, तो इसे Chrome में खोलें।",
+  "Opens the board’s website. Look there for: {name}": "बोर्ड की वेबसाइट खुलेगी। वहाँ यह ढूँढें: {name}",
 }
 
 export const pa = {
@@ -628,4 +629,5 @@ export const pa = {
   "Still nothing? Turn on notifications for the browser in your phone settings, under Apps. They never work in an incognito window.": "ਫਿਰ ਵੀ ਨਹੀਂ ਚੱਲਿਆ? ਫ਼ੋਨ ਦੀ ਸੈਟਿੰਗ ਵਿੱਚ Apps ਦੇ ਅੰਦਰ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ। Incognito ਵਿੰਡੋ ਵਿੱਚ ਇਹ ਕਦੇ ਨਹੀਂ ਚੱਲਦੀਆਂ।",
   "Tap Allow in the box your browser shows. No box? Tap the bell or lock next to the web address and allow Notifications.": "ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਬਾਕਸ ਵਿੱਚ Allow ਦਬਾਓ। ਬਾਕਸ ਨਹੀਂ ਦਿਸਿਆ? ਵੈੱਬ ਪਤੇ ਕੋਲ ਬਣੀ ਘੰਟੀ ਜਾਂ ਤਾਲਾ ਦਬਾ ਕੇ Notifications ਨੂੰ Allow ਕਰੋ।",
   "This browser cannot show notifications. If you opened StudyHub from WhatsApp, Instagram or Facebook, open it in Chrome instead.": "ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ। ਜੇ StudyHub ਨੂੰ WhatsApp, Instagram ਜਾਂ Facebook ਤੋਂ ਖੋਲ੍ਹਿਆ ਹੈ, ਤਾਂ ਇਸਨੂੰ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ।",
+  "Opens the board’s website. Look there for: {name}": "ਬੋਰਡ ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹੇਗੀ। ਉੱਥੇ ਇਹ ਲੱਭੋ: {name}",
 }

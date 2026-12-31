@@ -72,7 +72,7 @@ class StudyNewsTest extends TestCase
         $this->assertSame('answer_key', $all['Provisional Answer Key for the written Exam 20.12.2026 for the post of JE']['kind']);
         $this->assertNull($all['Provisional Answer Key for the written Exam 20.12.2026 for the post of JE']['event_on']);
         $this->assertSame(['exam_date', '2026-12-24'], [$all['Public Notice regarding written exam for the post Junior Engineer (Mechanical)']['kind'], $all['Public Notice regarding written exam for the post Junior Engineer (Mechanical)']['published_on']]);
-        $this->assertSame(['result', '2026-12-11', 'https://ppsc.gov.in/index.aspx?page=2811&tabid=10&tablinkid=6850'], array_values(collect($all['Final result for 101 posts of officer Group-A in Punjab'])->only('kind', 'published_on', 'url')->sortKeysUsing(fn ($a, $b) => array_search($a, ['kind', 'published_on', 'url']) <=> array_search($b, ['kind', 'published_on', 'url']))->all()));
+        $this->assertSame(['result', '2026-12-11', 'https://ppsc.gov.in/'], array_values(collect($all['Final result for 101 posts of officer Group-A in Punjab'])->only('kind', 'published_on', 'url')->sortKeysUsing(fn ($a, $b) => array_search($a, ['kind', 'published_on', 'url']) <=> array_search($b, ['kind', 'published_on', 'url']))->all()));
         $this->assertSame('2026-12-18', $all['Date sheet for Class 10th practical examinations']['published_on']);
         $this->assertSame(['syllabus', 'https://www.cbse.gov.in/cbsenew/documents/Sample_24122026.pdf'], [$all['Class XII Sample Papers for practice']['kind'], $all['Class XII Sample Papers for practice']['url']]);
         $this->assertSame(['answer_key', 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/A_1.pdf'], [$all['Marks & Final Answer Key(s) of Paper-I']['kind'], $all['Marks & Final Answer Key(s) of Paper-I']['url']]);
@@ -215,6 +215,9 @@ class StudyNewsTest extends TestCase
         $data = $this->getJson('/api/updates?board=Railway%20RRB')->assertOk()->json('data');
         $this->assertSame(['Railway NTPC Undergraduate (CEN 07/2026): Admit card (e-call letter)', 'Railway NTPC Undergraduate (CEN 07/2026): Admit card (e-call letter)', 'Railway (CEN 99/2026): Result', 'Railway NTPC Graduate (CEN 06/2026): Official mock test'], array_column($data['items'], 'title'));
         $this->assertSame('admit_card', $data['items'][0]['kind']);
+        // Railway refuses single notices to visitors from elsewhere, so people go to its list and are told what to look for.
+        $this->assertSame(['https://rrb.indianrailways.gov.in/chandigarh'], array_values(array_unique([...array_column($data['items'], 'url'), ...array_column($data['exams'], 'url')])));
+        $this->assertSame(['(07/2026) E-Call Letters (30-12-2026)', '(06/2026)'], [$data['items'][0]['find'], $data['exams'][0]['find']]);
         $this->assertSame(['2026-12-30', '2027-01-02'], array_column($data['exams'], 'event_on'));
 
         $this->travelTo('2027-01-05 10:00:00');
@@ -251,6 +254,9 @@ class StudyNewsTest extends TestCase
         $send($key, 'PSSSB', $page)->assertOk();
         $this->assertSame(['https://sssb.punjab.gov.in/b.pdf'], DB::table('official_updates')->pluck('url')->all());
         $this->assertNotContains('PSSSB', array_column($this->getJson('/api/boards')->json('data'), 'name'));
+        $this->assertSame([['https://sssb.punjab.gov.in/b.pdf', null]], array_map(fn ($u) => [$u['url'], $u['find']], $this->getJson('/api/updates?board=PSSSB')->json('data.items')));
+        $send($key, 'PPSC', self::link('Result for the post of Clerk', 'https://ppsc.gov.in/index.aspx?page=1&tabid=10&tablinkid=2'))->assertOk();
+        $this->getJson('/api/updates?board=PPSC')->assertJsonPath('data.items.0.url', 'https://ppsc.gov.in/')->assertJsonPath('data.items.0.find', 'Result for the post of Clerk');
         $send($key, 'PPSC', '<p>Closed for repairs</p>')->assertStatus(422);
     }
 }

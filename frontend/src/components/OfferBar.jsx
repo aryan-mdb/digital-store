@@ -19,11 +19,11 @@ export default function OfferBar() {
   const amount = offer.type === 'percent' ? `${offer.value}%` : inr(offer.value)
 
   return (
-    <div className="bg-[#ffe14d] text-[#141a32]">
+    <div className="border-b border-slate-200 bg-brand-50 text-slate-800">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center">
         <span className="inline-flex items-center gap-2 font-semibold"><Tag className="hidden h-4 w-4 sm:block" /> {t('{amount} off your order', { amount })}</span>
         <span className="text-sm">{[offer.max_discount && t('up to {x}', { x: inr(offer.max_discount) }), offer.min_amount > 0 && t('on {x} or more', { x: inr(offer.min_amount) })].filter(Boolean).join(', ')}</span>
-        <button type="button" onClick={copy} aria-label={`${t('Copy code')} ${offer.code}`} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-[#141a32] px-2.5 py-0.5 font-bold">{offer.code} {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</button>
+        <button type="button" onClick={copy} aria-label={`${t('Copy code')} ${offer.code}`} className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-brand-500 text-brand-600 px-2.5 py-0.5 font-bold">{offer.code} {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</button>
       </div>
     </div>
   )

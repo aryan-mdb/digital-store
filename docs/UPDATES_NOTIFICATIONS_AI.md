@@ -5,6 +5,7 @@
 - The websites of PSSSB, PPSC, SSC, Railway RRB, UPSC, PSEB, CBSE, NEET and JEE Main are read every 15 minutes while the server is awake, and an open page refreshes itself every minute. New items appear on the home page and under **Exam updates**.
 - A new answer key, result, admit card or exam date is also sent as a notification.
 - **PSSSB, PPSC, SSC and Railway RRB need a computer in India.** They do not answer Render's Singapore server (checked on 30 December 2026). `backend/scripts/send-boards.php` reads them from a computer in India and sends the pages to the site. They stay up to date only while that script runs regularly.
+- PPSC and Railway do not let visitors open a single notice from another website. Their updates open the board's list of notices and say which line to look for.
 - Railway notices are read from the RRB Chandigarh page. The exam days of NTPC are inside PDFs, so they are copied by hand into `DAYS_IN_PDF` in `OfficialUpdates.php`. Add new exams there. They disappear by themselves when Railway publishes a newer exam schedule.
 - Only titles, dates and links are kept. The PDFs stay on the board's website.
 

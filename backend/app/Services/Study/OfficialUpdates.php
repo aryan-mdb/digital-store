@@ -18,13 +18,14 @@ class OfficialUpdates
 {
     /**
      * page: what is read. home: what people are sent to. link: which addresses count as notices.
+     * list: addresses of single notices work only from inside the board's own website, so people are sent to its list of notices.
      * students: these boards also write to schools, so plain notices are left out.
      */
     private const BOARDS = [
         'PSSSB' => ['page' => 'https://sssb.punjab.gov.in/', 'link' => '~^https://sssb\.punjab\.gov\.in/.+\.pdf$~i'],
-        'PPSC' => ['page' => 'https://ppsc.gov.in/', 'link' => '~^https://ppsc\.gov\.in/index\.aspx\?page=\d+&tabid=10&~i'],
+        'PPSC' => ['page' => 'https://ppsc.gov.in/', 'link' => '~^https://ppsc\.gov\.in/index\.aspx\?page=\d+&tabid=10&~i', 'list' => true],
         'SSC' => ['page' => 'https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt', 'home' => 'https://ssc.gov.in/', 'read' => 'ssc'],
-        'Railway RRB' => ['page' => 'https://rrb.indianrailways.gov.in/chandigarh', 'read' => 'railway'],
+        'Railway RRB' => ['page' => 'https://rrb.indianrailways.gov.in/chandigarh', 'read' => 'railway', 'list' => true],
         'UPSC' => ['page' => 'https://www.upsc.gov.in/active-examinations/', 'read' => 'upsc'],
         'PSEB' => ['page' => 'https://pseb.ac.in/', 'link' => '~^https://static\.pseb\.ac\.in/uploads/.+\.pdf$~i', 'students' => true],
         'CBSE' => ['page' => 'https://www.cbse.gov.in/cbsenew/cbse.html', 'link' => '~^https://www\.cbse\.gov\.in/cbsenew/documents/.+\.pdf$~i', 'students' => true],
@@ -332,11 +333,28 @@ class OfficialUpdates
         return $dom;
     }
 
+    /** Where a click goes, and what to look for when that is a list. */
+    private function address(object $u): array
+    {
+        $about = self::BOARDS[$u->board] ?? [];
+        if (! ($about['list'] ?? false)) {
+            return ['find' => null];
+        }
+        parse_str((string) parse_url($u->url, PHP_URL_QUERY), $query);
+        $find = match (true) {
+            isset($query['cenum'], $query['category']) => "({$query['cenum']}) {$query['category']}".($u->published_on ? ' ('.Carbon::parse($u->published_on)->format('d-m-Y').')' : ''), // word for word as Railway writes it
+            (bool) preg_match('~CEN (\d\d/20\d\d)~', $u->title, $m) => "({$m[1]})",
+            default => $u->title,
+        };
+
+        return ['url' => $about['home'] ?? $about['page'], 'find' => $find];
+    }
+
     /** News for everyone: newest first, and the papers still to come, soonest first. */
     public function latest(int $limit = 15, ?string $kind = null, ?string $board = null, int $exams = 12): array
     {
         $shape = fn ($u) => [
-            ...collect((array) $u)->except('found_at')->all(), 'published_on' => $u->published_on ? substr((string) $u->published_on, 0, 10) : null,
+            ...collect((array) $u)->except('found_at')->all(), ...$this->address($u), 'published_on' => $u->published_on ? substr((string) $u->published_on, 0, 10) : null,
             'event_on' => $u->event_on ? substr((string) $u->event_on, 0, 10) : null, 'apply_by' => $u->apply_by ? substr((string) $u->apply_by, 0, 10) : null,
             'found_at' => Carbon::parse($u->found_at, 'UTC')->toIso8601String(), // with its time zone, or browsers read it as local time
         ];

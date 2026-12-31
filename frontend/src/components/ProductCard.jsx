@@ -10,10 +10,6 @@ import Button from './ui/Button'
 
 const ICONS = { test_series: ListChecks, question_bundle: ListChecks, video_course: PlayCircle, audio: Headphones, bundle: Layers, ebook: BookOpen }
 
-// One steady colour per subject, all dark enough for white text.
-const COLOURS = ['#1f3dbb', '#0b6b5b', '#9a3412', '#6b2fa0', '#a3195b', '#155e75']
-const coverColour = (text) => COLOURS[[...text].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLOURS.length]
-
 export function Price({ product, large = false }) {
   const { t } = useI18n()
   const cut = product.original_price > product.price && !product.is_free
@@ -31,8 +27,8 @@ export function Cover({ product, className = '' }) {
   const Icon = ICONS[product.type] || FileText
   if (product.thumbnail_url && !failed) return <img src={product.thumbnail_url} alt="" loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />
   return (
-    <div className={`flex flex-col justify-between p-4 text-white ${className}`} style={{ backgroundColor: coverColour(product.subject || product.name) }} aria-hidden>
-      <Icon className="h-6 w-6" />
+    <div className={`flex flex-col justify-between bg-brand-50 p-4 text-slate-800 ${className}`} aria-hidden>
+      <Icon className="h-6 w-6 text-brand-600" />
       <span className="font-display text-lg font-bold leading-tight">{product.subject || product.name}</span>
     </div>
   )
@@ -45,7 +41,7 @@ export default function ProductCard({ product }) {
   return (
     <article className="neon-card group relative flex h-full flex-col overflow-hidden">
       <Cover product={product} className="h-28 w-full sm:h-32" />
-      {(cut > 0 || product.is_free) && <span className="absolute right-2 top-2 rounded-md bg-[#ffe14d] px-2 py-0.5 text-sm font-bold text-[#141a32]">{product.is_free ? t('Free') : t('{n}% off', { n: cut })}</span>}
+      {(cut > 0 || product.is_free) && <span className="absolute right-2 top-2 rounded-md bg-white px-2 py-0.5 text-sm font-semibold text-emerald-700">{product.is_free ? t('Free') : t('{n}% off', { n: cut })}</span>}
       <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
         <p className="truncate text-sm text-slate-500">
           {[product.category?.name ?? product.category, PRODUCT_TYPES[product.type]].filter((x) => typeof x === 'string').join(' · ')}
